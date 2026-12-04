@@ -72,3 +72,28 @@ def test_teletrabajo_linea_base_y_ahorro_separado(cliente):
 
     solo_hora = cliente.post(f"/empresas/{emp['id']}/optimizar", json={}).json()
     assert solo_hora["ahorro_por_teletrabajo_horas"] == 0 and solo_hora["horas_viaje_evitadas_mes"] == 0
+
+
+def test_restricciones_y_equidad(cliente):
+    if not cliente.get("/salud").json()["pronostico_disponible"]:
+        pytest.skip("sin pronóstico")
+    emp = cliente.post("/empresas", json=cliente.get("/empresas/sedes-de-prueba").json()[1]).json()
+    cliente.post(f"/empresas/{emp['id']}/datos-prueba", params={"n": 40, "semilla": 4})
+    trabajadores = {t["id"]: t for t in cliente.get(f"/empresas/{emp['id']}/trabajadores").json()}
+    c = cliente.post(f"/empresas/{emp['id']}/optimizar",
+                     json={"cambio_max_min": 30, "max_por_franja": 15, "areas_fijas": ["Ventas"]}).json()
+    assert c["escenario_horas_mes"] <= c["base_horas_mes"]
+    for tid, a in c["asignacion"].items():
+        t = trabajadores[int(tid)]
+        if t["area"] == "Ventas":
+            assert a["hora_entrada"] == t["hora_entrada"]
+        assert abs(_min(a["hora_entrada"]) - _min(t["hora_entrada"])) <= 30
+    eq = c["equidad"]
+    assert len(eq["por_cuartil_salario"]) == 4 and sum(g["n"] for g in eq["por_cuartil_salario"]) == 40
+    assert sum(g["n"] for g in eq["por_zona"]) == 40
+    assert isinstance(eq["concentrado_en_cuartil_alto"], bool)
+
+
+def _min(hhmm: str) -> int:
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)

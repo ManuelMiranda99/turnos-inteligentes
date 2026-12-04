@@ -97,11 +97,13 @@ def optimizar_empresa(db: Session, empresa_id: int, datos: E.OptimizarIn) -> E.C
                       _dias_tele_optimizar(t, datos.usar_teletrabajo), viajes[t.id])
         for t in empresa.trabajadores
     ]
+    avisos: list[str] = []
     elegido = optimizar(trabajadores, [r.model_dump() for r in datos.restricciones], datos.paso_min, p,
-                        datos.ahorro_minimo_min)
+                        datos.ahorro_minimo_min, cambio_max_min=datos.cambio_max_min,
+                        max_por_franja=datos.max_por_franja, areas_fijas=datos.areas_fijas, avisos=avisos)
     tele = {t.id: t.dias_tele for t in trabajadores}
     asignacion = {tid: (o.hora, tele[tid]) for tid, o in elegido.items()}
-    return _comparar(db, empresa_id, "Horario optimizado", asignacion)
+    return _comparar(db, empresa_id, "Horario optimizado", asignacion, avisos)
 
 
 def _dias_tele_optimizar(t: Trabajador, usar_teletrabajo: bool) -> int:
@@ -127,14 +129,59 @@ def escenario(db: Session, empresa_id: int, datos: E.EscenarioIn) -> E.Comparaci
     return _comparar(db, empresa_id, datos.nombre, asignacion)
 
 
-def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, tuple[str, int]]) -> E.Comparacion:
+UMBRAL_CONCENTRACION = 0.40   # el cuartil de salario más alto (25 % de la gente) se lleva más del 40 % del ahorro
+
+
+def _grupos_equidad(ahorros: dict[int, float], grupo_de: dict[int, str], orden: list[str]) -> list[E.GrupoEquidad]:
+    total = sum(ahorros.values())
+    salida = []
+    for g in orden:
+        ids = [tid for tid, x in grupo_de.items() if x == g]
+        if not ids:
+            continue
+        a = sum(ahorros.get(tid, 0.0) for tid in ids)
+        salida.append(E.GrupoEquidad(grupo=g, n=len(ids), ahorro_horas_mes=round(a, 1),
+                                     ahorro_horas_por_persona=round(a / len(ids), 2),
+                                     fraccion_del_ahorro=round(a / total, 3) if total > 0 else None))
+    return salida
+
+
+def _equidad(empresa: Empresa, base: E.Diagnostico, nuevo: E.Diagnostico) -> E.Equidad:
+    """Ahorro de horas por cuartil de salario y por zona: ¿el ahorro se va a quien más gana?"""
+    horas_base = {f.trabajador_id: f.horas_mes or 0.0 for f in base.trabajadores}
+    ahorros = {f.trabajador_id: horas_base.get(f.trabajador_id, 0.0) - (f.horas_mes or 0.0) for f in nuevo.trabajadores}
+    ordenados = sorted(empresa.trabajadores, key=lambda t: (t.salario_mensual, t.id))
+    n = len(ordenados)
+    cuartil = {t.id: min(4, i * 4 // n + 1) for i, t in enumerate(ordenados)} if n else {}
+    etiquetas = {}
+    for q in range(1, 5):
+        sal = [t.salario_mensual for t in ordenados if cuartil[t.id] == q]
+        if sal:
+            etiquetas[q] = f"Cuartil {q} (Q{min(sal):,.0f}–Q{max(sal):,.0f})"
+    por_cuartil = _grupos_equidad(ahorros, {tid: etiquetas[q] for tid, q in cuartil.items()},
+                                  [etiquetas[q] for q in sorted(etiquetas)])
+    zonas = {t.id: t.zona for t in empresa.trabajadores}
+    por_zona = _grupos_equidad(ahorros, zonas, sorted(set(zonas.values())))
+    alto = por_cuartil[-1].fraccion_del_ahorro if len(por_cuartil) == 4 else None
+    return E.Equidad(por_cuartil_salario=por_cuartil, por_zona=por_zona,
+                     concentrado_en_cuartil_alto=alto is not None and alto > UMBRAL_CONCENTRACION)
+
+
+def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, tuple[str, int]],
+              avisos: list[str] | None = None) -> E.Comparacion:
     empresa = obtener_empresa(db, empresa_id)
     actual = {t.id: _base(t) for t in empresa.trabajadores}
-    base = diagnostico(db, empresa_id).resumen
-    nuevo = diagnostico(db, empresa_id, asignacion).resumen
+    d_base = diagnostico(db, empresa_id)
+    d_nuevo = diagnostico(db, empresa_id, asignacion)
+    base, nuevo = d_base.resumen, d_nuevo.resumen
     # horario nuevo con los días de casa de hoy: separa lo que da escalonar de lo que da el teletrabajo
     solo_hora = {tid: (hora, actual[tid][1]) for tid, (hora, _) in asignacion.items() if tid in actual}
     escalonado = diagnostico(db, empresa_id, solo_hora).resumen
+    equidad = _equidad(empresa, d_base, d_nuevo)
+    advertencias = list(avisos or [])
+    if equidad.concentrado_en_cuartil_alto:
+        advertencias.append("El ahorro se concentra en el cuartil de salario más alto "
+                            f"(más del {UMBRAL_CONCENTRACION:.0%} de las horas devueltas).")
     return E.Comparacion(
         nombre=nombre,
         base_costo_mes_q=base.costo_mes_total_q, escenario_costo_mes_q=nuevo.costo_mes_total_q,
@@ -151,6 +198,7 @@ def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, t
         horas_viaje_evitadas_mes=round(base.horas_viaje_mes_total - nuevo.horas_viaje_mes_total, 1),
         n_cambios=sum(1 for tid, a in asignacion.items() if tid in actual and a != actual[tid]),
         asignacion={tid: {"hora_entrada": h, "dias_teletrabajo": d} for tid, (h, d) in asignacion.items()},
+        equidad=equidad, advertencias=advertencias,
     )
 
 

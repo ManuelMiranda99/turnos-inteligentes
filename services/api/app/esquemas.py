@@ -115,6 +115,10 @@ class OptimizarIn(BaseModel):
     # D-16/D-20: no mover a nadie que ahorre menos de estos minutos al mes (antes `ahorro_minimo_q`)
     ahorro_minimo_min: float = Field(default=30.0, ge=0)
     restricciones: list[RestriccionCobertura] = []
+    # F3: restricciones de la empresa. "Nadie empeora" se aplica siempre
+    cambio_max_min: int | None = Field(default=None, ge=0, le=600)   # nadie se mueve más que esto
+    max_por_franja: int | None = Field(default=None, ge=1)           # máx. de personas entrando a la misma hora
+    areas_fijas: list[str] = []                                      # áreas que conservan su horario
 
 
 class CambioEscenario(BaseModel):
@@ -127,6 +131,20 @@ class CambioEscenario(BaseModel):
 class EscenarioIn(BaseModel):
     nombre: str
     cambios: list[CambioEscenario]
+
+
+class GrupoEquidad(BaseModel):
+    grupo: str                       # "Cuartil 1 (Q3,000–Q4,500)" o el nombre de la zona
+    n: int
+    ahorro_horas_mes: float
+    ahorro_horas_por_persona: float
+    fraccion_del_ahorro: float | None = None   # parte del ahorro total de horas que se lleva el grupo
+
+
+class Equidad(BaseModel):
+    por_cuartil_salario: list[GrupoEquidad]    # cuartil 1 = salarios más bajos
+    por_zona: list[GrupoEquidad]
+    concentrado_en_cuartil_alto: bool          # el cuartil 4 se lleva más del 40 % del ahorro: la UI advierte
 
 
 class Comparacion(BaseModel):
@@ -153,6 +171,8 @@ class Comparacion(BaseModel):
     horas_viaje_evitadas_mes: float | None = None
     n_cambios: int = 0
     asignacion: dict[int, dict] = {}
+    equidad: Equidad | None = None
+    advertencias: list[str] = []     # restricciones que no se pudieron cumplir sin empeorar a nadie
 
 
 class ChatIn(BaseModel):

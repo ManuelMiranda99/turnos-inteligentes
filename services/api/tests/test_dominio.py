@@ -136,3 +136,65 @@ def test_teletrabajo_sin_cobertura_ahorra_viaje_no_trafico():
     sin, con = evaluar(viaje, 5000, "08:00", 0, p), evaluar(viaje, 5000, "08:00", 2, p)
     assert sin.horas_mes == con.horas_mes == 0                     # sin tráfico medido
     assert sin.horas_viaje_mes - con.horas_viaje_mes == round(2 * 1800 * 2 / 3600 * p.dias_habiles_mes / 5, 2)
+
+
+def _plantilla(n: int = 6, hora: str = "07:30", area: str = "Ventas"):
+    return [_trabajador_sintetico(i, hora=hora, area=area) for i in range(1, n + 1)]
+
+
+def _optimizar_sintetico(ts, restricciones=(), **kw):
+    from app.dominio import pronostico
+    from app.dominio.diagnostico import evaluar
+    from app.dominio.optimizador import optimizar
+
+    p = ParametrosCosto.desde_config()
+    with pronostico.usando(_perfil_sintetico()):
+        base = {t.id: evaluar(t.viaje, t.salario, t.hora_actual, t.dias_tele, p).horas_mes for t in ts}
+        avisos: list[str] = []
+        elegido = optimizar(ts, list(restricciones), 30, p, avisos=avisos, **kw)
+    return base, elegido, avisos
+
+
+def test_nadie_empeora_y_total_no_sube():
+    base, elegido, _ = _optimizar_sintetico(_plantilla(), [{"area": "Ventas", "hora": "07:30", "minimo": 0.8}])
+    assert all(elegido[i].resultado.horas_mes <= base[i] + 1e-9 for i in base)
+    assert sum(o.resultado.horas_mes for o in elegido.values()) <= sum(base.values())
+
+
+def test_restriccion_cobertura_minima_por_area():
+    from app.dominio.tiempo import a_min
+
+    _, elegido, avisos = _optimizar_sintetico(_plantilla(), [{"area": "Ventas", "hora": "07:30", "minimo": 0.8}])
+    assert sum(a_min(o.hora) <= a_min("07:30") for o in elegido.values()) >= 5      # techo(0.8 × 6)
+    assert not avisos
+
+
+def test_restriccion_cambio_maximo():
+    from app.dominio.tiempo import a_min
+
+    _, libre, _ = _optimizar_sintetico(_plantilla(2))
+    assert any(abs(a_min(o.hora) - a_min("07:30")) > 30 for o in libre.values())   # sin límite se aleja más
+    _, elegido, _ = _optimizar_sintetico(_plantilla(2), cambio_max_min=30)
+    assert all(abs(a_min(o.hora) - a_min("07:30")) <= 30 for o in elegido.values())
+
+
+def test_restriccion_areas_fijas():
+    ts = _plantilla(3) + [_trabajador_sintetico(10, area="Operaciones")]
+    _, elegido, _ = _optimizar_sintetico(ts, areas_fijas=["Ventas"])
+    assert all(elegido[i].hora == "07:30" for i in (1, 2, 3))
+    assert elegido[10].hora != "07:30"
+
+
+def test_restriccion_capacidad_por_franja():
+    from collections import Counter
+
+    base, elegido, avisos = _optimizar_sintetico(_plantilla(5), max_por_franja=2)
+    assert max(Counter(o.hora for o in elegido.values()).values()) <= 2
+    assert all(elegido[i].resultado.horas_mes <= base[i] + 1e-9 for i in base)      # sin empeorar a nadie
+    assert not avisos
+
+
+def test_capacidad_imposible_avisa_y_no_fuerza():
+    _, elegido, avisos = _optimizar_sintetico(_plantilla(3), max_por_franja=1, areas_fijas=["Ventas"])
+    assert all(o.hora == "07:30" for o in elegido.values())
+    assert avisos and "Capacidad" in avisos[0]
