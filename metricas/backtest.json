@@ -1,0 +1,13 @@
+{
+  "estimador": "E1",
+  "ventana_min": 10,
+  "corte": "2026-11-23",
+  "celdas_con_prediccion": 1.0,
+  "mae_s": 208.7119,
+  "rmse_s": 300.7877,
+  "sesgo_s": -0.1656,
+  "media_en_intervalo": 0.3305,
+  "cobertura_intervalo": 0.2447,
+  "error_costo_pct": 0.16,
+  "error_horas_pct": 0.6016
+}
