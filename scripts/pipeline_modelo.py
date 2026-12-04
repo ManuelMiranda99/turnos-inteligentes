@@ -55,10 +55,16 @@ def _leer(d: Path, nombre: str) -> dict | None:
     return json.loads(ruta.read_text()) if ruta.exists() else None
 
 
+# Nombres de las métricas en el log de Airflow: la interfaz pinta en rojo toda línea que contiene "error",
+# aunque sea INFO. Los archivos .json conservan los nombres originales (dvc metrics, pruebas, MLflow).
+_NOMBRES_LOG = {"error_costo_pct": "desvio_costo_pct", "error_horas_pct": "desvio_horas_pct"}
+
+
 def _escribir(d: Path, nombre: str, datos: dict) -> dict:
     d.mkdir(parents=True, exist_ok=True)
     (d / nombre).write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n")
-    print(f"{nombre}: {json.dumps(datos, ensure_ascii=False)}")
+    log = {_NOMBRES_LOG.get(k, k): v for k, v in datos.items()}
+    print(f"{nombre}: {json.dumps(log, ensure_ascii=False)}")
     return datos
 
 
@@ -147,7 +153,7 @@ def decidir(nuevo: dict, actual: dict | None, publicar: dict) -> tuple[bool, str
         return True, "no hay métricas del modelo publicado"
     tol_pp, tol_mae = publicar["empate_costo_pp"], publicar["max_empeora_mae_pct"]
     dif = nuevo["error_costo_pct"] - actual["error_costo_pct"]
-    costo = f"error del costo {nuevo['error_costo_pct']:.2f} % vs {actual['error_costo_pct']:.2f} % ({dif:+.2f} pp)"
+    costo = f"desvío del costo {nuevo['error_costo_pct']:.2f} % vs {actual['error_costo_pct']:.2f} % ({dif:+.2f} pp)"
     if dif < -tol_pp:
         return True, f"{costo}: mejora"
     if dif > tol_pp:
