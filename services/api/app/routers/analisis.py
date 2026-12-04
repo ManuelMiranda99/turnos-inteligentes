@@ -31,6 +31,18 @@ def escenario(empresa_id: int, datos: E.EscenarioIn, db: Session = Depends(get_s
     return servicio.escenario(db, empresa_id, datos)
 
 
+@router.get("/escenarios-predefinidos", response_model=list[E.EscenarioPredefinido])
+def escenarios_predefinidos():
+    """Escenarios con nombre (config/escenarios_demo.yaml) que la UI y el agente pueden aplicar."""
+    return servicio.escenarios_predefinidos()
+
+
+@router.post("/empresas/{empresa_id}/escenarios/{nombre}", response_model=E.Comparacion)
+def escenario_predefinido(empresa_id: int, nombre: str, db: Session = Depends(get_session)):
+    """Aplica un escenario predefinido por su `nombre` y lo compara contra la situación actual."""
+    return servicio.escenario_predefinido(db, empresa_id, nombre)
+
+
 @router.get("/corredores")
 def listar_corredores():
     return [{"id": c.id, "nombre": c.nombre, "puntos": c.puntos[::5].round(5).tolist()} for c in corredores()]

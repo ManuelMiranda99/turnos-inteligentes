@@ -126,6 +126,7 @@ class CambioEscenario(BaseModel):
     area: str | None = None
     hora_entrada: str | None = Field(default=None, pattern=HHMM)
     dias_teletrabajo: int | None = Field(default=None, ge=0, le=5)
+    solo_si_puede_teletrabajar: bool = False    # el cambio aplica solo a quien tiene teletrabajo permitido
 
 
 class EscenarioIn(BaseModel):
@@ -145,6 +146,25 @@ class Equidad(BaseModel):
     por_cuartil_salario: list[GrupoEquidad]    # cuartil 1 = salarios más bajos
     por_zona: list[GrupoEquidad]
     concentrado_en_cuartil_alto: bool          # el cuartil 4 se lleva más del 40 % del ahorro: la UI advierte
+
+
+class EscenarioPredefinido(BaseModel):
+    """Escenario con nombre (config/escenarios_demo.yaml) que la UI y el agente pueden pedir."""
+    nombre: str
+    titulo: str
+    descripcion: str = ""
+    cambios: list[CambioEscenario] = []
+    turnos: list[str] = []                       # horas de entrada permitidas (cada quien toma la mejor)
+    restricciones: list[RestriccionCobertura] = []
+
+    @field_validator("turnos")
+    @classmethod
+    def _turnos_hhmm(cls, v):
+        import re
+        for h in v:
+            if not re.match(HHMM, h):
+                raise ValueError(f"turno inválido: {h}")
+        return v
 
 
 class Comparacion(BaseModel):

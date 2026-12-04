@@ -117,7 +117,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 - [x] 2. Objetivo del optimizador en horas (día 6, D-20)
 - [x] 3. Teletrabajo bien hecho (día 6)
 - [x] 4. Restricciones (día 7)
-- [ ] 5. Escenarios predefinidos (día 7)
+- [x] 5. Escenarios predefinidos (día 7)
 - [ ] 6. Rendimiento (día 7)
 - [ ] 7. Congelar el contrato
 
@@ -127,7 +127,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 - [x] Objetivo en horas; D-16 y D-20 actualizadas.
 - [x] Teletrabajo con línea base real y ahorro separado.
 - [x] Restricciones nuevas y reporte de equidad.
-- [ ] Escenarios predefinidos.
+- [x] Escenarios predefinidos.
 - [ ] `docs/openapi.json` publicado y contrato congelado.
 
 ## Riesgos y plan B

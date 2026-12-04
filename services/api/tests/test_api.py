@@ -97,3 +97,33 @@ def test_restricciones_y_equidad(cliente):
 def _min(hhmm: str) -> int:
     h, m = hhmm.split(":")
     return int(h) * 60 + int(m)
+
+
+def test_escenarios_predefinidos(cliente):
+    lista = cliente.get("/escenarios-predefinidos").json()
+    nombres = [e["nombre"] for e in lista]
+    assert nombres == ["escalonar_3_turnos", "teletrabajo_2_dias", "mixco_9", "politica_combinada"]
+    if not cliente.get("/salud").json()["pronostico_disponible"]:
+        pytest.skip("sin pronóstico")
+    emp = cliente.post("/empresas", json=cliente.get("/empresas/sedes-de-prueba").json()[1]).json()
+    cliente.post(f"/empresas/{emp['id']}/datos-prueba", params={"n": 40, "semilla": 5})
+    trabajadores = {t["id"]: t for t in cliente.get(f"/empresas/{emp['id']}/trabajadores").json()}
+
+    turnos = cliente.post(f"/empresas/{emp['id']}/escenarios/escalonar_3_turnos").json()
+    assert {a["hora_entrada"] for a in turnos["asignacion"].values()} <= {"07:00", "07:30", "08:30"}
+
+    tele = cliente.post(f"/empresas/{emp['id']}/escenarios/teletrabajo_2_dias").json()
+    for tid, a in tele["asignacion"].items():
+        t = trabajadores[int(tid)]
+        assert a["dias_teletrabajo"] == (2 if t["puede_teletrabajar"] else t["dias_teletrabajo_actuales"])
+    assert tele["ahorro_por_escalonar_horas"] == 0 and tele["ahorro_por_teletrabajo_horas"] > 0
+
+    mixco = cliente.post(f"/empresas/{emp['id']}/escenarios/mixco_9").json()
+    for tid, a in mixco["asignacion"].items():
+        t = trabajadores[int(tid)]
+        assert a["hora_entrada"] == ("09:00" if t["zona"] == "Mixco" else t["hora_entrada"])
+
+    combinada = cliente.post(f"/empresas/{emp['id']}/escenarios/politica_combinada").json()
+    assert combinada["nombre"] == "Política combinada"
+    assert not any("Ventas" in a for a in combinada["advertencias"])     # turnos ≤ 08:30: Ventas adentro a las 9
+    assert cliente.post(f"/empresas/{emp['id']}/escenarios/no_existe").status_code == 404

@@ -6,10 +6,12 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app import esquemas as E
+from app.config import cargar_yaml
 from app.dominio import pronostico
 from app.dominio.costo import ParametrosCosto
 from app.dominio.diagnostico import Viaje, evaluar, preparar_viaje
 from app.dominio.optimizador import TrabajadorOpt, optimizar
+from app.dominio.tiempo import a_min
 from app.modelos import Empresa, Trabajador
 
 
@@ -114,19 +116,55 @@ def _dias_tele_optimizar(t: Trabajador, usar_teletrabajo: bool) -> int:
     return actuales
 
 
-def escenario(db: Session, empresa_id: int, datos: E.EscenarioIn) -> E.Comparacion:
-    empresa = obtener_empresa(db, empresa_id)
+def _aplicar_cambios(empresa: Empresa, cambios: list[E.CambioEscenario]) -> dict[int, tuple[str, int]]:
     asignacion: dict[int, tuple[str, int]] = {}
     for t in empresa.trabajadores:
         hora, tele = _base(t)
-        for c in datos.cambios:
+        for c in cambios:
             if c.zona not in (None, t.zona) or c.area not in (None, t.area):
+                continue
+            if c.solo_si_puede_teletrabajar and not t.puede_teletrabajar:
                 continue
             hora = c.hora_entrada or hora
             if c.dias_teletrabajo is not None:
                 tele = c.dias_teletrabajo
         asignacion[t.id] = (hora, tele)
-    return _comparar(db, empresa_id, datos.nombre, asignacion)
+    return asignacion
+
+
+def escenario(db: Session, empresa_id: int, datos: E.EscenarioIn) -> E.Comparacion:
+    empresa = obtener_empresa(db, empresa_id)
+    return _comparar(db, empresa_id, datos.nombre, _aplicar_cambios(empresa, datos.cambios))
+
+
+def escenarios_predefinidos() -> list[E.EscenarioPredefinido]:
+    return [E.EscenarioPredefinido(**e) for e in cargar_yaml("escenarios_demo.yaml")["escenarios"]]
+
+
+def escenario_predefinido(db: Session, empresa_id: int, nombre: str) -> E.Comparacion:
+    esc = next((e for e in escenarios_predefinidos() if e.nombre == nombre), None)
+    if esc is None:
+        raise HTTPException(404, f"No existe el escenario predefinido '{nombre}' (ver GET /escenarios-predefinidos)")
+    _exigir_pronostico()
+    empresa = obtener_empresa(db, empresa_id)
+    asignacion = _aplicar_cambios(empresa, esc.cambios)
+    if esc.turnos:
+        p = ParametrosCosto.desde_config()
+        viajes = _viajes(empresa)
+        for t in empresa.trabajadores:
+            tele = asignacion[t.id][1]
+            opciones = [(evaluar(viajes[t.id], t.salario_mensual, h, tele, p), h) for h in esc.turnos]
+            # el turno con menos horas; sin dato, el primero (no hay con qué elegir)
+            _, mejor = min(opciones, key=lambda x: (x[0].horas_mes is None, x[0].horas_mes or 0.0))
+            asignacion[t.id] = (mejor, tele)
+    avisos = []
+    for r in esc.restricciones:
+        grupo = [t for t in empresa.trabajadores if r.area in (None, t.area)]
+        dentro = sum(a_min(asignacion[t.id][0]) <= a_min(r.hora) for t in grupo)
+        if grupo and dentro < r.minimo * len(grupo):
+            avisos.append(f"No se cumple: {r.minimo:.0%} de {r.area or 'la empresa'} adentro a las {r.hora} "
+                          f"(hay {dentro} de {len(grupo)}).")
+    return _comparar(db, empresa_id, esc.titulo, asignacion, avisos)
 
 
 UMBRAL_CONCENTRACION = 0.40   # el cuartil de salario más alto (25 % de la gente) se lleva más del 40 % del ahorro
