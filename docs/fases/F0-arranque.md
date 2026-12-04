@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Dueño** | Todos |
+| **Dueño** | Todos (tareas marcadas "Manuel" las hace él) |
 | **Fecha** | jueves 4-dic |
 | **Depende de** | — |
 | **Desbloquea** | F1, F2 y F8 (las tres empiezan el mismo día) |
@@ -10,39 +10,44 @@
 
 ## Objetivo
 
-Que los tres integrantes levanten el sistema con un solo comando, tengan acceso a los mismos
-servicios (GitHub, OpenRouter, Cloudflare R2) y se repartan las fases. Al final del día nadie
-debería estar bloqueado por un permiso o una llave.
+Que los tres integrantes levanten el sistema con un solo comando, tengan su `.env` completo y se
+repartan las fases. Al final del día nadie debería estar bloqueado por un permiso o una llave.
 
 ## Ya hecho (3-dic)
 
-- Repositorio **privado** en GitHub: `ManuelMiranda99/turnos-inteligentes`, rama `main`.
-- `docker compose up --build` probado de punta a punta: Postgres, API, interfaz y MLflow arriba;
-  flujo completo con la sede Trébol y 100 trabajadores (27 con cobertura, Q392/mes de ahorro).
-- Decisiones tomadas: **D-09** (MCP dentro de la API) y **D-12** (métricas). Ver [decisiones.md](../decisiones.md).
+- Repositorio **privado** `ManuelMiranda99/turnos-inteligentes`; invitaciones enviadas a RodolfoIO y Cris-1908 (permiso *Write*).
+- `docker compose up --build` probado de punta a punta (Postgres, API, interfaz, MLflow).
+- Decisiones D-09 (MCP dentro de la API) y D-12 (métricas) tomadas.
+
+## Requisitos en cada computadora (Windows, Mac o Linux)
+
+- **Docker Desktop** (en Windows, con el backend WSL 2).
+- **Git**.
+- **uv** (Python) solo para desarrollar la API fuera de Docker: https://docs.astral.sh/uv/
+- **Node 24 LTS** solo para quien trabaje en la web (F8, F6).
+
+Todo lo demás (DVC, osmium, scripts de datos) corre en el contenedor `herramientas`, así que los
+comandos son **iguales en los tres sistemas operativos**. En Windows, usar PowerShell o la terminal de
+Git Bash; no hace falta WSL para trabajar.
+
+## Reglas de trabajo en git
+
+- Una rama por fase: `f1-ruteo`, `f2-perfil`, `f8-plataforma`, etc. Nunca commits directos a `main`.
+- **Pull request a `main` revisado por Manuel**, que valida que lo hecho corresponda al plan de la fase.
+  El archivo `.github/CODEOWNERS` lo asigna como revisor automáticamente.
+- En la descripción del PR: qué tareas de la fase cubre (enlace al archivo de la fase) y cómo probarlo.
+- Nunca hacer commit de `.env`, `.venv`, `node_modules`, `data/agregados/*.parquet` ni datos crudos.
 
 ## Tareas
 
-### 1. Acceso al repositorio (Manuel)
-
-- GitHub → Settings → Collaborators → *Add people* con el usuario de cada compañero (rol *Write*).
-- El repositorio pasa a **público** en F7, antes de entregar (lo pide el enunciado). Hasta entonces, privado.
-- Reglas de trabajo en git:
-  - Una rama por fase: `f1-ruteo`, `f2-perfil`, `f8-plataforma`, etc.
-  - Pull request a `main` al cerrar la fase (o al terminar una parte que otro necesita).
-    El otro dueño que dependa de esa fase la revisa.
-  - Nunca hacer commit de `.env`, `.venv`, `data/agregados/*.parquet` ni de datos crudos.
-
-### 2. Levantar el sistema (cada integrante)
+### 1. Aceptar la invitación y levantar el sistema (cada integrante)
 
 ```bash
 git clone https://github.com/ManuelMiranda99/turnos-inteligentes.git
 ```
-```bash
-cd turnos-inteligentes && cp .env.example .env
-```
 
-Llenar en `.env` al menos `POSTGRES_PASSWORD` (cualquier valor; es local). Luego:
+Copiar en la raíz el `.env` que Manuel comparte por canal privado (tarea 4) y agregar la propia llave
+de OpenRouter (tarea 3). Luego:
 
 ```bash
 docker compose up --build
@@ -51,131 +56,133 @@ docker compose up --build
 Comprobar:
 - http://localhost:8000/docs abre la documentación de la API.
 - http://localhost:8000/salud responde `{"estado":"ok","pronostico_disponible":true}`.
-- http://localhost:8501 abre la interfaz; crear una empresa desde una sede de prueba con 100 trabajadores.
+- http://localhost:8501 abre la interfaz provisional (Streamlit; F8 la reemplaza por Next.js en el puerto 3000).
 - http://localhost:5000 abre MLflow.
 
-Si algo falla, anotarlo en un issue de GitHub con el error completo. No arreglarlo cada uno por su lado.
+Si algo falla, abrir un issue en GitHub con el error completo.
 
-### 3. Entorno sin Docker para desarrollar la API (cada integrante)
+### 2. Desarrollar la API sin Docker (opcional, cada integrante)
 
 ```bash
-cd services/api && uv venv --python 3.12 && uv pip install -r requirements.txt -r requirements-dev.txt
+cd services/api
 ```
 ```bash
-cd services/api && .venv/bin/python -m pytest -q
+uv venv --python 3.12
+```
+```bash
+uv pip install -r requirements.txt -r requirements-dev.txt
+```
+```bash
+uv run python -m pytest -q
 ```
 
-Deben pasar las 7 pruebas. Para correr la API local contra SQLite:
-`cd services/api && .venv/bin/uvicorn app.main:app --reload`.
+Deben pasar las 7 pruebas. La API local (SQLite) se levanta con `uv run uvicorn app.main:app --reload`.
+Estos comandos son iguales en Windows, Mac y Linux.
 
-### 4. MLflow desde la API
+### 3. OpenRouter: cada integrante con su propia llave
 
-Verificar que el contenedor de la API llega a MLflow (lo van a necesitar F2, F4 y F5):
+- Cada uno crea su cuenta y su llave en https://openrouter.ai/keys, con un límite de gasto bajo
+  (p. ej. $3), y la pone en su `.env` como `OPENROUTER_API_KEY`.
+- El proyecto solo **recomienda** modelos ligeros (todos con soporte de herramientas, precios por
+  millón de tokens de entrada / salida al 4-dic):
+
+| Modelo | Entrada | Salida | Nota |
+|---|---|---|---|
+| `deepseek/deepseek-v4-flash` | $0.09 | $0.18 | Valor por defecto en `.env.example` |
+| `openai/gpt-6-luna` | $0.10 | $0.50 | |
+| `anthropic/claude-haiku-5.5` | $0.10 | $0.50 | |
+| `qwen/qwen3.8-flash` | $0.15 | $0.47 | |
+| `mistralai/mistral-small-2603` | $0.15 | $0.60 | |
+
+Probar con cualquiera de ellos cuesta centavos. La elección final se hace en F4 con evidencia en MLflow.
+
+### 4. Cloudflare R2: Manuel prueba las llaves y comparte el `.env`
+
+1. Manuel llena en su `.env` (ver `.env.example`): `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`,
+   `R2_SECRET_ACCESS_KEY` y `DATOS_URL_PUBLICA` (URL `r2.dev` del bucket, si se activó el acceso público).
+2. Prueba de conexión (lista, escribe, lee y borra un objeto de prueba; no muestra secretos):
+   ```bash
+   docker compose --profile herramientas run --rm herramientas python scripts/probar_r2.py
+   ```
+3. Si todo sale `OK`, compartir el `.env` completo (sin la llave de OpenRouter de Manuel) por un canal
+   privado. Cada integrante agrega su propia llave de OpenRouter.
+4. Configurar DVC una sola vez (lo hace quien tome F0 en su rama y lo sube por PR):
+   ```bash
+   docker compose --profile herramientas run --rm herramientas dvc init
+   ```
+   ```bash
+   docker compose --profile herramientas run --rm herramientas dvc remote add -d r2 s3://turnos-inteligentes-datos/dvc
+   ```
+   ```bash
+   docker compose --profile herramientas run --rm herramientas dvc remote modify r2 endpointurl https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com
+   ```
+   ```bash
+   docker compose --profile herramientas run --rm herramientas dvc remote add r2-publico <DATOS_URL_PUBLICA>/dvc
+   ```
+   Las llaves no van en la configuración de DVC: el contenedor las toma del `.env` (`AWS_ACCESS_KEY_ID`
+   y `AWS_SECRET_ACCESS_KEY` mapeadas desde `R2_*` en el compose).
+
+La máquina del profesor **no necesita R2**: `docker compose up` usa la copia de `services/api/seed/` (D-15).
+
+### 5. Exportar los agregados finales (Manuel, en la noche del 4-dic)
+
+Solo Manuel tiene el panel crudo. Ver [modelos.md](../modelos.md) para el porqué.
+
+1. En el repo de tráfico, actualizar `data/processed/panel.parquet` con el pipeline de siempre
+   (después del último ciclo del recolector, D-11).
+2. Desde la carpeta del repo de tráfico, con `X` = ruta a `turnos-inteligentes/scripts/exportar_agregados.py`
+   y `D` = ruta a `turnos-inteligentes/data/agregados`:
+   ```bash
+   uv run --group analysis python X --panel data/processed/panel.parquet --hasta 2026-12-04 --salida D/perfil_retraso.parquet
+   ```
+   ```bash
+   uv run --group analysis python X --panel data/processed/panel.parquet --hasta 2026-11-23 --salida D/perfil_entrenamiento.parquet
+   ```
+   ```bash
+   uv run --group analysis python X --panel data/processed/panel.parquet --desde 2026-11-24 --franja-min 60 --salida D/perfil_prueba_60min.parquet
+   ```
+3. Copiar `perfil_retraso.parquet` a `services/api/seed/` (commit; es pequeño y lo usa el profesor).
+4. Versionar los tres en R2:
+   ```bash
+   docker compose --profile herramientas run --rm herramientas dvc add data/agregados/perfil_retraso.parquet data/agregados/perfil_entrenamiento.parquet data/agregados/perfil_prueba_60min.parquet
+   ```
+   ```bash
+   docker compose --profile herramientas run --rm herramientas dvc push
+   ```
+   Commit de los `.dvc` generados. Los compañeros los bajan con `dvc pull`.
+
+**Nunca** subir `panel.parquet` ni respuestas de Google a git ni a R2 (D-03).
+
+### 6. MLflow desde la API
 
 ```bash
 docker compose exec api python -c "import urllib.request; print(urllib.request.urlopen('http://mlflow:5000/health').read())"
 ```
 
-MLflow 3.x puede rechazar peticiones con un `Host` no permitido. Si pasa, fijar
-`MLFLOW_VERSION=v2.22.0` en `.env` (es el valor por defecto) y anotarlo en decisiones.md.
+Si MLflow rechaza la petición por el `Host`, dejar `MLFLOW_VERSION=v2.22.0` (valor por defecto) y anotarlo en decisiones.md.
 
-### 5. Exportar los agregados finales (Manuel, en la noche del 4-dic)
+### 7. Repartir fases
 
-El recolector del proyecto de tráfico se detiene el 4-dic (D-11). Después del último ciclo:
-
-1. En el repo de tráfico, actualizar `data/processed/panel.parquet` con el pipeline de siempre.
-2. Exportar los agregados:
-   ```bash
-   uv run --group analysis python <ruta>/turnos-inteligentes/scripts/exportar_agregados.py --panel data/processed/panel.parquet --hasta 2026-12-04
-   ```
-3. Copiar `data/agregados/perfil_retraso.parquet` a `services/api/seed/perfil_retraso.parquet` y hacer commit
-   (es pequeño y es lo que usa la máquina del profesor, D-15).
-4. Subirlo también a R2 con DVC (tarea 7).
-
-**Nunca** subir `panel.parquet` ni respuestas de Google a git ni a R2 (D-03): solo los agregados con n ≥ 3.
-
-### 6. OpenRouter (Manuel)
-
-- Comprar **$10** de créditos en https://openrouter.ai.
-- Crear **una llave por integrante** (se pueden revocar por separado) y pasarla por un canal privado.
-  Cada uno la pone en su `.env` como `OPENROUTER_API_KEY`. Nunca en el chat del grupo ni en el repo.
-- Ponerle a cada llave un límite de gasto (p. ej. $3) en el panel de OpenRouter.
-
-### 7. Cloudflare R2 + DVC (Manuel crea la cuenta; A configura DVC)
-
-Por qué: los datos que van a crecer (extracto de OpenStreetMap para OSRM, salidas del modelo, set de
-evaluación del agente) no deben vivir en git. DVC guarda en git solo un archivo `.dvc` con el hash y
-los datos van a R2. Ver **D-18**.
-
-**Manuel, en el panel de Cloudflare:**
-1. R2 → *Create bucket* → nombre `turnos-inteligentes-datos`, ubicación automática.
-   (R2 puede pedir un método de pago para activarse aunque el uso quede dentro del plan gratis:
-   10 GB y sin costo de descarga.)
-2. En el bucket → *Settings* → *Public access* → activar la **URL pública `r2.dev`** (solo lectura).
-   Anotar la URL (`https://pub-<id>.r2.dev`).
-3. R2 → *Manage API tokens* → *Create API token* con permiso **Object Read & Write** limitado a ese bucket.
-   Guardar `Access Key ID`, `Secret Access Key` y el `Account ID`.
-4. Pasar las llaves por canal privado. El *Account ID* y la URL pública no son secretos.
-
-**A, en el repo (una vez):**
-```bash
-uv tool install "dvc[s3]"
-```
-```bash
-dvc init && dvc remote add -d r2 s3://turnos-inteligentes-datos/dvc
-```
-```bash
-dvc remote modify r2 endpointurl https://<ACCOUNT_ID>.r2.cloudflarestorage.com && dvc remote modify r2 region auto
-```
-```bash
-dvc remote add r2-publico https://pub-<id>.r2.dev/dvc
-```
-
-Cada integrante con llaves de escritura las guarda **solo en su máquina** (archivo `.dvc/config.local`,
-que DVC no sube):
-```bash
-dvc remote modify --local r2 access_key_id <ACCESS_KEY_ID> && dvc remote modify --local r2 secret_access_key <SECRET>
-```
-
-Uso:
-- Subir: `dvc add data/agregados/perfil_retraso.parquet && dvc push` (y commit del `.dvc`).
-- Bajar con llaves: `dvc pull`. Sin llaves (profesor, CI): `dvc pull -r r2-publico`.
-- Añadir al `.env.example` (sin valores secretos): `R2_ACCOUNT_ID`, `DATOS_URL_PUBLICA`.
-
-La máquina del profesor **no necesita R2**: `docker compose up` sigue usando la copia de
-`services/api/seed/` (D-15). R2 es para el equipo y para que el profesor pueda reproducir con `dvc pull`.
-
-### 8. Repartir fases y llenar la tabla de estado
-
-Reparto sugerido (ver [PLAN.md](../PLAN.md)):
-
-| Integrante | Fases | Capa que defiende |
+| Línea | Fases | Capa que defiende |
 |---|---|---|
 | A | F1 → F4 | Datos geográficos, ruteo, agente y MCP |
-| B | F2 → F3 → F5 | Modelos, métricas, optimizador y MLOps |
-| C | F8 → F6 | Producto: plataforma, interfaz y demo |
+| B | F2 → F3 → F5 | Modelo de retraso, métricas, optimizador y MLOps |
+| C | F8 → F6 | Plataforma web (Next.js) |
 
-Escribir los nombres en la columna "Dueño" de PLAN.md y hacer commit.
-
-### 9. Prueba diaria desde cero
-
-Cada noche, alguien distinto hace `git clone` en una carpeta nueva y corre
-`docker compose down -v && docker compose up --build`. Si falla, se arregla antes de seguir.
-Anotar en el canal del grupo: "prueba desde cero OK, commit `abc123`".
+Escribir los nombres en la columna "Dueño" de [PLAN.md](../PLAN.md).
 
 ## Terminado cuando
 
-- [ ] Los tres tienen acceso al repo y levantaron el sistema con `docker compose up --build`.
-- [ ] Los tres pasan las pruebas de la API en local.
+- [ ] Los tres aceptaron la invitación y levantaron el sistema con su `.env`.
 - [ ] Cada uno tiene su llave de OpenRouter con límite de gasto.
-- [ ] Bucket R2 creado, DVC configurado, `perfil_retraso.parquet` subido con `dvc push` y bajado por otro integrante con `dvc pull -r r2-publico`.
-- [ ] Agregados finales exportados (noche del 4) y copia en `seed/` actualizada.
-- [ ] Tabla de estado con dueños.
+- [ ] `probar_r2.py` en `OK`; DVC configurado; otro integrante corrió `dvc pull` con éxito.
+- [ ] Agregados exportados (noche del 4), copia en `seed/` actualizada y versionados en R2.
+- [ ] Dueños en la tabla de estado.
 
 ## Riesgos
 
 | Riesgo | Plan B |
 |---|---|
-| Docker Desktop no corre en la máquina de alguien | Trabaja con el entorno local de la API (tarea 3) y prueba el compose en la de otro |
-| R2 pide tarjeta y no se quiere poner | Remoto DVC local (`dvc remote add -d local /ruta/compartida`) y se documenta; R2 es mejora, no requisito |
-| El panel del proyecto de tráfico no se actualiza el 4 | Se usa el export al 27-nov que ya está en `seed/` y se dice en limitaciones |
+| Docker Desktop no corre en la máquina de alguien | Trabaja la API con uv (tarea 2) o la web con Node, y prueba el compose en otra máquina |
+| R2 falla | Remoto DVC local temporal; el sistema no depende de R2 para correr |
+| El panel no se actualiza el 4 | Se usa el export al 27-nov que ya está en `seed/` |

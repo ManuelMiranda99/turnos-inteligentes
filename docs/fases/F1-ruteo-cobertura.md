@@ -30,14 +30,20 @@ medidos y elige la sede de la demo con evidencia.
 
 `scripts/preparar_osm.sh`:
 
-1. Descargar `central-america/guatemala-latest.osm.pbf` de Geofabrik.
-2. Recortarlo al área metropolitana con osmium (caja aprox. lon −90.75 a −90.35, lat 14.45 a 14.80;
-   ajustar para que entren Mixco, Villa Nueva, San Miguel Petapa y Carretera a El Salvador):
+Todo en el contenedor `herramientas` (trae curl y osmium; mismos comandos en Windows, Mac y Linux).
+Abreviatura: `H` = `docker compose --profile herramientas run --rm herramientas`.
+
+1. Descargar el extracto de Guatemala de Geofabrik:
    ```bash
-   osmium extract -b -90.75,14.45,-90.35,14.80 guatemala-latest.osm.pbf -o data/osm/guatemala-metro.osm.pbf
+   H curl -L -o data/osm/guatemala-latest.osm.pbf https://download.geofabrik.de/central-america/guatemala-latest.osm.pbf
    ```
-   (`brew install osmium-tool` en Mac.) Meta: 10–20 MB.
-3. Versionarlo con DVC en R2, no en git: `dvc add data/osm/guatemala-metro.osm.pbf && dvc push`.
+2. Recortarlo al área metropolitana (caja aprox. lon −90.75 a −90.35, lat 14.45 a 14.80; ajustar para que
+   entren Mixco, Villa Nueva, San Miguel Petapa y Carretera a El Salvador). Meta: 10–20 MB.
+   ```bash
+   H osmium extract -b -90.75,14.45,-90.35,14.80 data/osm/guatemala-latest.osm.pbf -o data/osm/guatemala-metro.osm.pbf
+   ```
+   El script `scripts/preparar_osm.sh` deja estos dos pasos en un solo comando (`H bash scripts/preparar_osm.sh`).
+3. Versionarlo con DVC en R2, no en git: `H dvc add data/osm/guatemala-metro.osm.pbf` y `H dvc push`.
 4. Atribución en el README y en `data/README.md`: "© OpenStreetMap contributors, ODbL".
 
 ### 2. OSRM en el compose (día 4)
@@ -55,7 +61,8 @@ Descomentar y completar los servicios en `docker-compose.yml`:
 - `api`: `OSRM_URL=http://osrm:5000` en el `environment` y `depends_on: osrm: condition: service_started`.
 
 Verificar:
-- Que la imagen tenga arm64 (Macs con Apple Silicon). Si no, `platform: linux/amd64` y medir cuánto tarda.
+- Que funcione en las tres plataformas del equipo: la imagen debe tener amd64 (Windows/Linux) y arm64
+  (Mac con Apple Silicon). Si falta arm64, `platform: linux/amd64` y medir cuánto tarda en Mac.
 - Cuánto tarda `osrm-prep` la primera vez y cuánta RAM usa (anotarlo en el README).
 - `curl "http://localhost:5000/route/v1/driving/-90.5329,14.6131;-90.6000,14.6300?overview=false"`
   (exponer el puerto solo para probar).
@@ -94,7 +101,7 @@ prueba (semilla 42) y calcular:
 
 Escribir la tabla en `docs/cobertura.md`. Con ella:
 - **Elegir la sede de la demo**: la de mayor cobertura (probablemente Trébol: recibe Mixco, Villa Nueva y Petapa).
-- Elegir una segunda sede **con poca cobertura** para mostrar la limitación en el minuto 9 de la demo.
+- Elegir una segunda sede **con poca cobertura** para mostrar la limitación de cobertura.
 - Si ninguna sede supera 40 % de cobertura, mover sedes de prueba o agregar una nueva donde converjan
   más corredores. Es válido: las sedes son ficticias (instrucción del 3-dic).
 
@@ -132,7 +139,7 @@ Recomendación: mostrar las dos, con la extrapolada en gris y explicada en limit
 - Sentido correcto ida/vuelta con geometría real.
 - Hora de llegada al segundo corredor distinta según la hora de salida.
 - Una ruta lejana a todos los corredores no tiene tramos.
-- `docker compose down -v && docker compose up --build` desde cero con OSRM: la API arranca sin la advertencia de "rutas en línea recta".
+- Con OSRM en el compose, la API arranca sin la advertencia de "rutas en línea recta".
 
 ## Terminado cuando
 

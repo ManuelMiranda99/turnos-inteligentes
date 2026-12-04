@@ -6,7 +6,7 @@
 | **Fechas** | domingo 7 – lunes 8 |
 | **Depende de** | F2 (función `entrenar`), F0 (DVC + R2 configurados) |
 | **Paralelo con** | F4 (A) y F8 (C) |
-| **Desbloquea** | F7 (minuto 8–9 de la demo: corrida del DAG en MLflow) |
+| **Desbloquea** | Integración final |
 
 ## Objetivo
 
@@ -29,14 +29,15 @@ el DAG es el pipeline reproducible; con datos nuevos se reentrena solo.
 
 | Etapa | Comando | Entradas | Salidas |
 |---|---|---|---|
-| `exportar` | `python scripts/exportar_agregados.py --panel $PANEL --hasta 2026-12-04` | panel (fuera del repo) | `data/agregados/perfil_retraso.parquet` |
-| `entrenar` | `python scripts/modelos_perfil.py --estimador <campeón>` | perfil | `data/agregados/pronostico_modelo.parquet` |
-| `evaluar` | `python scripts/modelos_perfil.py --backtest` | ambos | `metricas/backtest.json` (métricas DVC) |
+| `evaluar` | `python scripts/modelos_perfil.py --backtest` | `perfil_entrenamiento.parquet`, `perfil_prueba_60min.parquet` | `metricas/backtest.json` (métricas DVC) |
+| `entrenar` | `python scripts/modelos_perfil.py --estimador <campeón>` | `perfil_retraso.parquet` | `data/agregados/pronostico_modelo.parquet` |
 
 - `params.yaml`: estimador, ventana de suavizado, fecha de corte.
-- Sin el panel (máquina del profesor), `exportar` se salta y `entrenar` parte de la copia de `seed/`.
-- `dvc repro` reproduce todo; `dvc push` sube las salidas a R2; `dvc metrics show` muestra el backtest.
-- Documentar en el README: `dvc pull -r r2-publico && dvc repro`.
+- La exportación desde el panel crudo **no** es una etapa: solo Manuel puede correrla (F0, [modelos.md](../modelos.md)).
+  El pipeline empieza en los agregados, así que cualquiera (compañeros y profesor) lo reproduce.
+- Comandos, siempre en el contenedor `herramientas` (iguales en Windows, Mac y Linux):
+  `dvc pull` (o `dvc pull -r r2-publico` sin llaves), `dvc repro`, `dvc push`, `dvc metrics show`.
+- Documentarlo en el README.
 
 ### 2. Airflow en el compose (día 7–8)
 
@@ -46,9 +47,9 @@ el DAG es el pipeline reproducible; con datos nuevos se reentrena solo.
   Usuario admin creado desde variables del `.env` (`AIRFLOW_ADMIN_PASSWORD`); no publicar la contraseña.
 - Montar `./scripts`, `./data` y `./services/api/seed` en el contenedor.
 - DAG `reentreno_diario` (`schedule="@daily"`, `catchup=False`), tareas:
-  1. `exportar_agregados` (si hay panel; si no, `ShortCircuit` a la copia del repo).
-  2. `entrenar_modelo` (llama `entrenar` de F2).
-  3. `backtest` (métricas).
+  1. `obtener_agregados` (`dvc pull -r r2-publico`; si falla, usa la copia de `seed/`).
+  2. `backtest` (métricas).
+  3. `entrenar_modelo` (llama `entrenar` de F2).
   4. `registrar_mlflow` (parámetros, métricas, artefacto, hash DVC del dataset como tag).
   5. `publicar` (copia el parquet a `data/agregados/` solo si el backtest no empeora más de 5 % vs. el actual).
 - Puerto 8080. Si el compose completo usa demasiada RAM, Airflow va en el perfil `completo`
@@ -63,13 +64,13 @@ el DAG es el pipeline reproducible; con datos nuevos se reentrena solo.
 
 ### 4. Medir el sistema completo (día 8)
 
-- Tiempo de `docker compose up --build` desde cero (sin caché) y RAM total con `docker stats`.
+- Tiempo de `docker compose up --build` sin caché y RAM total con `docker stats`.
 - Anotar en el README. Si pasa de 6 GB, decidir qué va al perfil `completo`.
 
 ## Pruebas
 
-- `dvc repro` en una carpeta nueva (con `dvc pull -r r2-publico`) termina sin errores.
-- El DAG corre de punta a punta en Airflow (captura de pantalla para la presentación).
+- `dvc repro` en un clon nuevo (después de `dvc pull -r r2-publico`) termina sin errores.
+- El DAG corre de punta a punta en Airflow.
 - Recarga del modelo sin reiniciar la API.
 
 ## Terminado cuando

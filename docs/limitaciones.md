@@ -23,10 +23,3 @@
    OpenStreetMap (atribución ODbL).
 9. **El ahorro es una estimación con ruido.** Elegir el mínimo entre varias horas con pocas
    observaciones tiende a sobrestimar el ahorro; por eso se valida fuera de muestra (F2).
-
-## 10. Plataforma mínima
-
-La plataforma (F8) es un prototipo: sin verificación de correo, sin recuperar contraseña, un usuario por
-empresa, sin roles ni pagos, y corre en local (no está desplegada en producción). Las empresas no deben
-subir nombres ni direcciones exactas: se pide un código por trabajador y las coordenadas se redondean a
-~100 m. Si la planilla trae solo la zona, la ubicación se aproxima dentro de la zona y el diagnóstico lo advierte.

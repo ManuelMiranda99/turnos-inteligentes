@@ -12,3 +12,5 @@ data/agregados/*
 !data/agregados/.gitkeep
 .DS_Store
 .Rhistory
+node_modules/
+.next/

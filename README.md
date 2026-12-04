@@ -16,13 +16,13 @@ Todos los datos de trabajadores son **de prueba** (sintéticos).
 ## Ejecutar (un solo comando)
 
 ```bash
-cp .env.example .env        # completar POSTGRES_PASSWORD (y OPENROUTER_API_KEY desde F4)
+cp .env.example .env        # completar POSTGRES_PASSWORD (y tu propia OPENROUTER_API_KEY para el agente)
 docker compose up --build
 ```
 
 | Servicio | URL |
 |---|---|
-| Interfaz (Streamlit) | http://localhost:8501 |
+| Interfaz provisional (Streamlit; se reemplaza por la web Next.js en el puerto 3000, F8) | http://localhost:8501 |
 | API + documentación (FastAPI) | http://localhost:8000/docs |
 | MLflow | http://localhost:5000 |
 
@@ -69,14 +69,23 @@ Flujo de cálculo por trabajador:
 
 ```bash
 cd services/api
-uv venv && uv pip install -r requirements-dev.txt
-.venv/bin/python -m pytest -q
-CONFIG_DIR=../../config DATA_DIR=../../data .venv/bin/uvicorn app.main:app --reload
+uv venv --python 3.12
+uv pip install -r requirements.txt -r requirements-dev.txt
+uv run python -m pytest -q
+uv run uvicorn app.main:app --reload
+```
+
+Los mismos comandos funcionan en Windows, Mac y Linux. Las herramientas de datos (DVC, osmium,
+scripts) corren en un contenedor para no instalar nada:
+
+```bash
+docker compose --profile herramientas run --rm herramientas dvc pull
 ```
 
 ## Documentación del proyecto
 
 - [docs/PLAN.md](docs/PLAN.md): fases, estado y quién toma cada una; detalle de cada fase en [docs/fases/](docs/fases/).
+- [docs/modelos.md](docs/modelos.md): cómo se entrenan y corren los modelos sin acceso a los datos crudos.
 - [docs/decisiones.md](docs/decisiones.md): decisiones de arquitectura y de modelo.
 - [docs/limitaciones.md](docs/limitaciones.md): lo que el sistema **no** hace.
 - [docs/defensa.md](docs/defensa.md): preguntas probables del jurado y sus respuestas.

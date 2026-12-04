@@ -22,8 +22,11 @@ con evidencia en MLflow y responde la pregunta más peligrosa de la defensa:
   `route_id, dow, minuto, retraso_s, p25_s, p75_s, n` (n ≥ 3; `dow` 0 = lunes; `minuto` = hora×60+min).
 - `services/api/app/dominio/pronostico.py`: carga primero `pronostico_modelo.parquet` y si no existe
   `perfil_retraso.parquet`. **Lo que escribas con las mismas columnas lo usa la API sin tocar código.**
-- Para trabajar con la serie diaria (no solo agregados) usa el `panel.parquet` del proyecto de tráfico
-  **en tu máquina**. Nunca lo subas a git ni a R2 (D-03).
+- **No necesitas el panel crudo** (solo lo tiene Manuel). Trabajas con los agregados que exporta en F0
+  (ver [modelos.md](../modelos.md)), que bajas con
+  `docker compose --profile herramientas run --rm herramientas dvc pull`:
+  - `perfil_entrenamiento.parquet`: 4-nov a 23-nov, franjas de 10 min.
+  - `perfil_prueba_60min.parquet`: 24-nov a 4-dic, franjas de **60 min** (para que cada celda tenga n ≥ 3).
 
 ## Tareas
 
@@ -55,21 +58,24 @@ Recortar a 0 el retraso negativo, igual que el export.
 
 ### 3. Backtesting en MLflow (día 5)
 
-- Corte temporal: entrenar con las semanas 1–3 (4-nov a 23-nov aprox.) y evaluar con la semana 4 en adelante.
+- Corte temporal: entrenar con `perfil_entrenamiento.parquet` y evaluar contra `perfil_prueba_60min.parquet`.
+  Para comparar, promediar las predicciones de 10 min a la hora (ponderadas por `n`) antes de medir el error.
 - Métricas por estimador:
   - MAE y RMSE del retraso por franja (segundos).
   - **Error del costo mensual** de la empresa demo: costo calculado con el estimador vs. con los datos
     reales de la semana de prueba. Es la métrica que importa al producto.
   - Cobertura del intervalo: % de observaciones de prueba dentro de [p25, p75] (debería rondar 50 %).
 - Registrar cada corrida en MLflow, experimento `perfil_retraso`, con parámetros (estimador, ventana,
-  agrupación), métricas y el parquet como artefacto. Desde el host: `MLFLOW_TRACKING_URI=http://localhost:5000`.
+  agrupación), métricas y el parquet como artefacto. Desde el host: `MLFLOW_TRACKING_URI=http://localhost:5000`;
+  desde el contenedor `herramientas` ya viene configurado (`http://mlflow:5000`).
 - Elegir el campeón por error del costo mensual; en empate, el más simple.
 
 ### 4. Ahorro fuera de muestra (día 6) — la respuesta a "¿es ruido?"
 
-1. Construir el perfil solo con semanas 1–3.
+1. Construir el estimador solo con `perfil_entrenamiento.parquet`.
 2. Optimizar la empresa demo con ese perfil (`optimizador.optimizar`).
-3. Medir el ahorro de **esos mismos horarios** con los datos de la semana 4.
+3. Medir el ahorro de **esos mismos horarios** con `perfil_prueba_60min.parquet` (cada viaje usa el
+   retraso de la hora en que cae).
 4. Comparar: ahorro prometido (dentro de muestra) vs. ahorro realizado (fuera de muestra).
 5. Repetir con 5 semillas de trabajadores para tener un rango.
 6. Registrar en MLflow, experimento `ahorro_fuera_de_muestra`.
@@ -81,7 +87,7 @@ Si el ahorro realizado es menos de la mitad del prometido, subir el umbral míni
 
 - Escribir `data/agregados/pronostico_modelo.parquet` (mismas columnas + `n` = observaciones usadas).
 - Copiarlo a `services/api/seed/pronostico_modelo.parquet` y hacer commit (pequeño, D-15).
-- `dvc add data/agregados/pronostico_modelo.parquet && dvc push`.
+- Versionarlo en R2 con el contenedor `herramientas`: `dvc add data/agregados/pronostico_modelo.parquet` y `dvc push`.
 - `/salud` y el diagnóstico deben mostrar `fuente_pronostico: "modelo"`.
 - Escribir la decisión en decisiones.md (actualizar D-14) con el enlace a la corrida de MLflow.
 
@@ -94,7 +100,7 @@ Si el ahorro realizado es menos de la mitad del prometido, subir el umbral míni
 
 - `pronostico_modelo.parquet` con `route_id, dow, minuto, retraso_s, p25_s, p75_s, n`, sin franjas
   faltantes entre 05:00 y 20:50 de lunes a viernes.
-- Función reutilizable `entrenar(panel, estimador, hasta) -> DataFrame` en `scripts/modelos_perfil.py`
+- Función reutilizable `entrenar(perfil_agregado, estimador) -> DataFrame` en `scripts/modelos_perfil.py`
   (F5 la llama desde el DAG).
 
 ## Pruebas

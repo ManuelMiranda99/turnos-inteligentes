@@ -6,7 +6,7 @@
 | **Fechas** | domingo 7 – lunes 8 |
 | **Depende de** | F3 (contrato congelado). Las herramientas se pueden empezar el 6 con el contrato actual. |
 | **Paralelo con** | F5 (B) y F8 (C) |
-| **Desbloquea** | F6 (pestaña Agente y guion de la demo) |
+| **Desbloquea** | F6 (pantalla del agente) |
 | **Decisión que implementa** | D-09 (MCP dentro de la API, aceptada el 3-dic) |
 
 ## Objetivo
@@ -111,12 +111,16 @@ Reglas:
   fuerte) y registra en MLflow (experimento `agente`): exactitud de cifras, % de respuestas verificadas,
   herramienta correcta, latencia p50/p95, costo por consulta.
 - Activar el tracing de LangChain en MLflow (`mlflow.langchain.autolog()`) para mostrar una traza en la demo.
-- Elegir modelo principal y de respaldo; escribirlos en `.env.example` y en decisiones.md (D-21).
-- Presupuesto: el set completo × 4 modelos no debería pasar de $2. Medirlo.
+- Candidatos: los modelos ligeros recomendados en F0 (`deepseek/deepseek-v4-flash`, `openai/gpt-6-luna`,
+  `anthropic/claude-haiku-5.5`, `qwen/qwen3.8-flash`, `mistralai/mistral-small-2603`). Verificar en
+  https://openrouter.ai/models que sigan disponibles y con soporte de herramientas.
+- Cada integrante corre con **su propia llave**; el proyecto solo recomienda el modelo por defecto en
+  `.env.example`. Escribir la elección en decisiones.md (D-21).
+- Presupuesto: el set completo × 4 modelos no debería pasar de $2 en la llave de quien lo corra. Medirlo.
 
 ### 7. Robustez para la demo (día 8)
 
-- Respuestas del guion de la demo en caché (`evaluacion/cache_demo.json`) por si OpenRouter falla en vivo.
+- Respuestas de las preguntas de ejemplo en caché (`evaluacion/cache_ejemplos.json`) por si OpenRouter falla en vivo.
 - Si falta `OPENROUTER_API_KEY`: `/chat` responde 503 con mensaje claro; el resto del sistema sigue.
 
 ## Pruebas
@@ -129,9 +133,9 @@ Reglas:
 ## Terminado cuando
 
 - [ ] `/mcp` responde en el compose; probado con MCP Inspector y Claude Desktop; instrucciones en `services/mcp/README.md`.
-- [ ] `/chat` responde el guion de la demo con cifras verificadas.
+- [ ] `/chat` responde las preguntas de ejemplo con cifras verificadas.
 - [ ] Comparación de LLMs en MLflow y D-21 escrita.
-- [ ] Caché de la demo y respaldo sin llave.
+- [ ] Caché de las preguntas de ejemplo y respuesta clara sin llave.
 
 ## Riesgos y plan B
 
