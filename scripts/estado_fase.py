@@ -4,7 +4,7 @@
 
 Lee la tabla "Estado" de docs/PLAN.md y la sección "Progreso" / "Terminado cuando" de cada fase.
 Solo usa la biblioteca estándar (y `git`/`gh` si están instalados), así que corre igual en
-Windows, Mac y Linux. Lo usa la skill `/fase` (.claude/skills/fase/SKILL.md).
+Windows, Mac y Linux. Lo usa la skill `fase` (.agents/skills/fase/SKILL.md).
 """
 
 from __future__ import annotations

@@ -111,7 +111,7 @@ Si el ahorro realizado es menos de la mitad del prometido, subir el umbral míni
 
 ## Progreso
 
-Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [ ] 1. Diagnóstico de los datos (día 4, 2 h)

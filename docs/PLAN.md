@@ -12,7 +12,8 @@ en [`docs/fases/`](fases/). Cómo se entrenan y corren los modelos sin acceso a 
 - Toma la siguiente fase de tu línea cuyas dependencias estén ✅ y márcala 🟡.
 - Una rama por fase, con el nombre del archivo de la fase (`f1-ruteo-cobertura`, `f8-plataforma`…).
   Nunca commits directos a `main`.
-- **Forma recomendada de trabajar:** con Claude Code, `/fase <A|B|C>` (skill en `.claude/skills/fase/`).
+- **Forma recomendada de trabajar:** la skill `fase` (`.agents/skills/fase/SKILL.md`): en Claude Code
+  `/fase <A|B|C>`, en Codex `$fase <A|B|C>`. Reglas para agentes en `AGENTS.md`.
   Revisa el estado, sigue donde se quedó, corre pruebas, marca casillas y abre o actualiza el PR.
   Sin Claude Code: `python scripts/estado_fase.py <A|B|C>` muestra el mismo estado.
 - **Pull request a `main` revisado por Manuel**, que valida que esté acorde al plan de la fase

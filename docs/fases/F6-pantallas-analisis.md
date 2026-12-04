@@ -54,7 +54,7 @@ agente, dentro de la aplicación Next.js de F8. Un gerente de RRHH debe entender
 
 ## Progreso
 
-Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [ ] 1. Diagnóstico — `/empresas/[id]` (día 8)

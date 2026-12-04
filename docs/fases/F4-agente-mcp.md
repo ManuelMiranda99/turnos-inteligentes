@@ -132,7 +132,7 @@ Reglas:
 
 ## Progreso
 
-Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [ ] 1. Herramientas en un solo lugar (día 6–7)

@@ -110,7 +110,7 @@ avisar a A (F4) y C (F6/F8). Desde aquí, cambios de contrato solo con acuerdo d
 
 ## Progreso
 
-Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [ ] 1. Métricas por trabajador (día 6)

@@ -36,7 +36,8 @@ Git Bash; no hace falta WSL para trabajar.
 
 - Una rama por fase con el nombre de su archivo: `f1-ruteo-cobertura`, `f2-perfil-retraso`, `f8-plataforma`, etc.
   Nunca commits directos a `main` (la rama está protegida).
-- Para trabajar una fase con Claude Code: `/fase <A|B|C>` (ver `.claude/skills/fase/SKILL.md`).
+- Para trabajar una fase con un agente: skill `fase` (`.agents/skills/fase/SKILL.md`). Claude Code: `/fase <A|B|C>`;
+  Codex: `$fase <A|B|C>`. Las reglas para agentes están en `AGENTS.md` (Claude Code las lee vía `CLAUDE.md`).
 - **Pull request a `main` revisado por Manuel**, que valida que lo hecho corresponda al plan de la fase.
   El archivo `.github/CODEOWNERS` lo asigna como revisor automáticamente.
 - En la descripción del PR: qué tareas de la fase cubre (enlace al archivo de la fase) y cómo probarlo.
@@ -172,7 +173,7 @@ Escribir los nombres en la columna "Dueño" de [PLAN.md](../PLAN.md).
 
 ## Progreso
 
-Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [ ] 1. Aceptar la invitación y levantar el sistema (cada integrante)
