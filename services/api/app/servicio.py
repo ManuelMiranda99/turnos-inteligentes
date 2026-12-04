@@ -128,7 +128,8 @@ def _aplicar_cambios(empresa: Empresa, cambios: list[E.CambioEscenario]) -> dict
                 continue
             hora = c.hora_entrada or hora
             if c.dias_teletrabajo is not None:
-                tele = c.dias_teletrabajo
+                # "a quien pueda" amplía el teletrabajo: nunca baja los días que ya tiene
+                tele = max(tele, c.dias_teletrabajo) if c.solo_si_puede_teletrabajar else c.dias_teletrabajo
         asignacion[t.id] = (hora, tele)
     return asignacion
 

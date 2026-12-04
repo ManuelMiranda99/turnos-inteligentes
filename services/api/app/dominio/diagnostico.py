@@ -106,7 +106,9 @@ def evaluar(viaje: Viaje, salario_mensual: float, hora_entrada: str, dias_teletr
     if not por_dia:
         return Resultado(None, None, None, None, minutos_libres=round(libre_min, 1),
                          horas_viaje_mes=horas_viaje_mes)
-    # teletrabajo en los días más caros para esta persona (en horas, D-20)
+    # teletrabajo en los días más caros para esta persona (en horas, D-20). Si hubiera menos de k días con dato,
+    # los días en casa sin dato no se pueden elegir y `dias_viaje_mes` (5 − k) igual los descuenta. Hoy no pasa:
+    # sin dato en un día solo ocurre fuera de 05:00–20:50, y entonces no hay dato ningún día.
     en_casa = tuple(sorted(sorted(por_dia, key=lambda d: (-por_dia[d][3][0], d))[:k]))
     viaja = [v for d, v in por_dia.items() if d not in en_casa]
 

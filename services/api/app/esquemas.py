@@ -126,7 +126,8 @@ class CambioEscenario(BaseModel):
     area: str | None = None
     hora_entrada: str | None = Field(default=None, pattern=HHMM)
     dias_teletrabajo: int | None = Field(default=None, ge=0, le=5)
-    solo_si_puede_teletrabajar: bool = False    # el cambio aplica solo a quien tiene teletrabajo permitido
+    # el cambio aplica solo a quien tiene teletrabajo permitido, y nunca le baja los días que ya teletrabaja
+    solo_si_puede_teletrabajar: bool = False
 
 
 class EscenarioIn(BaseModel):

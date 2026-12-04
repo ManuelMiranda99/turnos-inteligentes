@@ -118,7 +118,8 @@ def test_escenarios_predefinidos(cliente):
     tele = cliente.post(f"/empresas/{emp['id']}/escenarios/teletrabajo_2_dias").json()
     for tid, a in tele["asignacion"].items():
         t = trabajadores[int(tid)]
-        assert a["dias_teletrabajo"] == (2 if t["puede_teletrabajar"] else t["dias_teletrabajo_actuales"])
+        esperado = max(2, t["dias_teletrabajo_actuales"]) if t["puede_teletrabajar"] else t["dias_teletrabajo_actuales"]
+        assert a["dias_teletrabajo"] == esperado
     assert tele["ahorro_por_escalonar_horas"] == 0 and tele["ahorro_por_teletrabajo_horas"] > 0
 
     mixco = cliente.post(f"/empresas/{emp['id']}/escenarios/mixco_9").json()

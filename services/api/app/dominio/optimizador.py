@@ -166,5 +166,6 @@ def optimizar(trabajadores: list[TrabajadorOpt], restricciones: list[dict], paso
                 exceso -= 1
             if exceso > 0:
                 avisos.append(f"Capacidad: entran {max_por_franja + exceso} personas a las {hora} (máximo "
-                              f"{max_por_franja}); no hay a quién mover sin empeorar su viaje o la cobertura.")
+                              f"{max_por_franja}); no quedan franjas con lugar dentro de la ventana de esas personas sin "
+                              "empeorar su viaje o la cobertura (probar un paso_min menor o un máximo mayor).")
     return elegido

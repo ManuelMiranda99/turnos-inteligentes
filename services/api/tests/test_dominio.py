@@ -197,4 +197,4 @@ def test_restriccion_capacidad_por_franja():
 def test_capacidad_imposible_avisa_y_no_fuerza():
     _, elegido, avisos = _optimizar_sintetico(_plantilla(3), max_por_franja=1, areas_fijas=["Ventas"])
     assert all(o.hora == "07:30" for o in elegido.values())
-    assert avisos and "Capacidad" in avisos[0]
+    assert avisos and "Capacidad" in avisos[0] and "ventana" in avisos[0]
