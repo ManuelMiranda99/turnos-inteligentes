@@ -5,5 +5,6 @@ modelo:
   k: 6                 # armónicos (solo E3)
 corte:
   fecha: "2026-11-23"  # último día de perfil_entrenamiento; la prueba (60 min) va del 24-nov al 4-dic
-publicar:
-  max_empeora_pct: 5   # el DAG publica el modelo nuevo solo si el MAE del backtest no sube más que esto (D-26)
+publicar:               # cuándo publica el DAG el modelo nuevo (D-26)
+  empate_costo_pp: 1    # error del costo de la empresa demo: más de 1 pp peor → no; más de 1 pp mejor → sí
+  max_empeora_mae_pct: 5  # en empate decide el MAE por franja: no puede subir más de 5 %

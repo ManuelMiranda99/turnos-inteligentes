@@ -102,7 +102,7 @@ Desde el host (Mac/Linux) también sirve
 (→ `services/api/seed/pronostico_modelo.parquet`, D-15). Los parámetros están en `params.yaml`; el
 resultado es el mismo archivo en cualquier máquina. Después, `dvc push` sube el modelo a R2 y la API lo
 toma sin reiniciarse. El DAG de Airflow (`reentreno_diario`) hace lo mismo cada día, registra la corrida
-en MLflow y solo publica si el backtest no empeora (D-26); ver [services/airflow/README.md](../services/airflow/README.md).
+en MLflow y solo publica si el error del costo no empeora (D-26); ver [services/airflow/README.md](../services/airflow/README.md).
 
 ## Lo que se dice en la defensa
 

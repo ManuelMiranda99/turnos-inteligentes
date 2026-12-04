@@ -25,13 +25,21 @@ def repo(tmp_path):
     return tmp_path
 
 
-def test_decidir_publica_solo_si_no_empeora_mas_de_5():
-    actual = {"mae_s": 200.0}
-    assert pm.decidir({"disponible": True, "mae_s": 190.0}, actual, 5)[0]
-    assert pm.decidir({"disponible": True, "mae_s": 210.0}, actual, 5)[0]          # +5 % justo: se publica
-    assert not pm.decidir({"disponible": True, "mae_s": 211.0}, actual, 5)[0]
-    assert pm.decidir({"disponible": True, "mae_s": 999.0}, None, 5)[0]            # nada publicado aún
-    assert not pm.decidir({"disponible": False}, actual, 5)[0]                     # sin evidencia, no
+REGLA = {"empate_costo_pp": 1, "max_empeora_mae_pct": 5}
+
+
+def test_decidir_por_error_del_costo_y_mae_en_empate():
+    actual = {"error_costo_pct": 2.0, "mae_s": 200.0}
+
+    def nuevo(costo, mae):
+        return {"disponible": True, "error_costo_pct": costo, "mae_s": mae}
+
+    assert pm.decidir(nuevo(0.5, 400.0), actual, REGLA)[0]          # mejora > 1 pp: el MAE no importa
+    assert not pm.decidir(nuevo(3.5, 100.0), actual, REGLA)[0]      # empeora > 1 pp: el MAE no lo salva
+    assert pm.decidir(nuevo(2.8, 210.0), actual, REGLA)[0]          # empate y MAE +5 % justo: se publica
+    assert not pm.decidir(nuevo(1.5, 211.0), actual, REGLA)[0]      # empate y MAE +5.5 %: se conserva
+    assert pm.decidir(nuevo(9.9, 999.0), None, REGLA)[0]            # nada publicado aún
+    assert not pm.decidir({"disponible": False}, actual, REGLA)[0]  # sin evidencia, no
 
 
 def test_sin_dvc_ni_corte_usa_seed_entrena_y_no_publica(repo, monkeypatch):
@@ -57,9 +65,9 @@ def test_publica_y_actualiza_metricas(repo):
     corrida = repo / "corrida"
     shutil.copyfile(repo / "services/api/seed/perfil_retraso.parquet", repo / "data/agregados/perfil_retraso.parquet")
     pm.entrenar(corrida, repo)
-    (corrida / "backtest.json").write_text(json.dumps({"disponible": True, "mae_s": 205.0}))
+    (corrida / "backtest.json").write_text(json.dumps({"disponible": True, "error_costo_pct": 0.5, "mae_s": 205.0}))
     (repo / "metricas").mkdir()
-    (repo / "metricas/backtest.json").write_text(json.dumps({"mae_s": 200.0}))
+    (repo / "metricas/backtest.json").write_text(json.dumps({"error_costo_pct": 0.2, "mae_s": 200.0}))
 
     assert pm.publicar(corrida, repo)["publicado"]
     publicado = pd.read_parquet(repo / "data/agregados/pronostico_modelo.parquet")
@@ -67,6 +75,6 @@ def test_publica_y_actualiza_metricas(repo):
     assert json.loads((repo / "metricas/backtest.json").read_text())["mae_s"] == 205.0
     assert not list((repo / "data/agregados").glob(".*.tmp"))                    # copia atómica
 
-    (corrida / "backtest.json").write_text(json.dumps({"disponible": True, "mae_s": 300.0}))
-    assert not pm.publicar(corrida, repo)["publicado"]                             # +46 %: se conserva
+    (corrida / "backtest.json").write_text(json.dumps({"disponible": True, "error_costo_pct": 2.0, "mae_s": 150.0}))
+    assert not pm.publicar(corrida, repo)["publicado"]                             # +1.5 pp en el costo: se conserva
     assert json.loads((repo / "metricas/backtest.json").read_text())["mae_s"] == 205.0

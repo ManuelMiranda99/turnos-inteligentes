@@ -8,8 +8,9 @@ de la corrida) para que el siguiente lo lea:
     entrenar   entrena con todo el perfil (params.yaml: modelo) → pronostico_modelo.parquet
     registrar  MLflow, experimento `reentreno_diario`: parámetros, métricas, el parquet y el hash DVC
                del dataset como etiqueta → mlflow.json
-    publicar   copia el parquet a data/agregados/ SOLO si el MAE del backtest no empeora más de
-               `publicar.max_empeora_pct` (5 %) frente al modelo publicado (metricas/backtest.json, D-26)
+    publicar   copia el parquet a data/agregados/ SOLO si el error del costo del backtest no empeora más
+               de 1 pp frente al modelo publicado (metricas/backtest.json); en empate decide el MAE, que no
+               puede subir más de 5 % (D-26, params.yaml: publicar)
                → publicacion.json. La API lo toma sola, sin reiniciarse (pronostico.py).
 
     python scripts/pipeline_modelo.py <paso> --dir /tmp/corrida
@@ -127,7 +128,7 @@ def registrar(d: Path, raiz: Path = RAIZ) -> dict:
     mlflow.set_experiment(EXPERIMENTO)
     with mlflow.start_run(run_name=f"{p['modelo']['estimador']}_v{p['modelo']['ventana_min']}") as run:
         mlflow.log_params({**p["modelo"], "corte": p["corte"]["fecha"],
-                           "max_empeora_pct": p["publicar"]["max_empeora_pct"]})
+                           **{f"publicar_{k}": v for k, v in p["publicar"].items()}})
         mlflow.log_metrics({k: float(v) for k, v in bt.items() if isinstance(v, (int, float))
                             and not isinstance(v, bool)})
         mlflow.set_tags({"dataset_md5": origen.get("dataset_md5"), "dataset_md5_dvc": origen.get("dataset_md5_dvc"),
@@ -136,17 +137,28 @@ def registrar(d: Path, raiz: Path = RAIZ) -> dict:
         return _escribir(d, "mlflow.json", {"run_id": run.info.run_id})
 
 
-def decidir(nuevo: dict, actual: dict | None, max_empeora_pct: float) -> tuple[bool, str]:
-    """¿Se publica el modelo nuevo? Compara el MAE del backtest con el del modelo publicado (D-26)."""
+def decidir(nuevo: dict, actual: dict | None, publicar: dict) -> tuple[bool, str]:
+    """¿Se publica el modelo nuevo? (D-26). Métrica principal: error del costo mensual de la empresa demo
+    (lo que ve quien decide). Si empata (diferencia ≤ `empate_costo_pp`, el mismo criterio de F2 para
+    elegir el campeón), decide el MAE por franja: no puede subir más de `max_empeora_mae_pct`."""
     if not nuevo.get("disponible", True):
         return False, "sin backtest: no hay evidencia para reemplazar el modelo publicado"
-    if not actual or "mae_s" not in actual:
+    if not actual or "error_costo_pct" not in actual:
         return True, "no hay métricas del modelo publicado"
-    limite = actual["mae_s"] * (1 + max_empeora_pct / 100)
+    tol_pp, tol_mae = publicar["empate_costo_pp"], publicar["max_empeora_mae_pct"]
+    dif = nuevo["error_costo_pct"] - actual["error_costo_pct"]
+    costo = f"error del costo {nuevo['error_costo_pct']:.2f} % vs {actual['error_costo_pct']:.2f} % ({dif:+.2f} pp)"
+    if dif < -tol_pp:
+        return True, f"{costo}: mejora"
+    if dif > tol_pp:
+        return False, f"{costo}: empeora más de {tol_pp} pp, se conserva el modelo publicado"
+    if "mae_s" not in actual:
+        return True, f"{costo}: empate, sin MAE del modelo publicado"
     cambio = 100 * (nuevo["mae_s"] - actual["mae_s"]) / actual["mae_s"]
-    if nuevo["mae_s"] <= limite:
-        return True, f"MAE {nuevo['mae_s']:.1f} s vs {actual['mae_s']:.1f} s ({cambio:+.1f} %)"
-    return False, f"MAE empeora {cambio:+.1f} % (> {max_empeora_pct} %): se conserva el modelo publicado"
+    mae = f"MAE {nuevo['mae_s']:.1f} s vs {actual['mae_s']:.1f} s ({cambio:+.1f} %)"
+    if cambio <= tol_mae:
+        return True, f"{costo}: empate; {mae}"
+    return False, f"{costo}: empate; {mae} empeora más de {tol_mae} %, se conserva el modelo publicado"
 
 
 def _copiar_atomico(origen: Path, destino: Path) -> None:
@@ -161,7 +173,7 @@ def publicar(d: Path, raiz: Path = RAIZ) -> dict:
     metricas = raiz / "metricas" / "backtest.json"
     actual = json.loads(metricas.read_text()) if metricas.exists() else None
     nuevo = _leer(d, "backtest.json") or {"disponible": False}
-    ok, motivo = decidir(nuevo, actual, p["publicar"]["max_empeora_pct"])
+    ok, motivo = decidir(nuevo, actual, p["publicar"])
     if ok:
         _copiar_atomico(d / MODELO, _agregados(raiz) / MODELO)
         datos = {"estimador": p["modelo"]["estimador"], "ventana_min": p["modelo"]["ventana_min"],

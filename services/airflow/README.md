@@ -23,7 +23,7 @@ Python de `/opt/pipeline` (pandas, DVC y MLflow con las mismas versiones que el 
 | `backtest` | Entrena el campeón (`params.yaml`) con el corte 4–23 nov y lo mide contra la semana de prueba |
 | `entrenar_modelo` | Entrena con todo el perfil (`entrenar` de F2) |
 | `registrar_mlflow` | Experimento `reentreno_diario`: parámetros, métricas, el parquet y el md5 DVC del dataset como etiqueta |
-| `publicar` | Copia el parquet a `data/agregados/` (escritura atómica) solo si el MAE del backtest no sube más de 5 % frente a `metricas/backtest.json` (D-26); etiqueta la corrida con `publicado` |
+| `publicar` | Copia el parquet a `data/agregados/` (escritura atómica) según el backtest frente a `metricas/backtest.json` (D-26): el error del costo de la empresa demo no puede empeorar más de 1 pp; en empate decide el MAE (máximo +5 %); etiqueta la corrida con `publicado` |
 
 La API vigila el archivo y toma el modelo nuevo sin reiniciarse; `/salud` muestra su `version`.
 

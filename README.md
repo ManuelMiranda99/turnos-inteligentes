@@ -53,7 +53,7 @@ docker compose --profile herramientas run --rm herramientas dvc metrics show
 están en `params.yaml`. Con llaves (`.env` del equipo), `dvc push` sube las salidas a R2.
 
 Airflow (http://localhost:8080) corre lo mismo cada día con el DAG `reentreno_diario`, lo registra en
-MLflow y solo publica el modelo si el backtest no empeora más de 5 % (D-26). Detalles en
+MLflow y solo publica el modelo si el error del costo de la empresa demo no empeora más de 1 pp; en empate decide el MAE (D-26). Detalles en
 [services/airflow/README.md](services/airflow/README.md).
 
 ### Recursos medidos (F5, 4-dic)
