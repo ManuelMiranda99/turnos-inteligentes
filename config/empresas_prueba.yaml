@@ -1,0 +1,8 @@
+# Empresas ficticias para probar el modelo en distintas posiciones de la ciudad.
+# La cobertura cambia según dónde esté la sede: no todas las rutas pasan por corredores medidos.
+empresas:
+  - {nombre: "Ficticia Zona 10",     lat: 14.5980, lon: -90.5080}
+  - {nombre: "Ficticia Trébol",      lat: 14.6120, lon: -90.5330}
+  - {nombre: "Ficticia Zona 12",     lat: 14.5880, lon: -90.5520}
+  - {nombre: "Ficticia Zona 18",     lat: 14.6550, lon: -90.4850}
+  - {nombre: "Ficticia Villa Nueva", lat: 14.5260, lon: -90.5880}

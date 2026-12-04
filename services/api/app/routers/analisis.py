@@ -1,0 +1,48 @@
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app import esquemas as E
+from app import servicio
+from app.db import get_session
+from app.dominio import pronostico
+from app.dominio.cobertura import corredores
+from app.dominio.tiempo import a_min
+
+router = APIRouter(tags=["análisis"])
+
+
+@router.get("/empresas/{empresa_id}/diagnostico", response_model=E.Diagnostico)
+def diagnostico(empresa_id: int, db: Session = Depends(get_session)):
+    """Horas perdidas y costo mensual por trabajador con su horario actual."""
+    return servicio.diagnostico(db, empresa_id)
+
+
+@router.post("/empresas/{empresa_id}/optimizar", response_model=E.Comparacion)
+def optimizar(empresa_id: int, datos: E.OptimizarIn, db: Session = Depends(get_session)):
+    """Propone una hora de entrada por trabajador (dentro de su ventana) que minimiza el costo."""
+    return servicio.optimizar_empresa(db, empresa_id, datos)
+
+
+@router.post("/empresas/{empresa_id}/escenarios", response_model=E.Comparacion)
+def escenario(empresa_id: int, datos: E.EscenarioIn, db: Session = Depends(get_session)):
+    """"¿Qué pasa si…?": aplica cambios por zona o área y compara contra la situación actual."""
+    return servicio.escenario(db, empresa_id, datos)
+
+
+@router.get("/corredores")
+def listar_corredores():
+    return [{"id": c.id, "nombre": c.nombre, "puntos": c.puntos[::5].round(5).tolist()} for c in corredores()]
+
+
+@router.get("/pronostico")
+def consultar_pronostico(route_id: str, dow: int, hora: str):
+    """Retraso esperado (segundos) en un corredor-sentido, día (0=lunes) y hora."""
+    if not pronostico.disponible():
+        raise HTTPException(503, "Pronóstico no disponible (ver README).")
+    r = pronostico.retraso(route_id, dow, a_min(hora))
+    if r is None:
+        raise HTTPException(404, "Sin dato para esa combinación (solo lun-vie 05:00-20:50).")
+    return {"route_id": route_id, "dow": dow, "hora": hora, "retraso_s": r[0], "p25_s": r[1], "p75_s": r[2],
+            "fuente": pronostico.fuente()}

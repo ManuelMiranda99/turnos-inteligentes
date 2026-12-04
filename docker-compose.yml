@@ -1,0 +1,77 @@
+# Turnos Inteligentes: todo el sistema con un solo comando.
+#   cp .env.example .env   (y poner la llave de OpenRouter)
+#   docker compose up --build
+# API: http://localhost:8000/docs · UI: http://localhost:8501 · MLflow: http://localhost:5000
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-turnos}
+      POSTGRES_USER: ${POSTGRES_USER:-turnos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir POSTGRES_PASSWORD en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-turnos} -d ${POSTGRES_DB:-turnos}"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-turnos}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-turnos}
+      OSRM_URL: ${OSRM_URL:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - ./data:/srv/data:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ui:
+    build:
+      context: .
+      dockerfile: services/ui/Dockerfile
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:${MLFLOW_VERSION:-v2.22.0}   # F0: verificar la etiqueta vigente
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --default-artifact-root /mlflow/artifacts
+    volumes:
+      - mlflow:/mlflow
+    ports:
+      - "5000:5000"
+
+  # --- F1: ruteo real con OpenStreetMap (descomentar cuando exista data/osrm/) ------------------
+  # osrm:
+  #   image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+  #   command: osrm-routed --algorithm mld /data/guatemala-latest.osrm
+  #   volumes:
+  #     - ./data/osrm:/data:ro
+  #   ports:
+  #     - "5001:5000"
+
+  # --- F5: orquestación (reentrenamiento diario) ------------------------------------------------
+  # airflow:
+  #   image: apache/airflow:<versión>   # modo standalone; ver services/airflow/README.md
+  #   command: standalone
+  #   volumes:
+  #     - ./services/airflow/dags:/opt/airflow/dags
+  #     - ./data:/opt/airflow/data
+
+volumes:
+  pgdata:
+  mlflow:

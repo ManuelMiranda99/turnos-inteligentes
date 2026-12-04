@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+data/*
+!data/README.md
+!data/ejemplo_trabajadores.csv
+!data/agregados/
+data/agregados/*
+!data/agregados/.gitkeep
+.DS_Store

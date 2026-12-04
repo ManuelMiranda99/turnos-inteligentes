@@ -1,0 +1,126 @@
+"""Esquemas de entrada y salida de la API (Pydantic)."""
+
+from __future__ import annotations
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
+
+
+class EmpresaIn(BaseModel):
+    nombre: str
+    lat: float = Field(ge=13.5, le=15.0)
+    lon: float = Field(ge=-91.5, le=-89.5)
+
+
+class EmpresaOut(EmpresaIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    n_trabajadores: int = 0
+
+
+class TrabajadorIn(BaseModel):
+    codigo: str
+    zona: str
+    lat: float = Field(ge=13.5, le=15.0)
+    lon: float = Field(ge=-91.5, le=-89.5)
+    salario_mensual: float = Field(gt=0)
+    hora_entrada: str = Field(pattern=HHMM)
+    ventana_inicio: str | None = Field(default=None, pattern=HHMM)
+    ventana_fin: str | None = Field(default=None, pattern=HHMM)
+    puede_teletrabajar: bool = False
+    dias_teletrabajo_max: int = Field(default=0, ge=0, le=5)
+    area: str = "General"
+
+    @field_validator("ventana_inicio", "ventana_fin", mode="before")
+    @classmethod
+    def _vacio_a_none(cls, v):
+        return v or None
+
+
+class TrabajadorOut(TrabajadorIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    empresa_id: int
+    ventana_inicio: str
+    ventana_fin: str
+
+
+class TramoOut(BaseModel):
+    route_id: str
+    fraccion: float
+
+
+class DiagnosticoTrabajador(BaseModel):
+    trabajador_id: int
+    codigo: str
+    zona: str
+    area: str
+    hora_entrada: str
+    dias_teletrabajo: int
+    tramos_ida: list[TramoOut]
+    tramos_vuelta: list[TramoOut]
+    cobertura: str                  # "cubierto" | "parcial" | "sin_cobertura"
+    retraso_ida_min: float | None
+    retraso_vuelta_min: float | None
+    horas_mes: float | None
+    costo_mes_q: float | None
+    ruta_aproximada: bool
+
+
+class ResumenDiagnostico(BaseModel):
+    empresa_id: int
+    n_trabajadores: int
+    n_con_cobertura: int
+    n_parcial: int = 0
+    n_sin_dato: int = 0
+    horas_mes_total: float
+    costo_mes_total_q: float
+    fuente_pronostico: str
+    advertencias: list[str]
+
+
+class Diagnostico(BaseModel):
+    resumen: ResumenDiagnostico
+    trabajadores: list[DiagnosticoTrabajador]
+
+
+class RestriccionCobertura(BaseModel):
+    area: str | None = None          # None = toda la empresa
+    hora: str = Field(default="09:00", pattern=HHMM)
+    minimo: float = Field(default=0.8, ge=0, le=1)  # fracción que debe haber entrado a esa hora
+
+
+class OptimizarIn(BaseModel):
+    paso_min: int = Field(default=30, ge=10, le=60)
+    usar_teletrabajo: bool = False
+    ahorro_minimo_q: float = Field(default=5.0, ge=0)   # no mover a nadie por menos de esto al mes
+    restricciones: list[RestriccionCobertura] = []
+
+
+class CambioEscenario(BaseModel):
+    zona: str | None = None
+    area: str | None = None
+    hora_entrada: str | None = Field(default=None, pattern=HHMM)
+    dias_teletrabajo: int | None = Field(default=None, ge=0, le=5)
+
+
+class EscenarioIn(BaseModel):
+    nombre: str
+    cambios: list[CambioEscenario]
+
+
+class Comparacion(BaseModel):
+    nombre: str
+    base_costo_mes_q: float
+    escenario_costo_mes_q: float
+    ahorro_mes_q: float
+    base_horas_mes: float
+    escenario_horas_mes: float
+    n_cambios: int = 0
+    asignacion: dict[int, dict] = {}
+
+
+class ChatIn(BaseModel):
+    empresa_id: int
+    mensaje: str

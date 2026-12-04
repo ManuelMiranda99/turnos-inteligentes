@@ -1,0 +1,23 @@
+# Decisiones
+
+Formato: **D-NN · título** — decisión, motivo y estado. Una decisión cambia solo con una entrada nueva.
+
+| ID | Decisión | Motivo | Estado |
+|---|---|---|---|
+| D-01 | Producto **genérico** para cualquier empresa, con **datos de prueba**; sin relación con SGN Control | Decisión del equipo (3-dic) | Vigente |
+| D-02 | El producto **nunca llama a Google**. Rutas con **OSRM + OpenStreetMap** en un contenedor | Términos de Google; demo sin cuotas ni red; "integrar imágenes existentes" | Vigente (OSRM en F1) |
+| D-03 | Al repositorio solo van **estadísticos agregados** por corredor-sentido × día × franja con n ≥ 3; nunca respuestas crudas de Google ni su geometría | Términos de Google; repo público | Vigente |
+| D-04 | Retraso fuera de los corredores medidos = **0** (desconocido) y se reporta la cobertura | No hay datos; preferimos subestimar a inventar | **Decidir el 5-dic (F1).** Propuesta: reportar dos cifras, "medido" (cota inferior, actual) y "extrapolado" (índice de congestión del corredor más cercano a esa hora × tiempo libre del tramo no cubierto) |
+| D-05 | La empresa es **pequeña frente al flujo**: mover sus horarios no cambia el tráfico | Una planilla de 100-1,000 personas no altera un corredor | Vigente, declarar en la defensa |
+| D-06 | Tablas con `create_all` al arrancar, sin migraciones | 8 días; esquema pequeño | Vigente |
+| D-07 | Interfaz en **Streamlit** (contenedor aparte) | El equipo es de datos; rapidez | Vigente |
+| D-08 | **Postgres local** en el compose (no Supabase Cloud) | Un solo comando, sin pausas del plan gratis, funciona offline | Vigente |
+| D-09 | Ubicación del servidor MCP | — | **Decidir el 4-dic.** Recomendación: herramientas definidas una sola vez en `app/herramientas.py` (funciones sobre `servicio.py`, esquemas Pydantic, zonas y áreas como enum). FastMCP montado en `/mcp` dentro del contenedor de la API (transporte HTTP, sin servicio extra en el compose). El agente de LangChain las consume **a través de MCP** (`langchain-mcp-adapters`), para que MCP sea parte real del flujo y no decoración. Herramientas: `listar_empresas`, `diagnostico`, `optimizar`, `simular_escenario`, `consultar_pronostico`; ninguna escribe en la base. En la demo, mostrar también un cliente externo (MCP Inspector o Claude Desktop) usando las mismas herramientas. Plan B si el montaje choca con el lifespan de FastAPI: mismo imagen, segundo servicio `mcp` con otro `command` |
+| D-10 | **Sin escenarios de lluvia** | Datos de noviembre (época seca): no hay variación para estimar su efecto | Vigente |
+| D-11 | El recolector se detiene el **4-dic**; Airflow reentrena sobre datos guardados | La entrega es el 11-dic | Vigente |
+| D-12 | Costo = tiempo del trabajador valorado al **50 % del salario por hora** + combustible en congestión (método del proyecto de tráfico) | Fuentes citadas en `config/costo.yaml` | **Decidir el 4-dic.** Recomendación: (1) el optimizador minimiza **horas** perdidas, no quetzales: optimizar Q favorece mover a quien gana más (sesgo de equidad que el jurado puede señalar) y las horas no dependen de supuestos de valoración. (2) Titular del pitch: "X horas al mes devueltas a la planilla" y su valor en Q como traducción, con el método de `costo.yaml`. (3) Métrica para la empresa: **colchón de salida** = minutos extra que el trabajador debe salir antes para llegar a tiempo en 3 de cada 4 días (p75 − media) y cuánto se reduce con el nuevo horario. Presentarlo como colchón y no como "días tarde al mes", porque con n = 3–4 por franja un conteo de días tarde no es defendible |
+| D-13 | Hora de salida de casa = entrada − tiempo libre − retraso esperado (1 iteración); el retraso de esa franja se aplica a todo el trayecto | Simplicidad | **Reemplazar en F1**: usar la hora estimada de llegada a cada corredor (posición en la ruta + tiempo libre acumulado) |
+| D-14 | Pronóstico del esqueleto = **perfil histórico** (media por día y franja). F2 lo reemplaza por el modelo campeón si le gana en backtesting | Sin evidencia no se cambia el modelo | Vigente |
+| D-15 | Copia del perfil agregado **versionada en git** (`services/api/seed/`, ~60 KB) y copiada en la imagen; `data/agregados/` tiene prioridad si existe | Sin ella, `docker compose up` en la máquina del profesor no tiene pronóstico (503). DVC no sirve como única fuente: pide credenciales | Vigente (3-dic) |
+| D-16 | El optimizador solo mueve a alguien si ahorra al menos `ahorro_minimo_q` (Q5/mes por defecto); en empate conserva la hora actual | Antes movía a 69 de 100 personas, 54 sin ahorro alguno | Vigente (3-dic) |
+| D-17 | La ocupación del vehículo divide el **combustible**, no el valor del tiempo | El tiempo es de cada persona; el combustible se comparte | Vigente (3-dic) |

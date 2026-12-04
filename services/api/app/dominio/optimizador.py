@@ -1,0 +1,74 @@
+"""Optimizador de horarios (versión del esqueleto: búsqueda exhaustiva por trabajador + reparación).
+
+1. Para cada trabajador prueba cada hora de entrada de su ventana (cada `paso_min`) y elige la más barata,
+   pero solo lo mueve si ahorra al menos `ahorro_minimo_q` al mes (D-16): quien no ahorra se queda igual.
+2. Repara restricciones de cobertura ("al menos el 80 % de Ventas debe haber entrado a las 09:00")
+   moviendo a quienes aumenten menos el costo.
+F3 lo reemplaza por un modelo de programación entera (PuLP) si las restricciones crecen.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from app.dominio.diagnostico import Resultado, Viaje, evaluar
+from app.dominio.costo import ParametrosCosto
+from app.dominio.tiempo import a_min, candidatos
+
+
+@dataclass
+class Opcion:
+    hora: str
+    resultado: Resultado
+
+
+@dataclass
+class TrabajadorOpt:
+    id: int
+    area: str
+    salario: float
+    hora_actual: str
+    ventana: tuple[str, str]
+    dias_tele: int
+    viaje: Viaje
+
+
+def _costo(o: Opcion) -> float:
+    return o.resultado.costo_mes_q if o.resultado.costo_mes_q is not None else float("inf")
+
+
+def optimizar(trabajadores: list[TrabajadorOpt], restricciones: list[dict], paso_min: int,
+              p: ParametrosCosto, ahorro_minimo_q: float = 5.0) -> dict[int, Opcion]:
+    opciones: dict[int, list[Opcion]] = {}
+    elegido: dict[int, Opcion] = {}
+    for t in trabajadores:
+        horas = candidatos(*t.ventana, paso_min)
+        if t.hora_actual not in horas:
+            horas.append(t.hora_actual)
+        ops = [Opcion(h, evaluar(t.viaje, t.salario, h, t.dias_tele, p)) for h in horas]
+        opciones[t.id] = ops
+        actual = next(o for o in ops if o.hora == t.hora_actual)
+        mejor = min(ops, key=_costo)
+        elegido[t.id] = mejor if _costo(actual) - _costo(mejor) >= ahorro_minimo_q else actual
+
+    for r in restricciones:
+        grupo = [t for t in trabajadores if r.get("area") in (None, t.area)]
+        if not grupo:
+            continue
+        limite = a_min(r["hora"])
+        necesarios = int(-(-r["minimo"] * len(grupo) // 1))   # techo
+        dentro = [t for t in grupo if a_min(elegido[t.id].hora) <= limite]
+        faltan = necesarios - len(dentro)
+        if faltan <= 0:
+            continue
+        movibles = []
+        for t in grupo:
+            if a_min(elegido[t.id].hora) <= limite:
+                continue
+            validas = [o for o in opciones[t.id] if a_min(o.hora) <= limite]
+            if validas:
+                mejor = min(validas, key=_costo)
+                movibles.append((_costo(mejor) - _costo(elegido[t.id]), t.id, mejor))
+        for _, tid, mejor in sorted(movibles, key=lambda x: x[0])[:faltan]:
+            elegido[tid] = mejor
+    return elegido

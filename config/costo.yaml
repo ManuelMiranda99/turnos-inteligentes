@@ -1,0 +1,18 @@
+# Parámetros del costo, tomados del proyecto de tráfico (config/cost_params.yaml, consultado 2026-11-04).
+# Fórmulas:
+#   H        = max(0, retraso_s) / 3600                     horas perdidas por viaje
+#   VTT      = fraccion_valor_tiempo * salario_hora          Q/h
+#   C_tiempo = H * VTT / ocupacion
+#   C_comb   = H * consumo_congestion_gal_h * precio_galon_q
+salario:
+  horas_trabajadas_mes: 190.67   # 44 h/semana * 52 / 12 (Código de Trabajo, jornada diurna)
+valor_del_tiempo:
+  fraccion: 0.5                  # US DOT 2016: viaje local personal = 50 % del salario; Waters (1996) 30-50 %
+combustible:
+  precio_galon_q: 30.69          # gasolina regular, referencia MEM 2-nov-2026
+  consumo_congestion_gal_h: 0.24 # Argonne, ralentí ~0.16 gal/h por litro, motor 1.5 L
+viaje:
+  ocupacion_personas_vehiculo: 1
+  dias_habiles_mes: 21
+jornada:
+  horas_en_sede: 9               # 8 h de trabajo + 1 h de almuerzo: salida = entrada + 9 h

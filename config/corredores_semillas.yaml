@@ -1,0 +1,27 @@
+# Corredores medidos por el proyecto de tráfico (Investigación en Data Science).
+# Coordenadas elegidas por el equipo (no provienen de Google). "entrada" = hacia el centro;
+# "salida" = hacia la periferia (geometría invertida).
+# La geometría detallada se reconstruye con OSRM/OpenStreetMap (F1) y se guarda en
+# config/corredores_geometria.json. Mientras no exista, se usa la línea origen → via → destino.
+corredores:
+  - id: c1_roosevelt
+    nombre: Calzada Roosevelt (Mixco - Trébol)
+    origen: [14.63425, -90.58359]
+    destino: [14.61290, -90.53546]
+  - id: c2_ces
+    nombre: Carretera a El Salvador (Condado Concepción km 15.5 - Obelisco)
+    origen: [14.55292, -90.45442]
+    destino: [14.59456, -90.51771]
+  - id: c3_aguilar_batres
+    nombre: Calzada Aguilar Batres (Puente Villa Lobos - Trébol)
+    origen: [14.55380, -90.57728]
+    destino: [14.61258, -90.53461]
+  - id: c4_petapa
+    nombre: Avenida Petapa (Villa Hermosa - zona 12)
+    origen: [14.52174, -90.54144]
+    via: [[14.57825, -90.54628]]
+    destino: [14.59600, -90.54400]
+  - id: c5_ca9_norte
+    nombre: CA-9 Norte / Ruta al Atlántico (km 13 - Puente Belice)
+    origen: [14.68305, -90.41203]
+    destino: [14.64952, -90.48843]

@@ -1,0 +1,124 @@
+"""Une la base de datos con el dominio: diagnóstico, optimización y escenarios de una empresa."""
+
+from __future__ import annotations
+
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+
+from app import esquemas as E
+from app.dominio import pronostico
+from app.dominio.costo import ParametrosCosto
+from app.dominio.diagnostico import Viaje, evaluar, preparar_viaje
+from app.dominio.optimizador import TrabajadorOpt, optimizar
+from app.modelos import Empresa, Trabajador
+
+
+def obtener_empresa(db: Session, empresa_id: int) -> Empresa:
+    empresa = db.get(Empresa, empresa_id)
+    if empresa is None:
+        raise HTTPException(404, f"No existe la empresa {empresa_id}")
+    return empresa
+
+
+def _exigir_pronostico() -> None:
+    if not pronostico.disponible():
+        raise HTTPException(503, "Pronóstico no disponible: falta data/agregados/perfil_retraso.parquet (ver README).")
+
+
+def _viajes(empresa: Empresa) -> dict[int, Viaje]:
+    sede = (empresa.lat, empresa.lon)
+    return {t.id: preparar_viaje((t.lat, t.lon), sede) for t in empresa.trabajadores}
+
+
+def _tramos(tramos) -> list[E.TramoOut]:
+    return [E.TramoOut(route_id=t.route_id, fraccion=t.fraccion) for t in tramos]
+
+
+def diagnostico(db: Session, empresa_id: int, horarios: dict[int, tuple[str, int]] | None = None) -> E.Diagnostico:
+    """`horarios` permite evaluar una asignación distinta: {trabajador_id: (hora_entrada, dias_teletrabajo)}."""
+    _exigir_pronostico()
+    empresa = obtener_empresa(db, empresa_id)
+    p = ParametrosCosto.desde_config()
+    viajes = _viajes(empresa)
+    filas, aproximadas = [], 0
+    for t in empresa.trabajadores:
+        hora, tele = (horarios or {}).get(t.id, (t.hora_entrada, 0))
+        v = viajes[t.id]
+        r = evaluar(v, t.salario_mensual, hora, tele, p)
+        aproximadas += v.ruta_ida.aproximada
+        filas.append(E.DiagnosticoTrabajador(
+            trabajador_id=t.id, codigo=t.codigo, zona=t.zona, area=t.area, hora_entrada=hora,
+            dias_teletrabajo=tele, tramos_ida=_tramos(v.tramos_ida), tramos_vuelta=_tramos(v.tramos_vuelta),
+            cobertura=v.cobertura, retraso_ida_min=r.retraso_ida_min, retraso_vuelta_min=r.retraso_vuelta_min,
+            horas_mes=r.horas_mes, costo_mes_q=r.costo_mes_q, ruta_aproximada=v.ruta_ida.aproximada,
+        ))
+    advertencias = []
+    if aproximadas:
+        advertencias.append(f"{aproximadas} rutas en línea recta: falta OSRM (solo desarrollo).")
+    sin = sum(f.cobertura == "sin_cobertura" for f in filas)
+    sin_dato = sum(f.cobertura != "sin_cobertura" and f.costo_mes_q is None for f in filas)
+    if sin_dato:
+        advertencias.append(f"{sin_dato} trabajadores con cobertura pero sin dato a su hora: no suman al total.")
+    if sin:
+        advertencias.append(f"{sin} trabajadores no pasan por ningún corredor medido: costo 0 (desconocido).")
+    resumen = E.ResumenDiagnostico(
+        empresa_id=empresa.id, n_trabajadores=len(filas), n_con_cobertura=len(filas) - sin,
+        n_parcial=sum(f.cobertura == "parcial" for f in filas), n_sin_dato=sin_dato,
+        horas_mes_total=round(sum(f.horas_mes or 0 for f in filas), 1),
+        costo_mes_total_q=round(sum(f.costo_mes_q or 0 for f in filas), 2),
+        fuente_pronostico=pronostico.fuente(), advertencias=advertencias,
+    )
+    return E.Diagnostico(resumen=resumen, trabajadores=filas)
+
+
+def optimizar_empresa(db: Session, empresa_id: int, datos: E.OptimizarIn) -> E.Comparacion:
+    _exigir_pronostico()
+    empresa = obtener_empresa(db, empresa_id)
+    p = ParametrosCosto.desde_config()
+    viajes = _viajes(empresa)
+    trabajadores = [
+        TrabajadorOpt(t.id, t.area, t.salario_mensual, t.hora_entrada, (t.ventana_inicio, t.ventana_fin),
+                      t.dias_teletrabajo_max if (datos.usar_teletrabajo and t.puede_teletrabajar) else 0, viajes[t.id])
+        for t in empresa.trabajadores
+    ]
+    elegido = optimizar(trabajadores, [r.model_dump() for r in datos.restricciones], datos.paso_min, p,
+                        datos.ahorro_minimo_q)
+    tele = {t.id: t.dias_tele for t in trabajadores}
+    asignacion = {tid: (o.hora, tele[tid]) for tid, o in elegido.items()}
+    return _comparar(db, empresa_id, "Horario optimizado", asignacion)
+
+
+def escenario(db: Session, empresa_id: int, datos: E.EscenarioIn) -> E.Comparacion:
+    empresa = obtener_empresa(db, empresa_id)
+    asignacion: dict[int, tuple[str, int]] = {}
+    for t in empresa.trabajadores:
+        hora, tele = t.hora_entrada, 0
+        for c in datos.cambios:
+            if c.zona not in (None, t.zona) or c.area not in (None, t.area):
+                continue
+            hora = c.hora_entrada or hora
+            if c.dias_teletrabajo is not None:
+                tele = c.dias_teletrabajo
+        asignacion[t.id] = (hora, tele)
+    return _comparar(db, empresa_id, datos.nombre, asignacion)
+
+
+def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, tuple[str, int]]) -> E.Comparacion:
+    base = diagnostico(db, empresa_id).resumen
+    nuevo = diagnostico(db, empresa_id, asignacion).resumen
+    return E.Comparacion(
+        nombre=nombre,
+        base_costo_mes_q=base.costo_mes_total_q, escenario_costo_mes_q=nuevo.costo_mes_total_q,
+        ahorro_mes_q=round(base.costo_mes_total_q - nuevo.costo_mes_total_q, 2),
+        base_horas_mes=base.horas_mes_total, escenario_horas_mes=nuevo.horas_mes_total,
+        n_cambios=sum(1 for t in obtener_empresa(db, empresa_id).trabajadores
+                      if asignacion.get(t.id, (t.hora_entrada, 0)) != (t.hora_entrada, 0)),
+        asignacion={tid: {"hora_entrada": h, "dias_teletrabajo": d} for tid, (h, d) in asignacion.items()},
+    )
+
+
+def trabajador_desde_entrada(empresa_id: int, d: E.TrabajadorIn) -> Trabajador:
+    datos = d.model_dump()
+    datos["ventana_inicio"] = datos["ventana_inicio"] or d.hora_entrada
+    datos["ventana_fin"] = datos["ventana_fin"] or d.hora_entrada
+    return Trabajador(empresa_id=empresa_id, **datos)

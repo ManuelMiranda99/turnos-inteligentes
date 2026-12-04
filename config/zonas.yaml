@@ -1,0 +1,15 @@
+# Zonas de residencia para el generador de datos de prueba.
+# Centroides APROXIMADOS (verificar en F1 con un mapa). radio_km = dispersión de los domicilios.
+# peso = probabilidad relativa de que un trabajador viva ahí.
+# salario_mediana_q = mediana del salario mensual sintético (lognormal, sigma en `generador`).
+zonas:
+  - {nombre: Mixco,                   lat: 14.6330, lon: -90.6060, radio_km: 2.5, peso: 0.16, salario_mediana_q: 5500}
+  - {nombre: Villa Nueva,             lat: 14.5250, lon: -90.5870, radio_km: 3.0, peso: 0.16, salario_mediana_q: 5000}
+  - {nombre: San Miguel Petapa,       lat: 14.5100, lon: -90.5500, radio_km: 2.0, peso: 0.10, salario_mediana_q: 5000}
+  - {nombre: Carretera a El Salvador, lat: 14.5400, lon: -90.4500, radio_km: 3.0, peso: 0.10, salario_mediana_q: 9000}
+  - {nombre: Zona 18,                 lat: 14.6600, lon: -90.4700, radio_km: 2.5, peso: 0.10, salario_mediana_q: 4800}
+  - {nombre: Zona 7,                  lat: 14.6300, lon: -90.5550, radio_km: 1.5, peso: 0.08, salario_mediana_q: 5500}
+  - {nombre: Zona 11,                 lat: 14.6100, lon: -90.5550, radio_km: 1.5, peso: 0.08, salario_mediana_q: 6500}
+  - {nombre: Zona 12,                 lat: 14.5850, lon: -90.5450, radio_km: 1.5, peso: 0.07, salario_mediana_q: 5500}
+  - {nombre: Zona 1,                  lat: 14.6420, lon: -90.5130, radio_km: 1.2, peso: 0.07, salario_mediana_q: 5200}
+  - {nombre: Zona 15,                 lat: 14.6000, lon: -90.4900, radio_km: 1.2, peso: 0.08, salario_mediana_q: 9500}
