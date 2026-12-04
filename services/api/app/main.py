@@ -31,6 +31,8 @@ app.include_router(chat.router)
 
 @app.get("/salud", tags=["sistema"])
 def salud():
+    # `fuente_pronostico`, `cargado_en` y `version` (hash corto del archivo) cambian cuando la API
+    # recarga un modelo nuevo sin reiniciarse (F5). Sin docstring: cambiaría el contrato congelado.
     disponible = pronostico.disponible()
-    return {"estado": "ok", "pronostico_disponible": disponible,
-            "fuente_pronostico": pronostico.fuente() if disponible else None}
+    info = pronostico.estado() if disponible else {"fuente_pronostico": None, "cargado_en": None, "version": None}
+    return {"estado": "ok", "pronostico_disponible": disponible, **info}
