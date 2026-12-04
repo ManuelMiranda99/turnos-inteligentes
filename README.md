@@ -25,11 +25,36 @@ docker compose up --build
 | Interfaz provisional (Streamlit; se reemplaza por la web Next.js en el puerto 3000, F8) | http://localhost:8501 |
 | API + documentación (FastAPI) | http://localhost:8000/docs |
 | MLflow | http://localhost:5000 |
+| Airflow (usuario `admin`, contraseña `AIRFLOW_ADMIN_PASSWORD` del `.env`) | http://localhost:8080 |
 
 La API aplica las migraciones de la base al arrancar (Alembic, D-25): después de un `git pull` basta
 `docker compose up --build`, sin borrar la base. Una base creada antes de las migraciones se adopta sola.
 
 El pronóstico usa `data/agregados/` si existe y, si no, la copia agregada versionada en `services/api/seed/` (ver [data/README.md](data/README.md)).
+La API revisa el archivo cada 5 s y toma un modelo nuevo sin reiniciarse; `/salud` muestra `fuente_pronostico`,
+`cargado_en` y `version` (hash corto del archivo).
+
+## Reproducir y reentrenar el modelo (F5)
+
+El modelo se reproduce con DVC desde los agregados (nunca desde datos crudos, D-03). Sin llaves de R2:
+
+```bash
+docker compose --profile herramientas run --rm herramientas dvc pull -r r2-publico
+```
+```bash
+docker compose --profile herramientas run --rm herramientas dvc repro
+```
+```bash
+docker compose --profile herramientas run --rm herramientas dvc metrics show
+```
+
+`dvc.yaml` tiene tres etapas: `evaluar` (backtest → `metricas/backtest.json`), `entrenar`
+(→ `data/agregados/pronostico_modelo.parquet`) y `copiar_seed` (copia en git, D-15); los parámetros
+están en `params.yaml`. Con llaves (`.env` del equipo), `dvc push` sube las salidas a R2.
+
+Airflow (http://localhost:8080) corre lo mismo cada día con el DAG `reentreno_diario`, lo registra en
+MLflow y solo publica el modelo si el backtest no empeora más de 5 % (D-26). Detalles en
+[services/airflow/README.md](services/airflow/README.md).
 
 ## Arquitectura
 

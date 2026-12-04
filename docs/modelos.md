@@ -85,23 +85,24 @@ No bloquean nada: se trabaja con la copia actual y al tener los nuevos **solo se
 (D-22: E1 ±10 min), sin repetir la selección. Tras `dvc pull` (o el export de Manuel):
 
 ```bash
-docker compose --profile herramientas run --rm herramientas python scripts/modelos_perfil.py --estimador E1 --ventana-min 10 --copiar-seed
-```
-```bash
-docker compose --profile herramientas run --rm herramientas dvc add data/agregados/pronostico_modelo.parquet
+docker compose --profile herramientas run --rm herramientas dvc repro
 ```
 ```bash
 docker compose --profile herramientas run --rm herramientas dvc push
 ```
 
-Luego commit de `services/api/seed/pronostico_modelo.parquet` y del `.dvc`. Volver a correr
+Luego commit de `services/api/seed/pronostico_modelo.parquet`, `dvc.lock` y `metricas/backtest.json`. Volver a correr
 `backtest_perfil.py` y `ahorro_fuera_muestra.py` es opcional (actualiza las cifras de la defensa).
 
 Desde el host (Mac/Linux) también sirve
 `cd services/api` → `MLFLOW_TRACKING_URI=http://localhost:5000 uv run --with mlflow-skinny==2.22.* python ../../scripts/backtest_perfil.py`.
 
-`dvc repro` corre las etapas de `dvc.yaml` (F5): entrenar → evaluar → escribir `pronostico_modelo.parquet`,
-registrando en el MLflow del compose. Después, la API toma el modelo nuevo sin reiniciarse (F5).
+`dvc repro` corre las etapas de `dvc.yaml` (F5): `evaluar` (backtest del campeón → `metricas/backtest.json`,
+`dvc metrics show`), `entrenar` (→ `data/agregados/pronostico_modelo.parquet`) y `copiar_seed`
+(→ `services/api/seed/pronostico_modelo.parquet`, D-15). Los parámetros están en `params.yaml`; el
+resultado es el mismo archivo en cualquier máquina. Después, `dvc push` sube el modelo a R2 y la API lo
+toma sin reiniciarse. El DAG de Airflow (`reentreno_diario`) hace lo mismo cada día, registra la corrida
+en MLflow y solo publica si el backtest no empeora (D-26); ver [services/airflow/README.md](../services/airflow/README.md).
 
 ## Lo que se dice en la defensa
 
