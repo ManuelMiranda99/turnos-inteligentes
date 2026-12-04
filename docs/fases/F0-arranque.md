@@ -18,6 +18,8 @@ repartan las fases. Al final del día nadie debería estar bloqueado por un perm
 - Repositorio **privado** `ManuelMiranda99/turnos-inteligentes`; invitaciones enviadas a RodolfoIO y Cris-1908 (permiso *Write*).
 - `docker compose up --build` probado de punta a punta (Postgres, API, interfaz, MLflow).
 - Decisiones D-09 (MCP dentro de la API) y D-12 (métricas) tomadas.
+- `main` protegida: todo entra por PR aprobado por Manuel.
+- Llaves de R2 y OpenRouter de Manuel probadas; DVC configurado con R2 y los agregados al 27-nov subidos.
 
 ## Requisitos en cada computadora (Windows, Mac o Linux)
 
@@ -106,21 +108,16 @@ Probar con cualquiera de ellos cuesta centavos. La elección final se hace en F4
    ```
 3. Si todo sale `OK`, compartir el `.env` completo (sin la llave de OpenRouter de Manuel) por un canal
    privado. Cada integrante agrega su propia llave de OpenRouter.
-4. Configurar DVC una sola vez (lo hace quien tome F0 en su rama y lo sube por PR):
+4. **DVC ya está configurado (4-dic, PR `f0-dvc`):** remoto `r2` (por defecto, escribe con las llaves
+   del `.env`) y `r2-publico` (solo lectura por la URL `r2.dev`, sin llaves). Las llaves no van en la
+   configuración de DVC: el contenedor las toma del `.env` (`AWS_*` mapeadas desde `R2_*` en el compose).
+   Probado: subir los tres agregados y bajarlos sin llaves ni caché, con archivos idénticos.
+   Cada integrante, después de clonar y copiar el `.env`:
    ```bash
-   docker compose --profile herramientas run --rm herramientas dvc init
+   docker compose --profile herramientas run --rm herramientas dvc pull
    ```
-   ```bash
-   docker compose --profile herramientas run --rm herramientas dvc remote add -d r2 s3://turnos-inteligentes-datos/dvc
-   ```
-   ```bash
-   docker compose --profile herramientas run --rm herramientas dvc remote modify r2 endpointurl https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com
-   ```
-   ```bash
-   docker compose --profile herramientas run --rm herramientas dvc remote add r2-publico <DATOS_URL_PUBLICA>/dvc
-   ```
-   Las llaves no van en la configuración de DVC: el contenedor las toma del `.env` (`AWS_ACCESS_KEY_ID`
-   y `AWS_SECRET_ACCESS_KEY` mapeadas desde `R2_*` en el compose).
+   En Linux, los archivos que crea el contenedor quedan como `root`; si molesta,
+   `sudo chown -R $USER .` en la carpeta del repo.
 
 La máquina del profesor **no necesita R2**: `docker compose up` usa la copia de `services/api/seed/` (D-15).
 
@@ -142,14 +139,14 @@ Solo Manuel tiene el panel crudo. Ver [modelos.md](../modelos.md) para el porqu�
    uv run --group analysis python X --panel data/processed/panel.parquet --desde 2026-11-24 --franja-min 60 --salida D/perfil_prueba_60min.parquet
    ```
 3. Copiar `perfil_retraso.parquet` a `services/api/seed/` (commit; es pequeño y lo usa el profesor).
-4. Versionar los tres en R2:
+4. Versionar los tres en R2 (ya están registrados con la versión al 27-nov; esto sube la nueva):
    ```bash
    docker compose --profile herramientas run --rm herramientas dvc add data/agregados/perfil_retraso.parquet data/agregados/perfil_entrenamiento.parquet data/agregados/perfil_prueba_60min.parquet
    ```
    ```bash
    docker compose --profile herramientas run --rm herramientas dvc push
    ```
-   Commit de los `.dvc` generados. Los compañeros los bajan con `dvc pull`.
+   Commit de los `.dvc` actualizados (PR). Los compañeros los bajan con `dvc pull`.
 
 **Nunca** subir `panel.parquet` ni respuestas de Google a git ni a R2 (D-03).
 
@@ -175,7 +172,8 @@ Escribir los nombres en la columna "Dueño" de [PLAN.md](../PLAN.md).
 
 - [ ] Los tres aceptaron la invitación y levantaron el sistema con su `.env`.
 - [ ] Cada uno tiene su llave de OpenRouter con límite de gasto.
-- [ ] `probar_r2.py` en `OK`; DVC configurado; otro integrante corrió `dvc pull` con éxito.
+- [x] `probar_r2.py` en `OK`; DVC configurado.
+- [ ] Cada compañero corrió `dvc pull` con éxito.
 - [ ] Agregados exportados (noche del 4), copia en `seed/` actualizada y versionados en R2.
 - [ ] Dueños en la tabla de estado.
 

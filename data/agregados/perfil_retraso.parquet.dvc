@@ -1,0 +1,5 @@
+outs:
+- md5: a3fcf0a2568aac952b64bbb8a7769208
+  size: 59315
+  hash: md5
+  path: perfil_retraso.parquet
