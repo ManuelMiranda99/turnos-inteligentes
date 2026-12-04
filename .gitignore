@@ -15,3 +15,4 @@ data/**/*.csv
 .Rhistory
 node_modules/
 .next/
+.claude/settings.local.json

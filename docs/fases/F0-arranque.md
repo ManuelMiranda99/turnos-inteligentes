@@ -34,7 +34,9 @@ Git Bash; no hace falta WSL para trabajar.
 
 ## Reglas de trabajo en git
 
-- Una rama por fase: `f1-ruteo`, `f2-perfil`, `f8-plataforma`, etc. Nunca commits directos a `main`.
+- Una rama por fase con el nombre de su archivo: `f1-ruteo-cobertura`, `f2-perfil-retraso`, `f8-plataforma`, etc.
+  Nunca commits directos a `main` (la rama está protegida).
+- Para trabajar una fase con Claude Code: `/fase <A|B|C>` (ver `.claude/skills/fase/SKILL.md`).
 - **Pull request a `main` revisado por Manuel**, que valida que lo hecho corresponda al plan de la fase.
   El archivo `.github/CODEOWNERS` lo asigna como revisor automáticamente.
 - En la descripción del PR: qué tareas de la fase cubre (enlace al archivo de la fase) y cómo probarlo.
@@ -167,6 +169,19 @@ Si MLflow rechaza la petición por el `Host`, dejar `MLFLOW_VERSION=v2.22.0` (va
 | C | F8 → F6 | Plataforma web (Next.js) |
 
 Escribir los nombres en la columna "Dueño" de [PLAN.md](../PLAN.md).
+
+## Progreso
+
+Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
+
+- [ ] 1. Aceptar la invitación y levantar el sistema (cada integrante)
+- [ ] 2. Desarrollar la API sin Docker (opcional, cada integrante)
+- [ ] 3. OpenRouter: cada integrante con su propia llave
+- [x] 4. Cloudflare R2: Manuel prueba las llaves y comparte el `.env`
+- [ ] 5. Exportar los agregados finales (Manuel, en la noche del 4-dic)
+- [ ] 6. MLflow desde la API
+- [ ] 7. Repartir fases
 
 ## Terminado cuando
 

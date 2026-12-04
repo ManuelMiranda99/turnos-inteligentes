@@ -52,6 +52,16 @@ agente, dentro de la aplicación Next.js de F8. Un gerente de RRHH debe entender
 - Cada página < 5 s con la empresa demo.
 - Borrar `services/ui` y su servicio del compose; actualizar README (UI en http://localhost:3000).
 
+## Progreso
+
+Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
+
+- [ ] 1. Diagnóstico — `/empresas/[id]` (día 8)
+- [ ] 2. Antes / después — `/empresas/[id]/optimizar` (día 8)
+- [ ] 3. Agente — `/empresas/[id]/agente` (día 9)
+- [ ] 4. Pulido y retiro de Streamlit (día 9)
+
 ## Terminado cuando
 
 - [ ] Diagnóstico, antes/después y agente funcionando sobre la empresa demo y sobre una empresa propia.

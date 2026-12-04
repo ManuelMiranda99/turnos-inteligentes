@@ -156,6 +156,18 @@ Asistente `/empresas/nueva`:
   CSV sin lat/lon; CSV con fila mala no importa nada; borrar cuenta borra todo.
   Actualizar `test_api.py` para que se registre primero.
 
+## Progreso
+
+Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
+
+- [ ] 1. Cuentas en la API (FastAPI, día 4)
+- [ ] 2. Aislamiento entre empresas (FastAPI, día 5)
+- [ ] 3. Carga de planilla pensada para RRHH (FastAPI, día 5)
+- [ ] 4. Proyecto Next.js (día 4–5)
+- [ ] 5. Páginas de cuenta y alta (día 5–7)
+- [ ] 6. Calidad (día 7)
+
 ## Terminado cuando
 
 - [ ] Cuentas, aislamiento y CSV por zona en la API, con pruebas.

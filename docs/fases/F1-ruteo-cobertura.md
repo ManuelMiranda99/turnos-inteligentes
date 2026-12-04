@@ -141,6 +141,20 @@ Recomendación: mostrar las dos, con la extrapolada en gris y explicada en limit
 - Una ruta lejana a todos los corredores no tiene tramos.
 - Con OSRM en el compose, la API arranca sin la advertencia de "rutas en línea recta".
 
+## Progreso
+
+Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
+
+- [ ] 1. Extracto de OpenStreetMap recortado (día 4)
+- [ ] 2. OSRM en el compose (día 4)
+- [ ] 3. Geometría real de los corredores (día 5)
+- [ ] 4. Hora de llegada a cada corredor (día 5, reemplaza D-13)
+- [ ] 5. Cobertura por coordenadas (día 5–6)
+- [ ] 6. Calibrar umbral y sentido (día 6)
+- [ ] 7. Caché de rutas para la demo (día 6)
+- [ ] 8. D-04 · tramos fuera de corredores (decidir el 5-dic)
+
 ## Terminado cuando
 
 - [ ] OSRM en el compose y la API lo usa (sin advertencia de línea recta).

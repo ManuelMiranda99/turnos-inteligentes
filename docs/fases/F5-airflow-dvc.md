@@ -73,6 +73,16 @@ el DAG es el pipeline reproducible; con datos nuevos se reentrena solo.
 - El DAG corre de punta a punta en Airflow.
 - Recarga del modelo sin reiniciar la API.
 
+## Progreso
+
+Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
+
+- [ ] 1. Pipeline DVC (día 7)
+- [ ] 2. Airflow en el compose (día 7–8)
+- [ ] 3. Recarga del modelo en la API (día 8)
+- [ ] 4. Medir el sistema completo (día 8)
+
 ## Terminado cuando
 
 - [ ] `dvc.yaml` con 3 etapas, `params.yaml` y métricas; salidas en R2.

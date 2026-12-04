@@ -10,7 +10,11 @@ en [`docs/fases/`](fases/). Cómo se entrenan y corren los modelos sin acceso a 
 ## Cómo trabajamos
 
 - Toma la siguiente fase de tu línea cuyas dependencias estén ✅ y márcala 🟡.
-- Una rama por fase (`f1-ruteo`, `f8-plataforma`…). Nunca commits directos a `main`.
+- Una rama por fase, con el nombre del archivo de la fase (`f1-ruteo-cobertura`, `f8-plataforma`…).
+  Nunca commits directos a `main`.
+- **Forma recomendada de trabajar:** con Claude Code, `/fase <A|B|C>` (skill en `.claude/skills/fase/`).
+  Revisa el estado, sigue donde se quedó, corre pruebas, marca casillas y abre o actualiza el PR.
+  Sin Claude Code: `python scripts/estado_fase.py <A|B|C>` muestra el mismo estado.
 - **Pull request a `main` revisado por Manuel**, que valida que esté acorde al plan de la fase
   (`.github/CODEOWNERS` lo asigna solo). En el PR: qué tareas cubre y cómo probarlo.
 - Al cerrar una fase, quien la hizo explica en 5 minutos a los otros dos qué hizo y por qué
@@ -35,7 +39,7 @@ en [`docs/fases/`](fases/). Cómo se entrenan y corren los modelos sin acceso a 
 | F5 | Airflow, DVC y recarga del modelo | [F5](fases/F5-airflow-dvc.md) | F2 | 7–8 | B | Manuel | ⚪ |
 | F6 | Pantallas de análisis (Next.js) | [F6](fases/F6-pantallas-analisis.md) | F3, F4, F8 | 8–9 | C | | ⚪ |
 
-Leyenda: ⚪ pendiente · 🟡 en curso · ✅ completa · 🔴 bloqueada
+Leyenda: ⚪ pendiente · 🟡 en curso · 🔍 en revisión (PR abierto) · ✅ completa (PR aprobado y en main) · 🔴 bloqueada
 
 ## Calendario
 

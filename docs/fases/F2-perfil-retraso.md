@@ -109,6 +109,18 @@ Si el ahorro realizado es menos de la mitad del prometido, subir el umbral míni
 - p25 ≤ media ≤ p75 en todas las filas.
 - La API arranca con el nuevo parquet y las 7 pruebas siguen pasando.
 
+## Progreso
+
+Lo actualiza quien trabaja la fase (o la skill `/fase`) al terminar cada tarea.
+Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
+
+- [ ] 1. Diagnóstico de los datos (día 4, 2 h)
+- [ ] 2. Candidatos de estimador (día 4–5)
+- [ ] 3. Backtesting en MLflow (día 5)
+- [ ] 4. Ahorro fuera de muestra (día 6) — la respuesta a "¿es ruido?"
+- [ ] 5. Entregar el campeón (día 6)
+- [ ] 6. Intervalos en la API (día 6)
+
 ## Terminado cuando
 
 - [ ] 4+ estimadores comparados en MLflow con el mismo corte.
