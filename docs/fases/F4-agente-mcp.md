@@ -130,6 +130,19 @@ Reglas:
 - Validador: casos con formatos `Q1,234.50`, `12 %`, cifra inventada (debe fallar), redondeo (debe pasar).
 - Agente con un LLM simulado (respuestas fijas) para no gastar créditos en las pruebas.
 
+## Progreso
+
+Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
+Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
+
+- [ ] 1. Herramientas en un solo lugar (día 6–7)
+- [ ] 2. FastMCP montado en `/mcp` (día 7)
+- [ ] 3. Usuarios y MCP (coordinar con C, F8)
+- [ ] 4. Agente en `/chat` (día 7–8)
+- [ ] 5. Validador de cifras (día 8)
+- [ ] 6. Set de evaluación y elección de LLM (día 8)
+- [ ] 7. Robustez para la demo (día 8)
+
 ## Terminado cuando
 
 - [ ] `/mcp` responde en el compose; probado con MCP Inspector y Claude Desktop; instrucciones en `services/mcp/README.md`.

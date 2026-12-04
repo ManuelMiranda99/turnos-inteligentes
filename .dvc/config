@@ -1,0 +1,10 @@
+[core]
+    remote = r2
+    autostage = true
+    analytics = false
+['remote "r2"']
+    url = s3://turnos-inteligentes-datos/dvc
+    endpointurl = https://e0fa975cebdce4e69404ad9a4f50f091.r2.cloudflarestorage.com
+    region = auto
+['remote "r2-publico"']
+    url = https://pub-0ab8e264af0549e69bb16d61e48c5ebb.r2.dev/dvc

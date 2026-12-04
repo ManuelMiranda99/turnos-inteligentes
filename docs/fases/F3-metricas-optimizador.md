@@ -108,6 +108,19 @@ avisar a A (F4) y C (F6/F8). Desde aquí, cambios de contrato solo con acuerdo d
 - Teletrabajo: con 2 días, la persona tiene 2/5 menos días presenciales y elige los más caros.
 - Tiempo de `/optimizar` con 500 trabajadores (marcar como lenta si hace falta).
 
+## Progreso
+
+Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
+Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
+
+- [ ] 1. Métricas por trabajador (día 6)
+- [ ] 2. Objetivo del optimizador en horas (día 6, D-20)
+- [ ] 3. Teletrabajo bien hecho (día 6)
+- [ ] 4. Restricciones (día 7)
+- [ ] 5. Escenarios predefinidos (día 7)
+- [ ] 6. Rendimiento (día 7)
+- [ ] 7. Congelar el contrato
+
 ## Terminado cuando
 
 - [ ] Métricas D-12 en diagnóstico y comparación.

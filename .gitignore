@@ -4,13 +4,15 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.db
-data/*
-!data/README.md
+# Datos: versionados con DVC (R2), nunca en git. Se ignoran archivos, no carpetas,
+# para que DVC encuentre los .dvc dentro de data/.
+data/**/*.parquet
+data/**/*.pbf
+data/**/*.osrm*
+data/**/*.csv
 !data/ejemplo_trabajadores.csv
-!data/agregados/
-data/agregados/*
-!data/agregados/.gitkeep
 .DS_Store
 .Rhistory
 node_modules/
 .next/
+.claude/settings.local.json

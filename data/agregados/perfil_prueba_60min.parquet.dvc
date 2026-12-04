@@ -1,0 +1,5 @@
+outs:
+- md5: 49e55838a06f6b8ede406a6d15857186
+  size: 14160
+  hash: md5
+  path: perfil_prueba_60min.parquet

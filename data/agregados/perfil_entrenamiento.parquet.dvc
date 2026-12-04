@@ -1,0 +1,5 @@
+outs:
+- md5: 2bb5facd3aca2073c8a293e76698e39e
+  size: 36743
+  hash: md5
+  path: perfil_entrenamiento.parquet
