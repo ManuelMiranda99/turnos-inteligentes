@@ -46,3 +46,29 @@ def test_salud_y_rango_del_campeon(cliente):
     assert res["costo_mes_total_q_p25"] <= res["costo_mes_total_q"] <= res["costo_mes_total_q_p75"]
     opt = cliente.post(f"/empresas/{emp['id']}/optimizar", json={"paso_min": 30}).json()
     assert opt["ahorro_horas_mes_p25"] is not None and opt["ahorro_mes_q_p75"] is not None
+
+
+def test_teletrabajo_linea_base_y_ahorro_separado(cliente):
+    if not cliente.get("/salud").json()["pronostico_disponible"]:
+        pytest.skip("sin pronóstico")
+    emp = cliente.post("/empresas", json=cliente.get("/empresas/sedes-de-prueba").json()[1]).json()
+    cliente.post(f"/empresas/{emp['id']}/datos-prueba", params={"n": 40, "semilla": 3})
+    trabajadores = cliente.get(f"/empresas/{emp['id']}/trabajadores").json()
+    con_base = [t for t in trabajadores if t["dias_teletrabajo_actuales"] > 0]
+    assert con_base, "el generador debe dar alguna línea base con teletrabajo"
+
+    d = cliente.get(f"/empresas/{emp['id']}/diagnostico").json()
+    filas = {f["trabajador_id"]: f for f in d["trabajadores"]}
+    for t in con_base:                                   # la línea base usa los días que ya teletrabaja
+        f = filas[t["id"]]
+        assert f["dias_teletrabajo"] == t["dias_teletrabajo_actuales"]
+        assert f["horas_mes"] is None or len(f["dias_en_casa"]) == t["dias_teletrabajo_actuales"]
+    assert d["resumen"]["colchon_medio_min"] is not None and d["resumen"]["horas_viaje_mes_total"] > 0
+
+    c = cliente.post(f"/empresas/{emp['id']}/optimizar", json={"usar_teletrabajo": True}).json()
+    assert c["ahorro_horas_mes"] >= 0                     # nunca más horas que la base
+    assert c["ahorro_por_teletrabajo_horas"] >= 0 and c["horas_viaje_evitadas_mes"] > 0
+    assert abs(c["ahorro_por_escalonar_horas"] + c["ahorro_por_teletrabajo_horas"] - c["ahorro_horas_mes"]) <= 0.2
+
+    solo_hora = cliente.post(f"/empresas/{emp['id']}/optimizar", json={}).json()
+    assert solo_hora["ahorro_por_teletrabajo_horas"] == 0 and solo_hora["horas_viaje_evitadas_mes"] == 0

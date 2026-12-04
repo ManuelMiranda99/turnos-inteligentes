@@ -30,12 +30,18 @@ class TrabajadorIn(BaseModel):
     ventana_fin: str | None = Field(default=None, pattern=HHMM)
     puede_teletrabajar: bool = False
     dias_teletrabajo_max: int = Field(default=0, ge=0, le=5)
+    dias_teletrabajo_actuales: int = Field(default=0, ge=0, le=5)   # los que ya teletrabaja hoy (línea base)
     area: str = "General"
 
     @field_validator("ventana_inicio", "ventana_fin", mode="before")
     @classmethod
     def _vacio_a_none(cls, v):
         return v or None
+
+    @field_validator("dias_teletrabajo_actuales", mode="before")
+    @classmethod
+    def _vacio_a_cero(cls, v):
+        return v or 0          # columna opcional en el CSV
 
 
 class TrabajadorOut(TrabajadorIn):
@@ -58,6 +64,7 @@ class DiagnosticoTrabajador(BaseModel):
     area: str
     hora_entrada: str
     dias_teletrabajo: int
+    dias_en_casa: list[int] = []     # qué días teletrabaja (0 = lunes): los de más retraso para la persona
     tramos_ida: list[TramoOut]
     tramos_vuelta: list[TramoOut]
     cobertura: str                  # "cubierto" | "parcial" | "sin_cobertura"
@@ -67,6 +74,7 @@ class DiagnosticoTrabajador(BaseModel):
     costo_mes_q: float | None
     colchon_min: float | None = None       # p75 − media de la ida: salir antes para llegar 3 de cada 4 días
     minutos_libres: float | None = None    # duración de la ida sin tráfico
+    horas_viaje_mes: float | None = None   # horas de viaje sin tráfico al mes en los días presenciales
     ruta_aproximada: bool
 
 
@@ -85,6 +93,7 @@ class ResumenDiagnostico(BaseModel):
     costo_mes_total_q_p75: float | None = None
     colchon_medio_min: float | None = None            # D-12: promedio del colchón de quien tiene dato
     horas_por_persona_cubierta: float | None = None   # horas_mes_total / n_con_cobertura
+    horas_viaje_mes_total: float | None = None        # viaje sin tráfico (todos, con o sin cobertura)
     fuente_pronostico: str
     advertencias: list[str]
 
@@ -136,6 +145,12 @@ class Comparacion(BaseModel):
     # D-12: colchón de salida medio (p75 − media de la ida) antes y después
     colchon_base_min: float | None = None
     colchon_escenario_min: float | None = None
+    # F3: el ahorro de horas de tráfico separado en lo que da mover la hora y lo que da el teletrabajo
+    # (escalonar se mide con los días de casa de la base; suman ahorro_horas_mes)
+    ahorro_por_escalonar_horas: float | None = None
+    ahorro_por_teletrabajo_horas: float | None = None
+    # horas de viaje (tiempo sin tráfico) que se evitan al teletrabajar: aparte, no son horas de tráfico
+    horas_viaje_evitadas_mes: float | None = None
     n_cambios: int = 0
     asignacion: dict[int, dict] = {}
 

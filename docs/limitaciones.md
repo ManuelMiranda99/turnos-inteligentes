@@ -39,3 +39,9 @@
     alguna plantilla sigue empeorando (hasta −1.7 h/mes). Además, la semana de prueba es una sola y es la
     misma con la que se eligió el umbral, así que también es optimista.
     Hay que repetirlo cuando F1 tenga rutas de OSRM.
+13. **Teletrabajo en los días que más le convienen a cada persona.** Con k días de teletrabajo, el
+    cálculo deja en casa a cada quien los k días de la semana con más horas de tráfico en su ruta (F3).
+    Si la empresa fija los días (p. ej. todos los viernes), el ahorro real es menor. Además, el tiempo
+    de viaje que se evita (sin tráfico) se reporta aparte, en "horas de viaje evitadas": no es tráfico y
+    no suma al titular. En las plantillas sintéticas, la línea base de teletrabajo es una regla fija
+    (quien puede 2 días hoy ya teletrabaja 1), no un dato observado.

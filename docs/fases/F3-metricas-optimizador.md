@@ -115,7 +115,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [x] 1. Métricas por trabajador (día 6)
 - [x] 2. Objetivo del optimizador en horas (día 6, D-20)
-- [ ] 3. Teletrabajo bien hecho (día 6)
+- [x] 3. Teletrabajo bien hecho (día 6)
 - [ ] 4. Restricciones (día 7)
 - [ ] 5. Escenarios predefinidos (día 7)
 - [ ] 6. Rendimiento (día 7)
@@ -123,9 +123,9 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 ## Terminado cuando
 
-- [ ] Métricas D-12 en diagnóstico y comparación.
-- [ ] Objetivo en horas; D-16 y D-20 actualizadas.
-- [ ] Teletrabajo con línea base real y ahorro separado.
+- [x] Métricas D-12 en diagnóstico y comparación.
+- [x] Objetivo en horas; D-16 y D-20 actualizadas.
+- [x] Teletrabajo con línea base real y ahorro separado.
 - [ ] Restricciones nuevas y reporte de equidad.
 - [ ] Escenarios predefinidos.
 - [ ] `docs/openapi.json` publicado y contrato congelado.

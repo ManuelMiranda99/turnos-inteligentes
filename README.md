@@ -26,6 +26,10 @@ docker compose up --build
 | API + documentación (FastAPI) | http://localhost:8000/docs |
 | MLflow | http://localhost:5000 |
 
+Las tablas se crean al arrancar, sin migraciones (D-06). Si una fase agrega columnas (F3:
+`dias_teletrabajo_actuales`), la base de Postgres de una corrida anterior no las tiene: bórrala con
+`docker compose down -v` (los trabajadores son de prueba) y vuelve a levantar.
+
 El pronóstico usa `data/agregados/` si existe y, si no, la copia agregada versionada en `services/api/seed/` (ver [data/README.md](data/README.md)).
 
 ## Arquitectura

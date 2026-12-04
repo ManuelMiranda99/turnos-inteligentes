@@ -30,6 +30,11 @@ def _viajes(empresa: Empresa) -> dict[int, Viaje]:
     return {t.id: preparar_viaje((t.lat, t.lon), sede) for t in empresa.trabajadores}
 
 
+def _base(t: Trabajador) -> tuple[str, int]:
+    """Situación actual de un trabajador: su hora y los días que ya teletrabaja (F3)."""
+    return t.hora_entrada, t.dias_teletrabajo_actuales or 0
+
+
 def _tramos(tramos) -> list[E.TramoOut]:
     return [E.TramoOut(route_id=t.route_id, fraccion=t.fraccion) for t in tramos]
 
@@ -42,17 +47,17 @@ def diagnostico(db: Session, empresa_id: int, horarios: dict[int, tuple[str, int
     viajes = _viajes(empresa)
     filas, resultados, aproximadas = [], [], 0
     for t in empresa.trabajadores:
-        hora, tele = (horarios or {}).get(t.id, (t.hora_entrada, 0))
+        hora, tele = (horarios or {}).get(t.id, _base(t))
         v = viajes[t.id]
         r = evaluar(v, t.salario_mensual, hora, tele, p)
         resultados.append(r)
         aproximadas += v.ruta_ida.aproximada
         filas.append(E.DiagnosticoTrabajador(
             trabajador_id=t.id, codigo=t.codigo, zona=t.zona, area=t.area, hora_entrada=hora,
-            dias_teletrabajo=tele, tramos_ida=_tramos(v.tramos_ida), tramos_vuelta=_tramos(v.tramos_vuelta),
+            dias_teletrabajo=tele, dias_en_casa=list(r.dias_en_casa), tramos_ida=_tramos(v.tramos_ida), tramos_vuelta=_tramos(v.tramos_vuelta),
             cobertura=v.cobertura, retraso_ida_min=r.retraso_ida_min, retraso_vuelta_min=r.retraso_vuelta_min,
             horas_mes=r.horas_mes, costo_mes_q=r.costo_mes_q, colchon_min=r.colchon_min,
-            minutos_libres=r.minutos_libres, ruta_aproximada=v.ruta_ida.aproximada,
+            minutos_libres=r.minutos_libres, horas_viaje_mes=r.horas_viaje_mes, ruta_aproximada=v.ruta_ida.aproximada,
         ))
     advertencias = []
     if aproximadas:
@@ -75,6 +80,7 @@ def diagnostico(db: Session, empresa_id: int, horarios: dict[int, tuple[str, int
         costo_mes_total_q_p25=round(sum(r.costo_mes_q_p25 or 0 for r in resultados), 2),
         costo_mes_total_q_p75=round(sum(r.costo_mes_q_p75 or 0 for r in resultados), 2),
         colchon_medio_min=round(sum(colchones) / len(colchones), 2) if colchones else None,
+        horas_viaje_mes_total=round(sum(r.horas_viaje_mes or 0 for r in resultados), 1),
         horas_por_persona_cubierta=round(horas_total / (len(filas) - sin), 2) if len(filas) > sin else None,
         fuente_pronostico=pronostico.fuente(), advertencias=advertencias,
     )
@@ -88,7 +94,7 @@ def optimizar_empresa(db: Session, empresa_id: int, datos: E.OptimizarIn) -> E.C
     viajes = _viajes(empresa)
     trabajadores = [
         TrabajadorOpt(t.id, t.area, t.salario_mensual, t.hora_entrada, (t.ventana_inicio, t.ventana_fin),
-                      t.dias_teletrabajo_max if (datos.usar_teletrabajo and t.puede_teletrabajar) else 0, viajes[t.id])
+                      _dias_tele_optimizar(t, datos.usar_teletrabajo), viajes[t.id])
         for t in empresa.trabajadores
     ]
     elegido = optimizar(trabajadores, [r.model_dump() for r in datos.restricciones], datos.paso_min, p,
@@ -98,11 +104,19 @@ def optimizar_empresa(db: Session, empresa_id: int, datos: E.OptimizarIn) -> E.C
     return _comparar(db, empresa_id, "Horario optimizado", asignacion)
 
 
+def _dias_tele_optimizar(t: Trabajador, usar_teletrabajo: bool) -> int:
+    """Con teletrabajo, cada quien que puede llega a su máximo; sin él, se conservan los días actuales."""
+    actuales = t.dias_teletrabajo_actuales or 0
+    if usar_teletrabajo and t.puede_teletrabajar:
+        return max(actuales, t.dias_teletrabajo_max)
+    return actuales
+
+
 def escenario(db: Session, empresa_id: int, datos: E.EscenarioIn) -> E.Comparacion:
     empresa = obtener_empresa(db, empresa_id)
     asignacion: dict[int, tuple[str, int]] = {}
     for t in empresa.trabajadores:
-        hora, tele = t.hora_entrada, 0
+        hora, tele = _base(t)
         for c in datos.cambios:
             if c.zona not in (None, t.zona) or c.area not in (None, t.area):
                 continue
@@ -114,8 +128,13 @@ def escenario(db: Session, empresa_id: int, datos: E.EscenarioIn) -> E.Comparaci
 
 
 def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, tuple[str, int]]) -> E.Comparacion:
+    empresa = obtener_empresa(db, empresa_id)
+    actual = {t.id: _base(t) for t in empresa.trabajadores}
     base = diagnostico(db, empresa_id).resumen
     nuevo = diagnostico(db, empresa_id, asignacion).resumen
+    # horario nuevo con los días de casa de hoy: separa lo que da escalonar de lo que da el teletrabajo
+    solo_hora = {tid: (hora, actual[tid][1]) for tid, (hora, _) in asignacion.items() if tid in actual}
+    escalonado = diagnostico(db, empresa_id, solo_hora).resumen
     return E.Comparacion(
         nombre=nombre,
         base_costo_mes_q=base.costo_mes_total_q, escenario_costo_mes_q=nuevo.costo_mes_total_q,
@@ -127,8 +146,10 @@ def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, t
         ahorro_mes_q_p25=round(base.costo_mes_total_q_p25 - nuevo.costo_mes_total_q_p25, 2),
         ahorro_mes_q_p75=round(base.costo_mes_total_q_p75 - nuevo.costo_mes_total_q_p75, 2),
         colchon_base_min=base.colchon_medio_min, colchon_escenario_min=nuevo.colchon_medio_min,
-        n_cambios=sum(1 for t in obtener_empresa(db, empresa_id).trabajadores
-                      if asignacion.get(t.id, (t.hora_entrada, 0)) != (t.hora_entrada, 0)),
+        ahorro_por_escalonar_horas=round(base.horas_mes_total - escalonado.horas_mes_total, 1),
+        ahorro_por_teletrabajo_horas=round(escalonado.horas_mes_total - nuevo.horas_mes_total, 1),
+        horas_viaje_evitadas_mes=round(base.horas_viaje_mes_total - nuevo.horas_viaje_mes_total, 1),
+        n_cambios=sum(1 for tid, a in asignacion.items() if tid in actual and a != actual[tid]),
         asignacion={tid: {"hora_entrada": h, "dias_teletrabajo": d} for tid, (h, d) in asignacion.items()},
     )
 

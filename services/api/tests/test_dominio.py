@@ -109,3 +109,30 @@ def test_optimizador_minimiza_horas_y_respeta_umbral_en_minutos():
         ahorro_min = (base - elegido[1].resultado.horas_mes) * 60
         quieto = optimizar([t], [], 30, p, ahorro_minimo_min=ahorro_min + 1)
         assert quieto[1].hora == "07:30"                           # por debajo del umbral no se mueve
+
+
+def test_teletrabajo_elige_los_dias_mas_caros():
+    from app.dominio import pronostico
+    from app.dominio.diagnostico import evaluar
+
+    p = ParametrosCosto.desde_config()
+    with pronostico.usando(_perfil_sintetico()):
+        sin = evaluar(_viaje_sintetico(), 6000, "08:10", 0, p)
+        con = evaluar(_viaje_sintetico(), 6000, "08:10", 2, p)
+    assert con.dias_en_casa == (3, 4)                    # jueves y viernes: los de más retraso
+    assert con.horas_viaje_mes == round(sin.horas_viaje_mes * 3 / 5, 2)   # 2/5 menos días presenciales
+    # en casa los días caros ahorra más que 2/5 de sus horas
+    assert con.horas_mes < sin.horas_mes * 3 / 5
+    assert sin.dias_en_casa == ()
+
+
+def test_teletrabajo_sin_cobertura_ahorra_viaje_no_trafico():
+    from app.dominio.diagnostico import Viaje, evaluar
+    from app.dominio.rutas import Ruta
+
+    p = ParametrosCosto.desde_config()
+    ruta = Ruta(((14.80, -90.30), (14.81, -90.29)), 1500, 1800, aproximada=True)   # fuera de corredores
+    viaje = Viaje(ruta, ruta, (), ())
+    sin, con = evaluar(viaje, 5000, "08:00", 0, p), evaluar(viaje, 5000, "08:00", 2, p)
+    assert sin.horas_mes == con.horas_mes == 0                     # sin tráfico medido
+    assert sin.horas_viaje_mes - con.horas_viaje_mes == round(2 * 1800 * 2 / 3600 * p.dias_habiles_mes / 5, 2)

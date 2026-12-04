@@ -36,6 +36,7 @@ class Trabajador(Base):
     ventana_fin: Mapped[str] = mapped_column(String(5))
     puede_teletrabajar: Mapped[bool] = mapped_column(Boolean, default=False)
     dias_teletrabajo_max: Mapped[int] = mapped_column(Integer, default=0)
+    dias_teletrabajo_actuales: Mapped[int] = mapped_column(Integer, default=0)   # línea base (F3)
     area: Mapped[str] = mapped_column(String(60), default="General")
 
     empresa: Mapped[Empresa] = relationship(back_populates="trabajadores")
