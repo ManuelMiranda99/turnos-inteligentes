@@ -73,3 +73,10 @@ def test_adopta_base_creada_con_create_all_actual(motor):
     Base.metadata.create_all(motor)
     migrar(motor=motor)
     assert _version(motor) == _ultima()
+
+
+def test_una_sola_cabeza():
+    """Dos ramas que crean la misma revisión (p. ej. dos 0003) dejan dos cabezas: renumerar la última en llegar."""
+    from alembic.script import ScriptDirectory
+
+    assert len(ScriptDirectory(str(MIGRACIONES)).get_heads()) == 1
