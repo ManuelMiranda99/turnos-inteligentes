@@ -10,8 +10,10 @@ Solo trabaja con agregados (D-03): cada celda de entrada ya resume ≥ 3 observa
 | E1 | suavizado            | Media móvil centrada ±`ventana_min`, ponderada por n, por corredor/día |
 | E2 | agrupado             | Junta los días de cada grupo (por defecto lun | mar–jue | vie) y luego E1 |
 | E3 | armonicos            | Regresión de Fourier en la hora + efecto del grupo de días, por corredor |
+| E4 | ha_hora              | HA-principal del proyecto de tráfico (traffic_gt/analysis/models/baseline.py): |
+|    |                      | media ruta × día × HORA; huecos con ruta × franja (todos los días) y luego ruta |
 
-E1–E3 rellenan TODAS las franjas lun–vie 05:00–20:50 (ver `_rellenar`), recortan a 0 los negativos y
+E1–E4 rellenan TODAS las franjas lun–vie 05:00–20:50 (ver `_rellenar`), recortan a 0 los negativos y
 garantizan p25 ≤ media ≤ p75. `n` = observaciones de entrenamiento detrás de cada estimación.
 
 Uso como biblioteca (F5 lo llama desde el DAG):
@@ -19,7 +21,7 @@ Uso como biblioteca (F5 lo llama desde el DAG):
     modelo = entrenar(pd.read_parquet("data/agregados/perfil_retraso.parquet"), "agrupado")
 
 Uso desde la terminal (escribe el parquet que lee la API):
-    uv run python scripts/modelos_perfil.py --estimador agrupado \
+    uv run python scripts/modelos_perfil.py --estimador E1 --ventana-min 10 --copiar-seed \
         --entrada data/agregados/perfil_retraso.parquet --salida data/agregados/pronostico_modelo.parquet
 """
 
@@ -112,6 +114,28 @@ def _armonicos(df: pd.DataFrame, k: int, grupos) -> pd.DataFrame:
     return pd.concat(filas, ignore_index=True)
 
 
+def _ha_hora(df: pd.DataFrame) -> pd.DataFrame:
+    """E4: port a agregados del HA-principal del proyecto de tráfico (SARIMA y LightGBM, sus campeones a
+    15–60 min, necesitan las series crudas del día y no aplican a un perfil típico; ver D-22)."""
+    malla = _malla(df.route_id.unique()).to_frame(index=False)
+    d = df.assign(hora=df.minuto // 60, **{f"_{c}": df[c] * df.n for c in VALORES})
+
+    def media(claves):
+        g = d.groupby(claves)[[f"_{c}" for c in VALORES] + ["n"]].sum()
+        return g.assign(**{c: g[f"_{c}"] / g.n for c in VALORES})[[*VALORES, "n"]]
+
+    por_hora = media(["route_id", "dow", "hora"])
+    pool = media(["route_id", "minuto"])          # ruta × franja, todos los días
+    ruta = media(["route_id"])
+    out = malla.assign(hora=malla.minuto // 60)
+    out = out.join(por_hora, on=["route_id", "dow", "hora"])
+    for nivel, claves in ((pool, ["route_id", "minuto"]), (ruta, ["route_id"])):
+        rel = out[claves].join(nivel, on=claves)
+        falta = out.retraso_s.isna()
+        out.loc[falta, [*VALORES, "n"]] = rel.loc[falta, [*VALORES, "n"]].to_numpy()
+    return out.drop(columns="hora")
+
+
 def _rellenar(df: pd.DataFrame) -> pd.DataFrame:
     """Llena la malla completa: (1) interpola huecos internos ≤ 60 min en el tiempo, (2) usa la media de
     los otros días en la misma franja, (3) toma la franja más cercana del mismo corredor y día."""
@@ -145,7 +169,7 @@ def _cerrar(df: pd.DataFrame) -> pd.DataFrame:
     return df[COLUMNAS].sort_values(["route_id", "dow", "minuto"]).reset_index(drop=True)
 
 
-ESTIMADORES = {"E0": "crudo", "E1": "suavizado", "E2": "agrupado", "E3": "armonicos"}
+ESTIMADORES = {"E0": "crudo", "E1": "suavizado", "E2": "agrupado", "E3": "armonicos", "E4": "ha_hora"}
 
 
 def entrenar(perfil_agregado: pd.DataFrame, estimador: str = "agrupado", ventana_min: int = 20,
@@ -166,6 +190,8 @@ def entrenar(perfil_agregado: pd.DataFrame, estimador: str = "agrupado", ventana
         crudo = _suavizar(df, ventana_min, grupos)
     elif nombre == "armonicos":
         crudo = _armonicos(df, k, grupos)
+    elif nombre == "ha_hora":
+        crudo = _ha_hora(df)
     else:
         raise ValueError(f"Estimador desconocido: {estimador}. Opciones: {ESTIMADORES}")
     return _cerrar(_rellenar(crudo))
@@ -179,10 +205,16 @@ def main() -> None:
     ap.add_argument("--k", type=int, default=6)
     ap.add_argument("--entrada", type=Path, default=raiz / "data/agregados/perfil_retraso.parquet")
     ap.add_argument("--salida", type=Path, default=raiz / "data/agregados/pronostico_modelo.parquet")
+    ap.add_argument("--copiar-seed", action="store_true",
+                    help="también escribe services/api/seed/pronostico_modelo.parquet (D-15)")
     a = ap.parse_args()
     modelo = entrenar(pd.read_parquet(a.entrada), a.estimador, ventana_min=a.ventana_min, k=a.k)
     modelo.to_parquet(a.salida, index=False)
     print(f"{a.salida}: {len(modelo)} filas ({a.estimador}, ventana ±{a.ventana_min} min)")
+    if a.copiar_seed:
+        seed = raiz / "services/api/seed/pronostico_modelo.parquet"
+        modelo.to_parquet(seed, index=False)
+        print(f"{seed}: copia para git (D-15)")
 
 
 if __name__ == "__main__":

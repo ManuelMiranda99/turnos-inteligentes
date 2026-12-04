@@ -14,7 +14,7 @@ from modelos_perfil import COLUMNAS, MINUTOS, entrenar  # noqa: E402
 PERFIL = pd.read_parquet(RAIZ / "services/api/seed/perfil_retraso.parquet")
 
 
-@pytest.mark.parametrize("estimador", ["E1", "E2", "E3"])
+@pytest.mark.parametrize("estimador", ["E1", "E2", "E3", "E4"])
 def test_sin_huecos_ni_negativos(estimador):
     m = entrenar(PERFIL, estimador)
     assert list(m.columns) == COLUMNAS

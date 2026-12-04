@@ -15,6 +15,7 @@ Sin MLFLOW_TRACKING_URI solo imprime la tabla.
 
 from __future__ import annotations
 
+import argparse
 import os
 import tempfile
 from pathlib import Path
@@ -39,6 +40,7 @@ CANDIDATOS = [
     ("E3", {"k": 4}),
     ("E3", {"k": 6}),
     ("E3", {"k": 8}),
+    ("E4", {}),
 ]
 
 
@@ -84,7 +86,7 @@ def elegir(tabla: pd.DataFrame) -> pd.Series:
     return empatados.sort_values("orden").iloc[0]
 
 
-def registrar(tabla: pd.DataFrame, campeon: pd.Series) -> None:
+def registrar(tabla: pd.DataFrame, campeon: pd.Series, solo: set[str] | None = None) -> None:
     import mlflow
 
     mlflow.set_experiment(EXPERIMENTO)
@@ -92,6 +94,8 @@ def registrar(tabla: pd.DataFrame, campeon: pd.Series) -> None:
                 "media_en_intervalo", "error_costo_pct", "error_costo_firmado_pct", "error_horas_pct",
                 "error_costo_pct_5_sedes", "costo_mes_q", "costo_real_mes_q"]
     for _, f in tabla.iterrows():
+        if solo and f.estimador not in solo:
+            continue
         nombre = f"{f.estimador}" + (f"_v{int(f.ventana_min)}" if pd.notna(f.ventana_min) else "") \
             + (f"_k{int(f.k)}" if pd.notna(f.k) else "") + ("_lv" if f.agrupacion == "01234" else "")
         with mlflow.start_run(run_name=nombre) as run:
@@ -110,6 +114,9 @@ def registrar(tabla: pd.DataFrame, campeon: pd.Series) -> None:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--registrar-solo", nargs="*", help="ids a registrar en MLflow (p. ej. E4); por defecto, todos")
+    a = ap.parse_args()
     tabla = evaluar_candidatos()
     campeon = elegir(tabla)
     cols = ["estimador", "ventana_min", "k", "agrupacion", "celdas_con_prediccion", "mae_s", "mae_comun_s",
@@ -120,7 +127,7 @@ def main() -> None:
     print(f"\nCampeón por error del costo mensual: {campeon.estimador} "
           f"(ventana {campeon.ventana_min}, k {campeon.k}, {campeon.agrupacion}): {campeon.error_costo_pct:.1f} %")
     if os.getenv("MLFLOW_TRACKING_URI"):
-        registrar(tabla, campeon)
+        registrar(tabla, campeon, set(a.registrar_solo or []))
     else:
         print("MLFLOW_TRACKING_URI vacío: no se registró en MLflow.")
 

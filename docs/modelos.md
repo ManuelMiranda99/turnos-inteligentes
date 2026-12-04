@@ -77,7 +77,27 @@ docker compose --profile herramientas run --rm herramientas python scripts/model
 El primero compara los estimadores (experimento `perfil_retraso`), el segundo mide el ahorro fuera de
 muestra (`ahorro_fuera_de_muestra`) y el tercero escribe el campeón (D-22) en
 `data/agregados/pronostico_modelo.parquet`; luego se copia a `services/api/seed/` y se versiona con
-`dvc add` + `dvc push`. Desde el host (Mac/Linux) también sirve
+`dvc add` + `dvc push`.
+
+### Cuando lleguen agregados nuevos (p. ej. los finales del 4-dic)
+
+No bloquean nada: se trabaja con la copia actual y al tener los nuevos **solo se reentrena el campeón**
+(D-22: E1 ±10 min), sin repetir la selección. Tras `dvc pull` (o el export de Manuel):
+
+```bash
+docker compose --profile herramientas run --rm herramientas python scripts/modelos_perfil.py --estimador E1 --ventana-min 10 --copiar-seed
+```
+```bash
+docker compose --profile herramientas run --rm herramientas dvc add data/agregados/pronostico_modelo.parquet
+```
+```bash
+docker compose --profile herramientas run --rm herramientas dvc push
+```
+
+Luego commit de `services/api/seed/pronostico_modelo.parquet` y del `.dvc`. Volver a correr
+`backtest_perfil.py` y `ahorro_fuera_muestra.py` es opcional (actualiza las cifras de la defensa).
+
+Desde el host (Mac/Linux) también sirve
 `cd services/api` → `MLFLOW_TRACKING_URI=http://localhost:5000 uv run --with mlflow-skinny==2.22.* python ../../scripts/backtest_perfil.py`.
 
 `dvc repro` corre las etapas de `dvc.yaml` (F5): entrenar → evaluar → escribir `pronostico_modelo.parquet`,
