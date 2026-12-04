@@ -5,7 +5,8 @@
 3. Mide el ahorro de esos mismos horarios con la semana de prueba (`perfil_prueba_60min.parquet`).
 4. Compara ahorro prometido (dentro de muestra) vs. realizado (fuera de muestra), en horas y en Q,
    sobre los mismos días de la semana que trae la prueba.
-5. Repite con 20 semillas de trabajadores y con varios umbrales de cambio (D-16).
+5. Repite con 20 semillas de trabajadores y con varios umbrales de cambio (D-16; desde F3 en minutos al mes
+   por persona, `ahorro_minimo_min`, y el optimizador minimiza horas por D-20).
 Registra en MLflow, experimento `ahorro_fuera_de_muestra` (si hay MLFLOW_TRACKING_URI).
 
     cd services/api
@@ -27,7 +28,7 @@ from modelos_perfil import entrenar
 
 EXPERIMENTO = "ahorro_fuera_de_muestra"
 SEMILLAS = list(range(1, 21))   # 20 plantillas: con 5 la conclusión dependía de cuáles
-UMBRALES_Q = [5.0, 10.0, 20.0, 40.0]      # ahorro_minimo_q (D-16); 5 es el valor por defecto de la API
+UMBRALES_MIN = [5.0, 15.0, 30.0, 60.0, 120.0]   # ahorro_minimo_min (D-16, F3); 30 es el valor por defecto de la API (F3)
 
 
 def correr(estimador: str, params: dict, paso_min: int) -> pd.DataFrame:
@@ -41,14 +42,14 @@ def correr(estimador: str, params: dict, paso_min: int) -> pd.DataFrame:
         emp = ev.empresa(semilla=semilla)
         base_est = ev.costo(emp, modelo, dias=dias)
         base_real = ev.costo(emp, real, dias=dias)
-        for umbral in UMBRALES_Q:
+        for umbral in UMBRALES_MIN:
             with pronostico.usando(modelo):
                 elegido = optimizar(emp.trabajadores, [], paso_min, p, umbral)
             horarios = {tid: o.hora for tid, o in elegido.items()}
             opt_est = ev.costo(emp, modelo, horarios, dias=dias)
             opt_real = ev.costo(emp, real, horarios, dias=dias)
             filas.append({
-                "semilla": semilla, "umbral_q": umbral,
+                "semilla": semilla, "umbral_min": umbral,
                 "n_cambios": sum(h != t.hora_actual for t in emp.trabajadores for tid, h in horarios.items()
                                  if tid == t.id),
                 "prometido_horas": base_est[0] - opt_est[0], "realizado_horas": base_real[0] - opt_real[0],
@@ -62,7 +63,7 @@ def correr(estimador: str, params: dict, paso_min: int) -> pd.DataFrame:
 
 def resumir(t: pd.DataFrame) -> pd.DataFrame:
     """Por umbral: medias y rango (mín–máx) entre semillas. `ratio` = realizado total / prometido total."""
-    g = t.groupby("umbral_q")
+    g = t.groupby("umbral_min")
     r = g.agg(
         n_cambios=("n_cambios", "mean"),
         prometido_horas=("prometido_horas", "mean"),
@@ -87,13 +88,13 @@ def registrar(t: pd.DataFrame, r: pd.DataFrame, estimador: str, params: dict, pa
 
     mlflow.set_experiment(EXPERIMENTO)
     for umbral, fila in r.iterrows():
-        with mlflow.start_run(run_name=f"{estimador}_umbral_{int(umbral)}q"):
+        with mlflow.start_run(run_name=f"{estimador}_umbral_{int(umbral)}min"):
             mlflow.log_params({"estimador": estimador, **{k: str(v) for k, v in params.items()},
-                               "umbral_q": umbral, "paso_min": paso_min, "semillas": ",".join(map(str, SEMILLAS)),
+                               "umbral_min": umbral, "objetivo": "horas (D-20)", "paso_min": paso_min, "semillas": ",".join(map(str, SEMILLAS)),
                                "empresa": f"{ev.SEDE_DEMO}, n={ev.N_DEMO}", "teletrabajo": False,
                                "rutas": ev.RUTAS, "dias_evaluados": "los de la semana de prueba"})
             mlflow.log_metrics({k: float(v) for k, v in fila.items() if pd.notna(v)})
-            for _, f in t[t.umbral_q == umbral].iterrows():
+            for _, f in t[t.umbral_min == umbral].iterrows():
                 mlflow.log_metrics({"realizado_horas_semilla": f.realizado_horas,
                                     "prometido_horas_semilla": f.prometido_horas}, step=int(f.semilla))
 

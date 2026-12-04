@@ -32,8 +32,10 @@
     porque la prueba también está agregada). El rango de horas y costo que muestra el diagnóstico
     (p25–p75) **subestima** la incertidumbre real.
 12. **El ahorro de mover horarios es pequeño y ruidoso.** Fuera de muestra (F2, empresa demo, 20
-    plantillas sintéticas, rutas en línea recta) el optimizador con el umbral actual (Q5/mes) cumple
+    plantillas sintéticas, rutas en línea recta) el optimizador con el umbral de F2 (Q5/mes) cumple
     ~71 % del ahorro que promete, y en 2 de 20 plantillas el ahorro realizado es negativo. Con 5
-    plantillas la cifra variaba entre 39 % y 81 % según cuáles se tomaran. Además, la semana de prueba
-    es una sola y es la misma con la que se compararon los umbrales, así que también es optimista.
+    plantillas la cifra variaba entre 39 % y 81 % según cuáles se tomaran. Con el objetivo en horas y
+    el umbral de F3 (30 min/mes por persona, D-23) cumple ~83 % (2.2 h/mes por empresa de 100), pero
+    alguna plantilla sigue empeorando (hasta −1.7 h/mes). Además, la semana de prueba es una sola y es la
+    misma con la que se eligió el umbral, así que también es optimista.
     Hay que repetirlo cuando F1 tenga rutas de OSRM.

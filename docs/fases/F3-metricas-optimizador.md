@@ -114,7 +114,7 @@ Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [x] 1. Métricas por trabajador (día 6)
-- [ ] 2. Objetivo del optimizador en horas (día 6, D-20)
+- [x] 2. Objetivo del optimizador en horas (día 6, D-20)
 - [ ] 3. Teletrabajo bien hecho (día 6)
 - [ ] 4. Restricciones (día 7)
 - [ ] 5. Escenarios predefinidos (día 7)

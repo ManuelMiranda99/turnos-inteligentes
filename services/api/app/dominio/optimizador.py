@@ -1,7 +1,8 @@
 """Optimizador de horarios (versión del esqueleto: búsqueda exhaustiva por trabajador + reparación).
 
-1. Para cada trabajador prueba cada hora de entrada de su ventana (cada `paso_min`) y elige la más barata,
-   pero solo lo mueve si ahorra al menos `ahorro_minimo_q` al mes (D-16): quien no ahorra se queda igual.
+1. Para cada trabajador prueba cada hora de entrada de su ventana (cada `paso_min`) y elige la que le deja
+   menos horas perdidas al mes (D-20; el colchón de salida desempata), pero solo lo mueve si ahorra al menos
+   `ahorro_minimo_min` minutos al mes (D-16): quien no ahorra se queda igual. Los quetzales solo se reportan.
 2. Repara restricciones de cobertura ("al menos el 80 % de Ventas debe haber entrado a las 09:00")
    moviendo a quienes aumenten menos el costo.
 F3 lo reemplaza por un modelo de programación entera (PuLP) si las restricciones crecen.
@@ -33,12 +34,20 @@ class TrabajadorOpt:
     viaje: Viaje
 
 
+DESEMPATE_COLCHON = 0.01   # horas por minuto de colchón: solo decide entre opciones casi iguales
+
+
+def _horas(o: Opcion) -> float:
+    return o.resultado.horas_mes if o.resultado.horas_mes is not None else float("inf")
+
+
 def _costo(o: Opcion) -> float:
-    return o.resultado.costo_mes_q if o.resultado.costo_mes_q is not None else float("inf")
+    """Objetivo del optimizador (D-20): horas perdidas al mes + 0.01 × colchón de salida (desempate)."""
+    return _horas(o) + DESEMPATE_COLCHON * (o.resultado.colchon_min or 0.0)
 
 
 def optimizar(trabajadores: list[TrabajadorOpt], restricciones: list[dict], paso_min: int,
-              p: ParametrosCosto, ahorro_minimo_q: float = 5.0) -> dict[int, Opcion]:
+              p: ParametrosCosto, ahorro_minimo_min: float = 30.0) -> dict[int, Opcion]:
     opciones: dict[int, list[Opcion]] = {}
     elegido: dict[int, Opcion] = {}
     for t in trabajadores:
@@ -49,7 +58,8 @@ def optimizar(trabajadores: list[TrabajadorOpt], restricciones: list[dict], paso
         opciones[t.id] = ops
         actual = next(o for o in ops if o.hora == t.hora_actual)
         mejor = min(ops, key=_costo)
-        elegido[t.id] = mejor if _costo(actual) - _costo(mejor) >= ahorro_minimo_q else actual
+        ahorro_min = (_horas(actual) - _horas(mejor)) * 60
+        elegido[t.id] = mejor if ahorro_min >= ahorro_minimo_min and ahorro_min > 0 else actual
 
     for r in restricciones:
         grupo = [t for t in trabajadores if r.get("area") in (None, t.area)]

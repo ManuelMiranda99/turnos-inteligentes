@@ -103,7 +103,8 @@ class RestriccionCobertura(BaseModel):
 class OptimizarIn(BaseModel):
     paso_min: int = Field(default=30, ge=10, le=60)
     usar_teletrabajo: bool = False
-    ahorro_minimo_q: float = Field(default=5.0, ge=0)   # no mover a nadie por menos de esto al mes
+    # D-16/D-20: no mover a nadie que ahorre menos de estos minutos al mes (antes `ahorro_minimo_q`)
+    ahorro_minimo_min: float = Field(default=30.0, ge=0)
     restricciones: list[RestriccionCobertura] = []
 
 
@@ -126,12 +127,15 @@ class Comparacion(BaseModel):
     ahorro_mes_q: float
     base_horas_mes: float
     escenario_horas_mes: float
-    ahorro_horas_mes: float | None = None
+    ahorro_horas_mes: float | None = None    # titular (D-12): horas al mes devueltas a la planilla
     # ahorro recalculado con el p25 y con el p75 del pronóstico: el ahorro como rango (F2; F3 lo muestra)
     ahorro_horas_mes_p25: float | None = None
     ahorro_horas_mes_p75: float | None = None
     ahorro_mes_q_p25: float | None = None
     ahorro_mes_q_p75: float | None = None
+    # D-12: colchón de salida medio (p75 − media de la ida) antes y después
+    colchon_base_min: float | None = None
+    colchon_escenario_min: float | None = None
     n_cambios: int = 0
     asignacion: dict[int, dict] = {}
 

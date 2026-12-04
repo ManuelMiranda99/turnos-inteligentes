@@ -92,7 +92,7 @@ def optimizar_empresa(db: Session, empresa_id: int, datos: E.OptimizarIn) -> E.C
         for t in empresa.trabajadores
     ]
     elegido = optimizar(trabajadores, [r.model_dump() for r in datos.restricciones], datos.paso_min, p,
-                        datos.ahorro_minimo_q)
+                        datos.ahorro_minimo_min)
     tele = {t.id: t.dias_tele for t in trabajadores}
     asignacion = {tid: (o.hora, tele[tid]) for tid, o in elegido.items()}
     return _comparar(db, empresa_id, "Horario optimizado", asignacion)
@@ -126,6 +126,7 @@ def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, t
         ahorro_horas_mes_p75=round(base.horas_mes_total_p75 - nuevo.horas_mes_total_p75, 1),
         ahorro_mes_q_p25=round(base.costo_mes_total_q_p25 - nuevo.costo_mes_total_q_p25, 2),
         ahorro_mes_q_p75=round(base.costo_mes_total_q_p75 - nuevo.costo_mes_total_q_p75, 2),
+        colchon_base_min=base.colchon_medio_min, colchon_escenario_min=nuevo.colchon_medio_min,
         n_cambios=sum(1 for t in obtener_empresa(db, empresa_id).trabajadores
                       if asignacion.get(t.id, (t.hora_entrada, 0)) != (t.hora_entrada, 0)),
         asignacion={tid: {"hora_entrada": h, "dias_teletrabajo": d} for tid, (h, d) in asignacion.items()},

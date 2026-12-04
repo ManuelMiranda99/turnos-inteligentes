@@ -85,3 +85,27 @@ def test_metricas_colchon_y_minutos_libres():
     assert r.minutos_libres == 25.0
     assert abs(r.colchon_min - sum(0.5 * m for m in medias) / 5 / 60) < 0.01   # p75 − media de la ida
     assert r.horas_mes_p25 <= r.horas_mes <= r.horas_mes_p75
+
+
+def _trabajador_sintetico(id_: int = 1, hora: str = "07:30", ventana=("07:00", "09:00"), area: str = "Ventas",
+                          dias_tele: int = 0, salario: float = 6000):
+    from app.dominio.optimizador import TrabajadorOpt
+
+    return TrabajadorOpt(id_, area, salario, hora, ventana, dias_tele, _viaje_sintetico())
+
+
+def test_optimizador_minimiza_horas_y_respeta_umbral_en_minutos():
+    from app.dominio import pronostico
+    from app.dominio.diagnostico import evaluar
+    from app.dominio.optimizador import optimizar
+
+    p = ParametrosCosto.desde_config()
+    t = _trabajador_sintetico()
+    with pronostico.usando(_perfil_sintetico()):
+        base = evaluar(t.viaje, t.salario, t.hora_actual, 0, p).horas_mes
+        elegido = optimizar([t], [], 30, p)                       # umbral por defecto (minutos)
+        assert elegido[1].hora != "07:30"
+        assert elegido[1].resultado.horas_mes < base
+        ahorro_min = (base - elegido[1].resultado.horas_mes) * 60
+        quieto = optimizar([t], [], 30, p, ahorro_minimo_min=ahorro_min + 1)
+        assert quieto[1].hora == "07:30"                           # por debajo del umbral no se mueve
