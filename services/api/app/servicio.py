@@ -40,11 +40,12 @@ def diagnostico(db: Session, empresa_id: int, horarios: dict[int, tuple[str, int
     empresa = obtener_empresa(db, empresa_id)
     p = ParametrosCosto.desde_config()
     viajes = _viajes(empresa)
-    filas, aproximadas = [], 0
+    filas, resultados, aproximadas = [], [], 0
     for t in empresa.trabajadores:
         hora, tele = (horarios or {}).get(t.id, (t.hora_entrada, 0))
         v = viajes[t.id]
         r = evaluar(v, t.salario_mensual, hora, tele, p)
+        resultados.append(r)
         aproximadas += v.ruta_ida.aproximada
         filas.append(E.DiagnosticoTrabajador(
             trabajador_id=t.id, codigo=t.codigo, zona=t.zona, area=t.area, hora_entrada=hora,
@@ -66,6 +67,10 @@ def diagnostico(db: Session, empresa_id: int, horarios: dict[int, tuple[str, int
         n_parcial=sum(f.cobertura == "parcial" for f in filas), n_sin_dato=sin_dato,
         horas_mes_total=round(sum(f.horas_mes or 0 for f in filas), 1),
         costo_mes_total_q=round(sum(f.costo_mes_q or 0 for f in filas), 2),
+        horas_mes_total_p25=round(sum(r.horas_mes_p25 or 0 for r in resultados), 1),
+        horas_mes_total_p75=round(sum(r.horas_mes_p75 or 0 for r in resultados), 1),
+        costo_mes_total_q_p25=round(sum(r.costo_mes_q_p25 or 0 for r in resultados), 2),
+        costo_mes_total_q_p75=round(sum(r.costo_mes_q_p75 or 0 for r in resultados), 2),
         fuente_pronostico=pronostico.fuente(), advertencias=advertencias,
     )
     return E.Diagnostico(resumen=resumen, trabajadores=filas)
@@ -111,6 +116,11 @@ def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, t
         base_costo_mes_q=base.costo_mes_total_q, escenario_costo_mes_q=nuevo.costo_mes_total_q,
         ahorro_mes_q=round(base.costo_mes_total_q - nuevo.costo_mes_total_q, 2),
         base_horas_mes=base.horas_mes_total, escenario_horas_mes=nuevo.horas_mes_total,
+        ahorro_horas_mes=round(base.horas_mes_total - nuevo.horas_mes_total, 1),
+        ahorro_horas_mes_p25=round(base.horas_mes_total_p25 - nuevo.horas_mes_total_p25, 1),
+        ahorro_horas_mes_p75=round(base.horas_mes_total_p75 - nuevo.horas_mes_total_p75, 1),
+        ahorro_mes_q_p25=round(base.costo_mes_total_q_p25 - nuevo.costo_mes_total_q_p25, 2),
+        ahorro_mes_q_p75=round(base.costo_mes_total_q_p75 - nuevo.costo_mes_total_q_p75, 2),
         n_cambios=sum(1 for t in obtener_empresa(db, empresa_id).trabajadores
                       if asignacion.get(t.id, (t.hora_entrada, 0)) != (t.hora_entrada, 0)),
         asignacion={tid: {"hora_entrada": h, "dias_teletrabajo": d} for tid, (h, d) in asignacion.items()},

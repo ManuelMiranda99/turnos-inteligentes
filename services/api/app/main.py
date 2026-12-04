@@ -31,4 +31,6 @@ app.include_router(chat.router)
 
 @app.get("/salud", tags=["sistema"])
 def salud():
-    return {"estado": "ok", "pronostico_disponible": pronostico.disponible()}
+    disponible = pronostico.disponible()
+    return {"estado": "ok", "pronostico_disponible": disponible,
+            "fuente_pronostico": pronostico.fuente() if disponible else None}

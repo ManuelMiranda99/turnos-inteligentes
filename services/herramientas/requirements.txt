@@ -6,3 +6,4 @@ pyarrow>=17
 numpy>=1.26
 pyyaml>=6
 httpx>=0.27
+mlflow-skinny==2.22.*   # F2: scripts/backtest_perfil.py y ahorro_fuera_muestra.py registran en MLflow
