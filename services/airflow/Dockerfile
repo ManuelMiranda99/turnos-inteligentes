@@ -18,5 +18,7 @@ RUN python -m venv /opt/pipeline \
  && chmod -R g+rwX /opt/airflow/corridas /opt/airflow/estado
 
 COPY --chmod=755 services/airflow/arrancar.sh /arrancar.sh
+# Respaldo de .gitattributes: un clon de Windows con CRLF rompería el entrypoint ('bash\r')
+RUN sed -i 's/\r$//' /arrancar.sh
 USER airflow
 ENTRYPOINT ["/usr/bin/dumb-init", "--", "/arrancar.sh"]
