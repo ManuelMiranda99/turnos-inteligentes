@@ -116,7 +116,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [x] 1. Diagnóstico de los datos (día 4, 2 h)
 - [x] 2. Candidatos de estimador (día 4–5)
-- [ ] 3. Backtesting en MLflow (día 5)
+- [x] 3. Backtesting en MLflow (día 5)
 - [ ] 4. Ahorro fuera de muestra (día 6) — la respuesta a "¿es ruido?"
 - [ ] 5. Entregar el campeón (día 6)
 - [ ] 6. Intervalos en la API (día 6)

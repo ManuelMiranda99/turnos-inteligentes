@@ -49,7 +49,7 @@ services:
 
   mlflow:
     image: ghcr.io/mlflow/mlflow:${MLFLOW_VERSION:-v2.22.0}   # F0: verificar la etiqueta vigente
-    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --default-artifact-root /mlflow/artifacts
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --serve-artifacts --artifacts-destination /mlflow/artifacts
     volumes:
       - mlflow:/mlflow
     ports:
