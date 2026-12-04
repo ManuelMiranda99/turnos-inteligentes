@@ -49,6 +49,10 @@ class Resultado:
     horas_mes_p75: float | None = None
     costo_mes_q_p25: float | None = None
     costo_mes_q_p75: float | None = None
+    # D-12 (F3): minutos extra que hay que salir antes para llegar a tiempo 3 de cada 4 días (p75 − media,
+    # promedio de los días presenciales) y duración del viaje de ida sin tráfico, para dar contexto
+    colchon_min: float | None = None
+    minutos_libres: float | None = None
 
 
 def preparar_viaje(casa: tuple[float, float], sede: tuple[float, float]) -> Viaje:
@@ -73,12 +77,12 @@ def evaluar(viaje: Viaje, salario_mensual: float, hora_entrada: str, dias_teletr
             p: ParametrosCosto) -> Resultado:
     entrada = a_min(hora_entrada)
     salida_sede = entrada + p.horas_en_sede * 60
-    idas, vueltas = [], []
+    libre_min = viaje.ruta_ida.duracion_libre_s / 60
+    idas, vueltas, colchones = [], [], []
     horas: dict[int, list[float]] = {0: [], 1: [], 2: []}
     costos: dict[int, list[float]] = {0: [], 1: [], 2: []}
     for dow in DIAS:
         # hora de salida de casa: llegar a tiempo con el tiempo libre + el retraso esperado (1 iteración)
-        libre_min = viaje.ruta_ida.duracion_libre_s / 60
         r0 = _retraso_s(viaje.tramos_ida, dow, entrada - libre_min) or 0.0
         salida_casa = entrada - libre_min - r0 / 60
         if _retraso_s(viaje.tramos_ida, dow, salida_casa) is None or _retraso_s(viaje.tramos_vuelta, dow, salida_sede) is None:
@@ -89,10 +93,12 @@ def evaluar(viaje: Viaje, salario_mensual: float, hora_entrada: str, dias_teletr
             if cual == 0:
                 idas.append(ida)
                 vueltas.append(vuelta)
+            elif cual == 2:
+                colchones.append(max(0.0, ida - idas[-1]))
             horas[cual].append((ida + vuelta) / 3600)
             costos[cual].append(costo_viaje_q(ida, salario_mensual, p) + costo_viaje_q(vuelta, salario_mensual, p))
     if not idas:
-        return Resultado(None, None, None, None)
+        return Resultado(None, None, None, None, minutos_libres=round(libre_min, 1))
     dias_viaje_mes = p.dias_habiles_mes * (5 - dias_teletrabajo) / 5
 
     def mes(valores: list[float]) -> float:
@@ -107,4 +113,6 @@ def evaluar(viaje: Viaje, salario_mensual: float, hora_entrada: str, dias_teletr
         horas_mes_p75=mes(horas[2]),
         costo_mes_q_p25=mes(costos[1]),
         costo_mes_q_p75=mes(costos[2]),
+        colchon_min=round(mean(colchones) / 60, 2),
+        minutos_libres=round(libre_min, 1),
     )

@@ -65,6 +65,8 @@ class DiagnosticoTrabajador(BaseModel):
     retraso_vuelta_min: float | None
     horas_mes: float | None
     costo_mes_q: float | None
+    colchon_min: float | None = None       # p75 − media de la ida: salir antes para llegar 3 de cada 4 días
+    minutos_libres: float | None = None    # duración de la ida sin tráfico
     ruta_aproximada: bool
 
 
@@ -81,6 +83,8 @@ class ResumenDiagnostico(BaseModel):
     horas_mes_total_p75: float | None = None
     costo_mes_total_q_p25: float | None = None
     costo_mes_total_q_p75: float | None = None
+    colchon_medio_min: float | None = None            # D-12: promedio del colchón de quien tiene dato
+    horas_por_persona_cubierta: float | None = None   # horas_mes_total / n_con_cobertura
     fuente_pronostico: str
     advertencias: list[str]
 

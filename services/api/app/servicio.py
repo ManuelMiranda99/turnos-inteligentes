@@ -51,7 +51,8 @@ def diagnostico(db: Session, empresa_id: int, horarios: dict[int, tuple[str, int
             trabajador_id=t.id, codigo=t.codigo, zona=t.zona, area=t.area, hora_entrada=hora,
             dias_teletrabajo=tele, tramos_ida=_tramos(v.tramos_ida), tramos_vuelta=_tramos(v.tramos_vuelta),
             cobertura=v.cobertura, retraso_ida_min=r.retraso_ida_min, retraso_vuelta_min=r.retraso_vuelta_min,
-            horas_mes=r.horas_mes, costo_mes_q=r.costo_mes_q, ruta_aproximada=v.ruta_ida.aproximada,
+            horas_mes=r.horas_mes, costo_mes_q=r.costo_mes_q, colchon_min=r.colchon_min,
+            minutos_libres=r.minutos_libres, ruta_aproximada=v.ruta_ida.aproximada,
         ))
     advertencias = []
     if aproximadas:
@@ -62,15 +63,19 @@ def diagnostico(db: Session, empresa_id: int, horarios: dict[int, tuple[str, int
         advertencias.append(f"{sin_dato} trabajadores con cobertura pero sin dato a su hora: no suman al total.")
     if sin:
         advertencias.append(f"{sin} trabajadores no pasan por ningún corredor medido: costo 0 (desconocido).")
+    colchones = [f.colchon_min for f in filas if f.colchon_min is not None]
+    horas_total = round(sum(f.horas_mes or 0 for f in filas), 1)
     resumen = E.ResumenDiagnostico(
         empresa_id=empresa.id, n_trabajadores=len(filas), n_con_cobertura=len(filas) - sin,
         n_parcial=sum(f.cobertura == "parcial" for f in filas), n_sin_dato=sin_dato,
-        horas_mes_total=round(sum(f.horas_mes or 0 for f in filas), 1),
+        horas_mes_total=horas_total,
         costo_mes_total_q=round(sum(f.costo_mes_q or 0 for f in filas), 2),
         horas_mes_total_p25=round(sum(r.horas_mes_p25 or 0 for r in resultados), 1),
         horas_mes_total_p75=round(sum(r.horas_mes_p75 or 0 for r in resultados), 1),
         costo_mes_total_q_p25=round(sum(r.costo_mes_q_p25 or 0 for r in resultados), 2),
         costo_mes_total_q_p75=round(sum(r.costo_mes_q_p75 or 0 for r in resultados), 2),
+        colchon_medio_min=round(sum(colchones) / len(colchones), 2) if colchones else None,
+        horas_por_persona_cubierta=round(horas_total / (len(filas) - sin), 2) if len(filas) > sin else None,
         fuente_pronostico=pronostico.fuente(), advertencias=advertencias,
     )
     return E.Diagnostico(resumen=resumen, trabajadores=filas)

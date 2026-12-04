@@ -113,7 +113,7 @@ avisar a A (F4) y C (F6/F8). Desde aquí, cambios de contrato solo con acuerdo d
 Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
-- [ ] 1. Métricas por trabajador (día 6)
+- [x] 1. Métricas por trabajador (día 6)
 - [ ] 2. Objetivo del optimizador en horas (día 6, D-20)
 - [ ] 3. Teletrabajo bien hecho (día 6)
 - [ ] 4. Restricciones (día 7)

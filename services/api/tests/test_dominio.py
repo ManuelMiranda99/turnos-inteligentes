@@ -44,3 +44,44 @@ def test_optimizador_no_mueve_sin_ahorro():
     t = TrabajadorOpt(1, "Ventas", 5000, "08:00", ("07:00", "09:00"), 0, Viaje(ruta, ruta, (), ()))
     elegido = optimizar([t], [], 30, ParametrosCosto.desde_config())
     assert elegido[1].hora == "08:00"
+
+
+# --- F3: perfil sintético para probar métricas y optimizador sin depender de los datos -------------------
+
+def _perfil_sintetico():
+    """Ida congestionada de 06:00 a 07:59 (20 min) y vuelta suave; el viernes (dow 4) es el peor día.
+    p25 = 0.5 × media y p75 = 1.5 × media."""
+    import pandas as pd
+
+    filas = []
+    for dow in range(5):
+        factor = 1 + 0.25 * dow
+        for minuto in range(300, 1260, 10):
+            ida = (1200 if 360 <= minuto < 480 else 120) * factor
+            vuelta = 300 * factor
+            for rid, r in (("x_ida", ida), ("x_vuelta", vuelta)):
+                filas.append({"route_id": rid, "dow": dow, "minuto": minuto,
+                              "retraso_s": r, "p25_s": 0.5 * r, "p75_s": 1.5 * r, "n": 3})
+    return pd.DataFrame(filas)
+
+
+def _viaje_sintetico(libre_s: float = 1500):
+    from app.dominio.cobertura import Tramo
+    from app.dominio.diagnostico import Viaje
+    from app.dominio.rutas import Ruta
+
+    ruta = Ruta(((14.6, -90.5), (14.61, -90.51)), 10000, libre_s, aproximada=True)
+    return Viaje(ruta, ruta, (Tramo("x_ida", 1.0),), (Tramo("x_vuelta", 1.0),))
+
+
+def test_metricas_colchon_y_minutos_libres():
+    from app.dominio import pronostico
+    from app.dominio.diagnostico import evaluar
+
+    p = ParametrosCosto.desde_config()
+    with pronostico.usando(_perfil_sintetico()):
+        r = evaluar(_viaje_sintetico(1500), 6000, "08:10", 0, p)   # sale de casa 07:05–07:25: congestionada
+    medias = [1200 * (1 + 0.25 * d) for d in range(5)]
+    assert r.minutos_libres == 25.0
+    assert abs(r.colchon_min - sum(0.5 * m for m in medias) / 5 / 60) < 0.01   # p75 − media de la ida
+    assert r.horas_mes_p25 <= r.horas_mes <= r.horas_mes_p75
