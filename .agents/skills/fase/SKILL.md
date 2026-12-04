@@ -83,6 +83,7 @@ Corre siempre las que apliquen a lo que tocaste, y todas antes de abrir o actual
 | Si tocaste | Comando |
 |---|---|
 | `services/api/**`, `config/**`, `scripts/**` | `cd services/api` → `uv run python -m pytest -q` |
+| `services/api/app/modelos.py` | Antes de las pruebas: `cd services/api` → `uv run python ../../scripts/nueva_migracion.py "qué cambia"` y revisar el archivo nuevo (D-25) |
 | `services/web/**` | `cd services/web` → `npm run lint` y `npm run build` |
 | `docker-compose.yml`, algún `Dockerfile` | `docker compose config --quiet` y `docker compose up -d --build` → `http://localhost:8000/salud` responde `"estado":"ok"` → `docker compose down` |
 | `dvc.yaml`, `params.yaml` | `docker compose --profile herramientas run --rm herramientas dvc repro --dry` |

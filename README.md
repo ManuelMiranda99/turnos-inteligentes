@@ -26,9 +26,8 @@ docker compose up --build
 | API + documentación (FastAPI) | http://localhost:8000/docs |
 | MLflow | http://localhost:5000 |
 
-Las tablas se crean al arrancar, sin migraciones (D-06). Si una fase agrega columnas (F3:
-`dias_teletrabajo_actuales`), la base de Postgres de una corrida anterior no las tiene: bórrala con
-`docker compose down -v` (los trabajadores son de prueba) y vuelve a levantar.
+La API aplica las migraciones de la base al arrancar (Alembic, D-25): después de un `git pull` basta
+`docker compose up --build`, sin borrar la base. Una base creada antes de las migraciones se adopta sola.
 
 El pronóstico usa `data/agregados/` si existe y, si no, la copia agregada versionada en `services/api/seed/` (ver [data/README.md](data/README.md)).
 
@@ -91,6 +90,22 @@ uv pip install -r requirements.txt -r requirements-dev.txt
 uv run python -m pytest -q
 uv run uvicorn app.main:app --reload
 ```
+
+### Cambiar el modelo de datos (D-25)
+
+1. Editar `services/api/app/modelos.py`. Una columna NOT NULL nueva lleva `server_default` (las filas que
+   ya existen necesitan un valor).
+2. Generar la migración y revisarla:
+
+   ```bash
+   cd services/api
+   uv run python ../../scripts/nueva_migracion.py "agregar usuarios"
+   ```
+
+3. Correr las pruebas (`test_modelos_y_migraciones_coinciden` falla si falta la migración) y hacer commit
+   de `modelos.py` junto con el archivo nuevo de `app/migraciones/versions/`.
+4. Si dos ramas crean la misma revisión (p. ej. las dos una `0003`), quien haga merge después renumera la
+   suya: cambia `revision`, `down_revision` y el nombre del archivo.
 
 Los mismos comandos funcionan en Windows, Mac y Linux. Las herramientas de datos (DVC, osmium,
 scripts) corren en un contenedor para no instalar nada:

@@ -6,14 +6,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.db import crear_tablas
+from app.db import migrar
 from app.dominio import pronostico
 from app.routers import analisis, chat, empresas
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    crear_tablas()
+    migrar()
     yield
 
 
