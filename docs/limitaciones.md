@@ -31,7 +31,9 @@
     cubre ~25 % de las observaciones de la semana de prueba (lo esperado sería 50 %; cálculo aproximado
     porque la prueba también está agregada). El rango de horas y costo que muestra el diagnóstico
     (p25–p75) **subestima** la incertidumbre real.
-12. **El ahorro de mover horarios es pequeño y ruidoso.** Fuera de muestra (F2, empresa demo, 5
-    semillas, rutas en línea recta) el optimizador con el umbral actual (Q5/mes) solo entrega ~39 %
-    del ahorro que promete, y en 2 de 5 semillas el ahorro realizado es negativo. Con un umbral de
-    Q20/mes entrega ~93 % y nunca empeora. Hay que repetirlo cuando F1 tenga rutas de OSRM.
+12. **El ahorro de mover horarios es pequeño y ruidoso.** Fuera de muestra (F2, empresa demo, 20
+    plantillas sintéticas, rutas en línea recta) el optimizador con el umbral actual (Q5/mes) cumple
+    ~71 % del ahorro que promete, y en 2 de 20 plantillas el ahorro realizado es negativo. Con 5
+    plantillas la cifra variaba entre 39 % y 81 % según cuáles se tomaran. Además, la semana de prueba
+    es una sola y es la misma con la que se compararon los umbrales, así que también es optimista.
+    Hay que repetirlo cuando F1 tenga rutas de OSRM.

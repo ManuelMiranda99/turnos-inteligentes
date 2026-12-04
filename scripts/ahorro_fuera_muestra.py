@@ -5,7 +5,7 @@
 3. Mide el ahorro de esos mismos horarios con la semana de prueba (`perfil_prueba_60min.parquet`).
 4. Compara ahorro prometido (dentro de muestra) vs. realizado (fuera de muestra), en horas y en Q,
    sobre los mismos días de la semana que trae la prueba.
-5. Repite con 5 semillas de trabajadores y con varios umbrales de cambio (D-16).
+5. Repite con 20 semillas de trabajadores y con varios umbrales de cambio (D-16).
 Registra en MLflow, experimento `ahorro_fuera_de_muestra` (si hay MLFLOW_TRACKING_URI).
 
     cd services/api
@@ -26,7 +26,7 @@ from app.dominio.optimizador import optimizar
 from modelos_perfil import entrenar
 
 EXPERIMENTO = "ahorro_fuera_de_muestra"
-SEMILLAS = [1, 2, 3, 4, 5]
+SEMILLAS = list(range(1, 21))   # 20 plantillas: con 5 la conclusión dependía de cuáles
 UMBRALES_Q = [5.0, 10.0, 20.0, 40.0]      # ahorro_minimo_q (D-16); 5 es el valor por defecto de la API
 
 

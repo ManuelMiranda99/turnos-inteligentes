@@ -64,3 +64,15 @@ def test_pronostico_usando_otro_perfil():
         r = pronostico.retraso("c1_roosevelt_entrada", 1, 7 * 60 + 5)
         assert r is not None and r[1] <= r[0] <= r[2]
     assert pronostico.fuente() != "prueba"
+
+
+def test_campeon_entregado_en_seed():
+    """El parquet que usa la API (seed/, D-15) cumple el contrato de F2 y es el campeón de D-22."""
+    seed = pd.read_parquet(RAIZ / "services/api/seed/pronostico_modelo.parquet")
+    assert list(seed.columns) == COLUMNAS
+    assert len(seed) == PERFIL.route_id.nunique() * 5 * len(MINUTOS)
+    assert not seed[["retraso_s", "p25_s", "p75_s"]].isna().any().any()
+    assert (seed[["retraso_s", "p25_s", "p75_s"]] >= 0).all().all()
+    assert ((seed.p25_s <= seed.retraso_s) & (seed.retraso_s <= seed.p75_s)).all()
+    assert (seed.n >= 3).all()                                                    # D-03
+    pd.testing.assert_frame_equal(seed, entrenar(PERFIL, "E1", ventana_min=10), check_dtype=False)
