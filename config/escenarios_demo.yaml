@@ -1,0 +1,33 @@
+# Escenarios predefinidos (F3): la UI y el agente los nombran por `nombre`.
+# Se aplican en orden:
+#   1. `cambios`: igual que POST /empresas/{id}/escenarios (filtros por zona o área; `solo_si_puede_teletrabajar`
+#      limita el cambio a quien tiene teletrabajo permitido).
+#   2. `turnos`: cada persona entra en el turno que le deja menos horas de tráfico (política de la empresa:
+#      no se limita a su ventana ni usa el umbral de D-23, porque es un "¿qué pasa si?", no una optimización).
+#   3. `restricciones`: se verifican; si no se cumplen, la comparación lo advierte.
+escenarios:
+  - nombre: escalonar_3_turnos
+    titulo: "Escalonar en 3 turnos (7:00, 7:30, 8:30)"
+    descripcion: "Cada persona entra en el turno de 7:00, 7:30 u 8:30 que le deja menos tráfico."
+    turnos: ["07:00", "07:30", "08:30"]
+
+  - nombre: teletrabajo_2_dias
+    titulo: "2 días de teletrabajo a quien pueda"
+    descripcion: "Quien tiene teletrabajo permitido se queda en casa 2 días: los de más tráfico en su ruta."
+    cambios:
+      - {dias_teletrabajo: 2, solo_si_puede_teletrabajar: true}
+
+  - nombre: mixco_9
+    titulo: "Mixco entra a las 9:00"
+    descripcion: "Quienes viven en Mixco entran a las 9:00; los demás conservan su horario."
+    cambios:
+      - {zona: Mixco, hora_entrada: "09:00"}
+
+  - nombre: politica_combinada
+    titulo: "Política combinada"
+    descripcion: "3 turnos + 2 días de teletrabajo a quien pueda, con al menos 80 % de Ventas adentro a las 9:00."
+    turnos: ["07:00", "07:30", "08:30"]
+    cambios:
+      - {dias_teletrabajo: 2, solo_si_puede_teletrabajar: true}
+    restricciones:
+      - {area: Ventas, hora: "09:00", minimo: 0.8}

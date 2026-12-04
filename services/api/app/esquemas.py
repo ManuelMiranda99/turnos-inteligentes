@@ -30,12 +30,18 @@ class TrabajadorIn(BaseModel):
     ventana_fin: str | None = Field(default=None, pattern=HHMM)
     puede_teletrabajar: bool = False
     dias_teletrabajo_max: int = Field(default=0, ge=0, le=5)
+    dias_teletrabajo_actuales: int = Field(default=0, ge=0, le=5)   # los que ya teletrabaja hoy (línea base)
     area: str = "General"
 
     @field_validator("ventana_inicio", "ventana_fin", mode="before")
     @classmethod
     def _vacio_a_none(cls, v):
         return v or None
+
+    @field_validator("dias_teletrabajo_actuales", mode="before")
+    @classmethod
+    def _vacio_a_cero(cls, v):
+        return v or 0          # columna opcional en el CSV
 
 
 class TrabajadorOut(TrabajadorIn):
@@ -58,6 +64,7 @@ class DiagnosticoTrabajador(BaseModel):
     area: str
     hora_entrada: str
     dias_teletrabajo: int
+    dias_en_casa: list[int] = []     # qué días teletrabaja (0 = lunes): los de más retraso para la persona
     tramos_ida: list[TramoOut]
     tramos_vuelta: list[TramoOut]
     cobertura: str                  # "cubierto" | "parcial" | "sin_cobertura"
@@ -65,6 +72,9 @@ class DiagnosticoTrabajador(BaseModel):
     retraso_vuelta_min: float | None
     horas_mes: float | None
     costo_mes_q: float | None
+    colchon_min: float | None = None       # p75 − media de la ida: salir antes para llegar 3 de cada 4 días
+    minutos_libres: float | None = None    # duración de la ida sin tráfico
+    horas_viaje_mes: float | None = None   # horas de viaje sin tráfico al mes en los días presenciales
     ruta_aproximada: bool
 
 
@@ -81,6 +91,9 @@ class ResumenDiagnostico(BaseModel):
     horas_mes_total_p75: float | None = None
     costo_mes_total_q_p25: float | None = None
     costo_mes_total_q_p75: float | None = None
+    colchon_medio_min: float | None = None            # D-12: promedio del colchón de quien tiene cobertura
+    horas_por_persona_cubierta: float | None = None   # horas_mes_total / n_con_cobertura
+    horas_viaje_mes_total: float | None = None        # viaje sin tráfico (todos, con o sin cobertura)
     fuente_pronostico: str
     advertencias: list[str]
 
@@ -99,8 +112,13 @@ class RestriccionCobertura(BaseModel):
 class OptimizarIn(BaseModel):
     paso_min: int = Field(default=30, ge=10, le=60)
     usar_teletrabajo: bool = False
-    ahorro_minimo_q: float = Field(default=5.0, ge=0)   # no mover a nadie por menos de esto al mes
+    # D-16/D-20: no mover a nadie que ahorre menos de estos minutos al mes (antes `ahorro_minimo_q`)
+    ahorro_minimo_min: float = Field(default=30.0, ge=0)
     restricciones: list[RestriccionCobertura] = []
+    # F3: restricciones de la empresa. "Nadie empeora" se aplica siempre
+    cambio_max_min: int | None = Field(default=None, ge=0, le=600)   # nadie se mueve más que esto
+    max_por_franja: int | None = Field(default=None, ge=1)           # máx. de personas entrando a la misma hora
+    areas_fijas: list[str] = []                                      # áreas que conservan su horario
 
 
 class CambioEscenario(BaseModel):
@@ -108,11 +126,46 @@ class CambioEscenario(BaseModel):
     area: str | None = None
     hora_entrada: str | None = Field(default=None, pattern=HHMM)
     dias_teletrabajo: int | None = Field(default=None, ge=0, le=5)
+    # el cambio aplica solo a quien tiene teletrabajo permitido, y nunca le baja los días que ya teletrabaja
+    solo_si_puede_teletrabajar: bool = False
 
 
 class EscenarioIn(BaseModel):
     nombre: str
     cambios: list[CambioEscenario]
+
+
+class GrupoEquidad(BaseModel):
+    grupo: str                       # "Cuartil 1 (Q3,000–Q4,500)" o el nombre de la zona
+    n: int
+    ahorro_horas_mes: float
+    ahorro_horas_por_persona: float
+    fraccion_del_ahorro: float | None = None   # parte del ahorro total de horas que se lleva el grupo
+
+
+class Equidad(BaseModel):
+    por_cuartil_salario: list[GrupoEquidad]    # cuartil 1 = salarios más bajos
+    por_zona: list[GrupoEquidad]
+    concentrado_en_cuartil_alto: bool          # el cuartil 4 se lleva más del 40 % del ahorro: la UI advierte
+
+
+class EscenarioPredefinido(BaseModel):
+    """Escenario con nombre (config/escenarios_demo.yaml) que la UI y el agente pueden pedir."""
+    nombre: str
+    titulo: str
+    descripcion: str = ""
+    cambios: list[CambioEscenario] = []
+    turnos: list[str] = []                       # horas de entrada permitidas (cada quien toma la mejor)
+    restricciones: list[RestriccionCobertura] = []
+
+    @field_validator("turnos")
+    @classmethod
+    def _turnos_hhmm(cls, v):
+        import re
+        for h in v:
+            if not re.match(HHMM, h):
+                raise ValueError(f"turno inválido: {h}")
+        return v
 
 
 class Comparacion(BaseModel):
@@ -122,14 +175,25 @@ class Comparacion(BaseModel):
     ahorro_mes_q: float
     base_horas_mes: float
     escenario_horas_mes: float
-    ahorro_horas_mes: float | None = None
+    ahorro_horas_mes: float | None = None    # titular (D-12): horas al mes devueltas a la planilla
     # ahorro recalculado con el p25 y con el p75 del pronóstico: el ahorro como rango (F2; F3 lo muestra)
     ahorro_horas_mes_p25: float | None = None
     ahorro_horas_mes_p75: float | None = None
     ahorro_mes_q_p25: float | None = None
     ahorro_mes_q_p75: float | None = None
+    # D-12: colchón de salida medio (p75 − media de la ida) antes y después
+    colchon_base_min: float | None = None
+    colchon_escenario_min: float | None = None
+    # F3: el ahorro de horas de tráfico separado en lo que da mover la hora y lo que da el teletrabajo
+    # (escalonar se mide con los días de casa de la base; suman ahorro_horas_mes)
+    ahorro_por_escalonar_horas: float | None = None
+    ahorro_por_teletrabajo_horas: float | None = None
+    # horas de viaje (tiempo sin tráfico) que se evitan al teletrabajar: aparte, no son horas de tráfico
+    horas_viaje_evitadas_mes: float | None = None
     n_cambios: int = 0
     asignacion: dict[int, dict] = {}
+    equidad: Equidad | None = None
+    advertencias: list[str] = []     # restricciones que no se pudieron cumplir sin empeorar a nadie
 
 
 class ChatIn(BaseModel):

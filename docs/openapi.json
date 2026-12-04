@@ -1,0 +1,1891 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Turnos Inteligentes",
+    "description": "Costo del tráfico para una planilla y horarios que lo reducen, con pronósticos propios de congestión en corredores de la Ciudad de Guatemala.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/empresas": {
+      "get": {
+        "tags": [
+          "empresas y trabajadores"
+        ],
+        "summary": "Listar",
+        "operationId": "listar_empresas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmpresaOut"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Empresas Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "empresas y trabajadores"
+        ],
+        "summary": "Crear",
+        "operationId": "crear_empresas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmpresaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmpresaOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/empresas/sedes-de-prueba": {
+      "get": {
+        "tags": [
+          "empresas y trabajadores"
+        ],
+        "summary": "Sedes De Prueba",
+        "description": "Sedes ficticias en distintas posiciones de la ciudad (config/empresas_prueba.yaml).",
+        "operationId": "sedes_de_prueba_empresas_sedes_de_prueba_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmpresaIn"
+                  },
+                  "type": "array",
+                  "title": "Response Sedes De Prueba Empresas Sedes De Prueba Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/empresas/{empresa_id}": {
+      "get": {
+        "tags": [
+          "empresas y trabajadores"
+        ],
+        "summary": "Obtener",
+        "operationId": "obtener_empresas__empresa_id__get",
+        "parameters": [
+          {
+            "name": "empresa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Empresa Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmpresaOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "empresas y trabajadores"
+        ],
+        "summary": "Eliminar",
+        "operationId": "eliminar_empresas__empresa_id__delete",
+        "parameters": [
+          {
+            "name": "empresa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Empresa Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/empresas/{empresa_id}/trabajadores": {
+      "get": {
+        "tags": [
+          "empresas y trabajadores"
+        ],
+        "summary": "Listar Trabajadores",
+        "operationId": "listar_trabajadores_empresas__empresa_id__trabajadores_get",
+        "parameters": [
+          {
+            "name": "empresa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Empresa Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrabajadorOut"
+                  },
+                  "title": "Response Listar Trabajadores Empresas  Empresa Id  Trabajadores Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "empresas y trabajadores"
+        ],
+        "summary": "Crear Trabajador",
+        "operationId": "crear_trabajador_empresas__empresa_id__trabajadores_post",
+        "parameters": [
+          {
+            "name": "empresa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Empresa Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrabajadorIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrabajadorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/empresas/{empresa_id}/datos-prueba": {
+      "post": {
+        "tags": [
+          "empresas y trabajadores"
+        ],
+        "summary": "Datos Prueba",
+        "description": "Genera `n` trabajadores sintéticos reproducibles (misma semilla = mismos datos).",
+        "operationId": "datos_prueba_empresas__empresa_id__datos_prueba_post",
+        "parameters": [
+          {
+            "name": "empresa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Empresa Id"
+            }
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "title": "N"
+            }
+          },
+          {
+            "name": "semilla",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 42,
+              "title": "Semilla"
+            }
+          },
+          {
+            "name": "reemplazar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Reemplazar"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmpresaOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/empresas/{empresa_id}/trabajadores/csv": {
+      "post": {
+        "tags": [
+          "empresas y trabajadores"
+        ],
+        "summary": "Cargar Csv",
+        "description": "CSV con las columnas de TrabajadorIn (ver data/ejemplo_trabajadores.csv).",
+        "operationId": "cargar_csv_empresas__empresa_id__trabajadores_csv_post",
+        "parameters": [
+          {
+            "name": "empresa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Empresa Id"
+            }
+          },
+          {
+            "name": "reemplazar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Reemplazar"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_cargar_csv_empresas__empresa_id__trabajadores_csv_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmpresaOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/empresas/{empresa_id}/diagnostico": {
+      "get": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Diagnostico",
+        "description": "Horas perdidas y costo mensual por trabajador con su horario actual.",
+        "operationId": "diagnostico_empresas__empresa_id__diagnostico_get",
+        "parameters": [
+          {
+            "name": "empresa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Empresa Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Diagnostico"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/empresas/{empresa_id}/optimizar": {
+      "post": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Optimizar",
+        "description": "Propone una hora de entrada por trabajador (dentro de su ventana) que minimiza el costo.",
+        "operationId": "optimizar_empresas__empresa_id__optimizar_post",
+        "parameters": [
+          {
+            "name": "empresa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Empresa Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizarIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparacion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/empresas/{empresa_id}/escenarios": {
+      "post": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Escenario",
+        "description": "\"¿Qué pasa si…?\": aplica cambios por zona o área y compara contra la situación actual.",
+        "operationId": "escenario_empresas__empresa_id__escenarios_post",
+        "parameters": [
+          {
+            "name": "empresa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Empresa Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EscenarioIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparacion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/escenarios-predefinidos": {
+      "get": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Escenarios Predefinidos",
+        "description": "Escenarios con nombre (config/escenarios_demo.yaml) que la UI y el agente pueden aplicar.",
+        "operationId": "escenarios_predefinidos_escenarios_predefinidos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EscenarioPredefinido"
+                  },
+                  "type": "array",
+                  "title": "Response Escenarios Predefinidos Escenarios Predefinidos Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/empresas/{empresa_id}/escenarios/{nombre}": {
+      "post": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Escenario Predefinido",
+        "description": "Aplica un escenario predefinido por su `nombre` y lo compara contra la situación actual.",
+        "operationId": "escenario_predefinido_empresas__empresa_id__escenarios__nombre__post",
+        "parameters": [
+          {
+            "name": "empresa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Empresa Id"
+            }
+          },
+          {
+            "name": "nombre",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Nombre"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparacion"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/corredores": {
+      "get": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Listar Corredores",
+        "operationId": "listar_corredores_corredores_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pronostico": {
+      "get": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Consultar Pronostico",
+        "description": "Retraso esperado (segundos) en un corredor-sentido, día (0=lunes) y hora.",
+        "operationId": "consultar_pronostico_pronostico_get",
+        "parameters": [
+          {
+            "name": "route_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Route Id"
+            }
+          },
+          {
+            "name": "dow",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dow"
+            }
+          },
+          {
+            "name": "hora",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Hora"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat": {
+      "post": {
+        "tags": [
+          "agente"
+        ],
+        "summary": "Chat",
+        "description": "Agente con herramientas (diagnóstico, optimizar, escenarios) vía OpenRouter. Se implementa en F4.",
+        "operationId": "chat_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/salud": {
+      "get": {
+        "tags": [
+          "sistema"
+        ],
+        "summary": "Salud",
+        "operationId": "salud_salud_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_cargar_csv_empresas__empresa_id__trabajadores_csv_post": {
+        "properties": {
+          "archivo": {
+            "type": "string",
+            "format": "binary",
+            "title": "Archivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "archivo"
+        ],
+        "title": "Body_cargar_csv_empresas__empresa_id__trabajadores_csv_post"
+      },
+      "CambioEscenario": {
+        "properties": {
+          "zona": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "hora_entrada": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hora Entrada"
+          },
+          "dias_teletrabajo": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Teletrabajo"
+          },
+          "solo_si_puede_teletrabajar": {
+            "type": "boolean",
+            "title": "Solo Si Puede Teletrabajar",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "CambioEscenario"
+      },
+      "ChatIn": {
+        "properties": {
+          "empresa_id": {
+            "type": "integer",
+            "title": "Empresa Id"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          }
+        },
+        "type": "object",
+        "required": [
+          "empresa_id",
+          "mensaje"
+        ],
+        "title": "ChatIn"
+      },
+      "Comparacion": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "base_costo_mes_q": {
+            "type": "number",
+            "title": "Base Costo Mes Q"
+          },
+          "escenario_costo_mes_q": {
+            "type": "number",
+            "title": "Escenario Costo Mes Q"
+          },
+          "ahorro_mes_q": {
+            "type": "number",
+            "title": "Ahorro Mes Q"
+          },
+          "base_horas_mes": {
+            "type": "number",
+            "title": "Base Horas Mes"
+          },
+          "escenario_horas_mes": {
+            "type": "number",
+            "title": "Escenario Horas Mes"
+          },
+          "ahorro_horas_mes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahorro Horas Mes"
+          },
+          "ahorro_horas_mes_p25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahorro Horas Mes P25"
+          },
+          "ahorro_horas_mes_p75": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahorro Horas Mes P75"
+          },
+          "ahorro_mes_q_p25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahorro Mes Q P25"
+          },
+          "ahorro_mes_q_p75": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahorro Mes Q P75"
+          },
+          "colchon_base_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colchon Base Min"
+          },
+          "colchon_escenario_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colchon Escenario Min"
+          },
+          "ahorro_por_escalonar_horas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahorro Por Escalonar Horas"
+          },
+          "ahorro_por_teletrabajo_horas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahorro Por Teletrabajo Horas"
+          },
+          "horas_viaje_evitadas_mes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas Viaje Evitadas Mes"
+          },
+          "n_cambios": {
+            "type": "integer",
+            "title": "N Cambios",
+            "default": 0
+          },
+          "asignacion": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Asignacion",
+            "default": {}
+          },
+          "equidad": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Equidad"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "advertencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Advertencias",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "base_costo_mes_q",
+          "escenario_costo_mes_q",
+          "ahorro_mes_q",
+          "base_horas_mes",
+          "escenario_horas_mes"
+        ],
+        "title": "Comparacion"
+      },
+      "Diagnostico": {
+        "properties": {
+          "resumen": {
+            "$ref": "#/components/schemas/ResumenDiagnostico"
+          },
+          "trabajadores": {
+            "items": {
+              "$ref": "#/components/schemas/DiagnosticoTrabajador"
+            },
+            "type": "array",
+            "title": "Trabajadores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resumen",
+          "trabajadores"
+        ],
+        "title": "Diagnostico"
+      },
+      "DiagnosticoTrabajador": {
+        "properties": {
+          "trabajador_id": {
+            "type": "integer",
+            "title": "Trabajador Id"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "zona": {
+            "type": "string",
+            "title": "Zona"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "hora_entrada": {
+            "type": "string",
+            "title": "Hora Entrada"
+          },
+          "dias_teletrabajo": {
+            "type": "integer",
+            "title": "Dias Teletrabajo"
+          },
+          "dias_en_casa": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Dias En Casa",
+            "default": []
+          },
+          "tramos_ida": {
+            "items": {
+              "$ref": "#/components/schemas/TramoOut"
+            },
+            "type": "array",
+            "title": "Tramos Ida"
+          },
+          "tramos_vuelta": {
+            "items": {
+              "$ref": "#/components/schemas/TramoOut"
+            },
+            "type": "array",
+            "title": "Tramos Vuelta"
+          },
+          "cobertura": {
+            "type": "string",
+            "title": "Cobertura"
+          },
+          "retraso_ida_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retraso Ida Min"
+          },
+          "retraso_vuelta_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retraso Vuelta Min"
+          },
+          "horas_mes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas Mes"
+          },
+          "costo_mes_q": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costo Mes Q"
+          },
+          "colchon_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colchon Min"
+          },
+          "minutos_libres": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutos Libres"
+          },
+          "horas_viaje_mes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas Viaje Mes"
+          },
+          "ruta_aproximada": {
+            "type": "boolean",
+            "title": "Ruta Aproximada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trabajador_id",
+          "codigo",
+          "zona",
+          "area",
+          "hora_entrada",
+          "dias_teletrabajo",
+          "tramos_ida",
+          "tramos_vuelta",
+          "cobertura",
+          "retraso_ida_min",
+          "retraso_vuelta_min",
+          "horas_mes",
+          "costo_mes_q",
+          "ruta_aproximada"
+        ],
+        "title": "DiagnosticoTrabajador"
+      },
+      "EmpresaIn": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "lat": {
+            "type": "number",
+            "maximum": 15.0,
+            "minimum": 13.5,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": -89.5,
+            "minimum": -91.5,
+            "title": "Lon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "lat",
+          "lon"
+        ],
+        "title": "EmpresaIn"
+      },
+      "EmpresaOut": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "lat": {
+            "type": "number",
+            "maximum": 15.0,
+            "minimum": 13.5,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": -89.5,
+            "minimum": -91.5,
+            "title": "Lon"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "n_trabajadores": {
+            "type": "integer",
+            "title": "N Trabajadores",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "lat",
+          "lon",
+          "id"
+        ],
+        "title": "EmpresaOut"
+      },
+      "Equidad": {
+        "properties": {
+          "por_cuartil_salario": {
+            "items": {
+              "$ref": "#/components/schemas/GrupoEquidad"
+            },
+            "type": "array",
+            "title": "Por Cuartil Salario"
+          },
+          "por_zona": {
+            "items": {
+              "$ref": "#/components/schemas/GrupoEquidad"
+            },
+            "type": "array",
+            "title": "Por Zona"
+          },
+          "concentrado_en_cuartil_alto": {
+            "type": "boolean",
+            "title": "Concentrado En Cuartil Alto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "por_cuartil_salario",
+          "por_zona",
+          "concentrado_en_cuartil_alto"
+        ],
+        "title": "Equidad"
+      },
+      "EscenarioIn": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "cambios": {
+            "items": {
+              "$ref": "#/components/schemas/CambioEscenario"
+            },
+            "type": "array",
+            "title": "Cambios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "cambios"
+        ],
+        "title": "EscenarioIn"
+      },
+      "EscenarioPredefinido": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion",
+            "default": ""
+          },
+          "cambios": {
+            "items": {
+              "$ref": "#/components/schemas/CambioEscenario"
+            },
+            "type": "array",
+            "title": "Cambios",
+            "default": []
+          },
+          "turnos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Turnos",
+            "default": []
+          },
+          "restricciones": {
+            "items": {
+              "$ref": "#/components/schemas/RestriccionCobertura"
+            },
+            "type": "array",
+            "title": "Restricciones",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "titulo"
+        ],
+        "title": "EscenarioPredefinido",
+        "description": "Escenario con nombre (config/escenarios_demo.yaml) que la UI y el agente pueden pedir."
+      },
+      "GrupoEquidad": {
+        "properties": {
+          "grupo": {
+            "type": "string",
+            "title": "Grupo"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "ahorro_horas_mes": {
+            "type": "number",
+            "title": "Ahorro Horas Mes"
+          },
+          "ahorro_horas_por_persona": {
+            "type": "number",
+            "title": "Ahorro Horas Por Persona"
+          },
+          "fraccion_del_ahorro": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fraccion Del Ahorro"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grupo",
+          "n",
+          "ahorro_horas_mes",
+          "ahorro_horas_por_persona"
+        ],
+        "title": "GrupoEquidad"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "OptimizarIn": {
+        "properties": {
+          "paso_min": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 10.0,
+            "title": "Paso Min",
+            "default": 30
+          },
+          "usar_teletrabajo": {
+            "type": "boolean",
+            "title": "Usar Teletrabajo",
+            "default": false
+          },
+          "ahorro_minimo_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ahorro Minimo Min",
+            "default": 30.0
+          },
+          "restricciones": {
+            "items": {
+              "$ref": "#/components/schemas/RestriccionCobertura"
+            },
+            "type": "array",
+            "title": "Restricciones",
+            "default": []
+          },
+          "cambio_max_min": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 600.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cambio Max Min"
+          },
+          "max_por_franja": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Por Franja"
+          },
+          "areas_fijas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Areas Fijas",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "OptimizarIn"
+      },
+      "RestriccionCobertura": {
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "hora": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Hora",
+            "default": "09:00"
+          },
+          "minimo": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Minimo",
+            "default": 0.8
+          }
+        },
+        "type": "object",
+        "title": "RestriccionCobertura"
+      },
+      "ResumenDiagnostico": {
+        "properties": {
+          "empresa_id": {
+            "type": "integer",
+            "title": "Empresa Id"
+          },
+          "n_trabajadores": {
+            "type": "integer",
+            "title": "N Trabajadores"
+          },
+          "n_con_cobertura": {
+            "type": "integer",
+            "title": "N Con Cobertura"
+          },
+          "n_parcial": {
+            "type": "integer",
+            "title": "N Parcial",
+            "default": 0
+          },
+          "n_sin_dato": {
+            "type": "integer",
+            "title": "N Sin Dato",
+            "default": 0
+          },
+          "horas_mes_total": {
+            "type": "number",
+            "title": "Horas Mes Total"
+          },
+          "costo_mes_total_q": {
+            "type": "number",
+            "title": "Costo Mes Total Q"
+          },
+          "horas_mes_total_p25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas Mes Total P25"
+          },
+          "horas_mes_total_p75": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas Mes Total P75"
+          },
+          "costo_mes_total_q_p25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costo Mes Total Q P25"
+          },
+          "costo_mes_total_q_p75": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costo Mes Total Q P75"
+          },
+          "colchon_medio_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colchon Medio Min"
+          },
+          "horas_por_persona_cubierta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas Por Persona Cubierta"
+          },
+          "horas_viaje_mes_total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horas Viaje Mes Total"
+          },
+          "fuente_pronostico": {
+            "type": "string",
+            "title": "Fuente Pronostico"
+          },
+          "advertencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Advertencias"
+          }
+        },
+        "type": "object",
+        "required": [
+          "empresa_id",
+          "n_trabajadores",
+          "n_con_cobertura",
+          "horas_mes_total",
+          "costo_mes_total_q",
+          "fuente_pronostico",
+          "advertencias"
+        ],
+        "title": "ResumenDiagnostico"
+      },
+      "TrabajadorIn": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "zona": {
+            "type": "string",
+            "title": "Zona"
+          },
+          "lat": {
+            "type": "number",
+            "maximum": 15.0,
+            "minimum": 13.5,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": -89.5,
+            "minimum": -91.5,
+            "title": "Lon"
+          },
+          "salario_mensual": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Salario Mensual"
+          },
+          "hora_entrada": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Hora Entrada"
+          },
+          "ventana_inicio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ventana Inicio"
+          },
+          "ventana_fin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ventana Fin"
+          },
+          "puede_teletrabajar": {
+            "type": "boolean",
+            "title": "Puede Teletrabajar",
+            "default": false
+          },
+          "dias_teletrabajo_max": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Dias Teletrabajo Max",
+            "default": 0
+          },
+          "dias_teletrabajo_actuales": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Dias Teletrabajo Actuales",
+            "default": 0
+          },
+          "area": {
+            "type": "string",
+            "title": "Area",
+            "default": "General"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "zona",
+          "lat",
+          "lon",
+          "salario_mensual",
+          "hora_entrada"
+        ],
+        "title": "TrabajadorIn"
+      },
+      "TrabajadorOut": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "zona": {
+            "type": "string",
+            "title": "Zona"
+          },
+          "lat": {
+            "type": "number",
+            "maximum": 15.0,
+            "minimum": 13.5,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": -89.5,
+            "minimum": -91.5,
+            "title": "Lon"
+          },
+          "salario_mensual": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Salario Mensual"
+          },
+          "hora_entrada": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Hora Entrada"
+          },
+          "ventana_inicio": {
+            "type": "string",
+            "title": "Ventana Inicio"
+          },
+          "ventana_fin": {
+            "type": "string",
+            "title": "Ventana Fin"
+          },
+          "puede_teletrabajar": {
+            "type": "boolean",
+            "title": "Puede Teletrabajar",
+            "default": false
+          },
+          "dias_teletrabajo_max": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Dias Teletrabajo Max",
+            "default": 0
+          },
+          "dias_teletrabajo_actuales": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Dias Teletrabajo Actuales",
+            "default": 0
+          },
+          "area": {
+            "type": "string",
+            "title": "Area",
+            "default": "General"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "empresa_id": {
+            "type": "integer",
+            "title": "Empresa Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "zona",
+          "lat",
+          "lon",
+          "salario_mensual",
+          "hora_entrada",
+          "ventana_inicio",
+          "ventana_fin",
+          "id",
+          "empresa_id"
+        ],
+        "title": "TrabajadorOut"
+      },
+      "TramoOut": {
+        "properties": {
+          "route_id": {
+            "type": "string",
+            "title": "Route Id"
+          },
+          "fraccion": {
+            "type": "number",
+            "title": "Fraccion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "route_id",
+          "fraccion"
+        ],
+        "title": "TramoOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

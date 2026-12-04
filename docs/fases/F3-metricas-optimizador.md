@@ -113,22 +113,22 @@ avisar a A (F4) y C (F6/F8). Desde aquí, cambios de contrato solo con acuerdo d
 Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
-- [ ] 1. Métricas por trabajador (día 6)
-- [ ] 2. Objetivo del optimizador en horas (día 6, D-20)
-- [ ] 3. Teletrabajo bien hecho (día 6)
-- [ ] 4. Restricciones (día 7)
-- [ ] 5. Escenarios predefinidos (día 7)
-- [ ] 6. Rendimiento (día 7)
-- [ ] 7. Congelar el contrato
+- [x] 1. Métricas por trabajador (día 6)
+- [x] 2. Objetivo del optimizador en horas (día 6, D-20)
+- [x] 3. Teletrabajo bien hecho (día 6)
+- [x] 4. Restricciones (día 7)
+- [x] 5. Escenarios predefinidos (día 7)
+- [x] 6. Rendimiento (día 7)
+- [x] 7. Congelar el contrato
 
 ## Terminado cuando
 
-- [ ] Métricas D-12 en diagnóstico y comparación.
-- [ ] Objetivo en horas; D-16 y D-20 actualizadas.
-- [ ] Teletrabajo con línea base real y ahorro separado.
-- [ ] Restricciones nuevas y reporte de equidad.
-- [ ] Escenarios predefinidos.
-- [ ] `docs/openapi.json` publicado y contrato congelado.
+- [x] Métricas D-12 en diagnóstico y comparación.
+- [x] Objetivo en horas; D-16 y D-20 actualizadas.
+- [x] Teletrabajo con línea base real y ahorro separado.
+- [x] Restricciones nuevas y reporte de equidad.
+- [x] Escenarios predefinidos.
+- [x] `docs/openapi.json` publicado y contrato congelado.
 
 ## Riesgos y plan B
 
