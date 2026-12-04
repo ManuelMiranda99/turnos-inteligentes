@@ -44,8 +44,10 @@ def test_modelos_y_migraciones_coinciden(motor):
     assert diferencias == []
 
 
-def test_adopta_base_de_antes_de_f3_sin_perder_datos(motor):
-    """Base creada con create_all antes de F3 (sin alembic_version ni dias_teletrabajo_actuales)."""
+def _base_create_all(motor, con_columna_f3: bool) -> None:
+    """DDL congelado de lo que creaba create_all (sin alembic_version): antes de F3 o con la columna de F3.
+    No se usa Base.metadata.create_all: con una migración 0003 los modelos ya no serían una base de 0002."""
+    f3 = ", dias_teletrabajo_actuales integer default 0 not null" if con_columna_f3 else ""
     with motor.begin() as c:
         c.execute(text("create table empresas (id integer primary key, nombre varchar(120) not null, "
                        "lat float not null, lon float not null)"))
@@ -54,8 +56,14 @@ def test_adopta_base_de_antes_de_f3_sin_perder_datos(motor):
             "on delete cascade, codigo varchar(40) not null, zona varchar(80) not null, lat float not null, "
             "lon float not null, salario_mensual float not null, hora_entrada varchar(5) not null, "
             "ventana_inicio varchar(5) not null, ventana_fin varchar(5) not null, puede_teletrabajar boolean "
-            "not null, dias_teletrabajo_max integer not null, area varchar(60) not null)"))
+            f"not null, dias_teletrabajo_max integer not null, area varchar(60) not null{f3})"))
         c.execute(text("create index ix_trabajadores_empresa_id on trabajadores (empresa_id)"))
+
+
+def test_adopta_base_de_antes_de_f3_sin_perder_datos(motor):
+    """Base creada con create_all antes de F3 (sin alembic_version ni dias_teletrabajo_actuales)."""
+    _base_create_all(motor, con_columna_f3=False)
+    with motor.begin() as c:
         c.execute(text("insert into empresas values (1, 'Demo', 14.6, -90.5)"))
         c.execute(text("insert into trabajadores values (1, 1, 'T0001', 'Mixco', 14.63, -90.6, 5000, '08:00', "
                        "'07:00', '09:00', 1, 2, 'Ventas')"))
@@ -66,11 +74,9 @@ def test_adopta_base_de_antes_de_f3_sin_perder_datos(motor):
     assert tuple(fila) == ("T0001", 0)                    # el dato sigue y la columna nueva tiene su valor por defecto
 
 
-def test_adopta_base_creada_con_create_all_actual(motor):
-    """Base de F3 creada con create_all (ya tiene la columna): se marca, no se vuelve a crear nada."""
-    from app import modelos  # noqa: F401
-
-    Base.metadata.create_all(motor)
+def test_adopta_base_creada_con_create_all_de_f3(motor):
+    """Base de F3 creada con create_all (ya tiene la columna): se marca en 0002 y sigue desde ahí."""
+    _base_create_all(motor, con_columna_f3=True)
     migrar(motor=motor)
     assert _version(motor) == _ultima()
 

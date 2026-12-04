@@ -28,11 +28,19 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         os.environ["DATABASE_URL"] = f"sqlite:///{Path(tmp) / 'referencia.db'}"
         from alembic import command
+        from alembic.autogenerate import compare_metadata
+        from alembic.migration import MigrationContext
         from alembic.script import ScriptDirectory
 
-        from app.db import MIGRACIONES, _config_alembic, engine, migrar
+        from app import modelos  # noqa: F401
+        from app.db import MIGRACIONES, Base, _config_alembic, engine, migrar
 
         migrar()                                    # base temporal en la última migración
+        with engine.connect() as c:
+            cambios = compare_metadata(MigrationContext.configure(c, opts={"compare_type": True}), Base.metadata)
+        if not cambios:
+            engine.dispose()
+            sys.exit("modelos.py no tiene cambios respecto de la última migración: no se creó nada.")
         versiones = MIGRACIONES / "versions"
         antes = set(versiones.glob("*.py"))
         actual = ScriptDirectory(str(MIGRACIONES)).get_current_head()
@@ -42,15 +50,15 @@ def main() -> None:
         nuevo = next(iter(set(versiones.glob("*.py")) - antes))
         engine.dispose()
     texto = nuevo.read_text(encoding="utf-8")
-    if "op." not in texto:
+    sin_default = [linea.strip() for linea in texto.splitlines()
+                   if "add_column" in linea and "nullable=False" in linea and "server_default" not in linea]
+    if sin_default:
         nuevo.unlink()
-        sys.exit("modelos.py no tiene cambios respecto de la última migración: no se creó nada.")
-    print(f"Migración creada: {nuevo.relative_to(API)}. Revísala antes de hacer commit.")
-    for linea in texto.splitlines():
-        if "add_column" in linea and "nullable=False" in linea and "server_default" not in linea:
-            print("  OJO: columna NOT NULL sin server_default: falla en Postgres si la tabla ya tiene filas.\n"
-                  "  Agrega server_default en modelos.py (p. ej. server_default=\"0\") y vuelve a generarla.\n"
-                  f"  → {linea.strip()}")
+        sys.exit("No se creó la migración: hay columnas NOT NULL sin server_default, que fallan en Postgres si la "
+                 "tabla ya tiene filas.\nAgrega server_default en modelos.py (p. ej. server_default=\"0\" o "
+                 "server_default=sa.false()) y vuelve a correr este comando.\n" + "\n".join(f"  → {x}" for x in sin_default))
+    print(f"Migración creada: {nuevo.relative_to(API)}. Revísala antes de hacer commit "
+          "(Alembic no detecta todo: renombres, cambios a NOT NULL de columnas con datos).")
 
 
 if __name__ == "__main__":

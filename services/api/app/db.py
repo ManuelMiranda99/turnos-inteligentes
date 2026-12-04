@@ -7,7 +7,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Engine, create_engine, inspect
+from sqlalchemy import Engine, create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import DATABASE_URL
@@ -27,6 +27,7 @@ def get_session() -> Iterator[Session]:
 
 
 MIGRACIONES = Path(__file__).resolve().parent / "migraciones"
+CLAVE_BLOQUEO_MIGRACION = 250425   # pg_advisory_xact_lock: una sola migración a la vez en Postgres
 # Bases creadas con create_all antes de D-25 (sin tabla alembic_version): en qué revisión están
 _ADOPTAR = [("trabajadores", "dias_teletrabajo_actuales", "0002"), ("trabajadores", None, "0001")]
 
@@ -55,6 +56,9 @@ def migrar(destino: str = "head", motor: Engine | None = None) -> None:
     Una base creada con create_all (antes de D-25) se marca en la revisión que corresponde a sus columnas y
     desde ahí se aplican las migraciones que faltan."""
     with (motor or engine).begin() as conexion:
+        if conexion.dialect.name == "postgresql":
+            # si arrancan varias réplicas a la vez, migra una y las demás esperan (se suelta al terminar la transacción)
+            conexion.execute(text("select pg_advisory_xact_lock(:clave)"), {"clave": CLAVE_BLOQUEO_MIGRACION})
         cfg = _config_alembic(conexion)
         heredada = _revision_heredada(conexion)
         if heredada is not None:
