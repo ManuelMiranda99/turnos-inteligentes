@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
 
-from sqlalchemy import create_engine
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import Engine, create_engine, inspect
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import DATABASE_URL
@@ -23,8 +26,37 @@ def get_session() -> Iterator[Session]:
         yield session
 
 
-def crear_tablas() -> None:
-    # Decisión del esqueleto: create_all al arrancar (sin migraciones). Ver docs/decisiones.md D-06.
-    from app import modelos  # noqa: F401
+MIGRACIONES = Path(__file__).resolve().parent / "migraciones"
+# Bases creadas con create_all antes de D-25 (sin tabla alembic_version): en qué revisión están
+_ADOPTAR = [("trabajadores", "dias_teletrabajo_actuales", "0002"), ("trabajadores", None, "0001")]
 
-    Base.metadata.create_all(engine)
+
+def _config_alembic(conexion) -> Config:
+    cfg = Config()
+    cfg.set_main_option("script_location", str(MIGRACIONES))
+    cfg.attributes["connection"] = conexion
+    return cfg
+
+
+def _revision_heredada(conexion) -> str | None:
+    """Revisión de una base sin historial de Alembic, según sus tablas y columnas. None = base vacía."""
+    insp = inspect(conexion)
+    if insp.has_table("alembic_version"):
+        return None
+    for tabla, columna, revision in _ADOPTAR:
+        if insp.has_table(tabla) and (columna is None or columna in {c["name"] for c in insp.get_columns(tabla)}):
+            return revision
+    return None
+
+
+def migrar(destino: str = "head", motor: Engine | None = None) -> None:
+    """Lleva la base a la última migración sin borrar datos (D-25). Lo llama la API al arrancar.
+
+    Una base creada con create_all (antes de D-25) se marca en la revisión que corresponde a sus columnas y
+    desde ahí se aplican las migraciones que faltan."""
+    with (motor or engine).begin() as conexion:
+        cfg = _config_alembic(conexion)
+        heredada = _revision_heredada(conexion)
+        if heredada is not None:
+            command.stamp(cfg, heredada)
+        command.upgrade(cfg, destino)

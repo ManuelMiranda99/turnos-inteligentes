@@ -73,8 +73,10 @@ Navegador ──► web (Next.js, puerto 3000) ──► api (FastAPI, http://ap
 | DELETE | `/auth/yo` | borra la cuenta y sus empresas |
 
 - `docker-compose.yml`: pasar `JWT_SECRET` a la API.
-- Al cambiar el modelo de datos (`create_all`, D-06), los demás deben correr `docker compose down -v`.
-  **Avisar en el grupo** cuando se haga merge.
+- Al cambiar el modelo de datos, crear la migración (D-25, ver README "Cambiar el modelo de datos"):
+  `cd services/api` → `uv run python ../../scripts/nueva_migracion.py "usuarios y empresas publicas"`.
+  `usuario_id` es nullable y `publica` necesita `server_default` (`sa.false()`) para las empresas que ya
+  existen. Los demás no borran nada: la API migra sola al arrancar.
 
 ### 2. Aislamiento entre empresas (FastAPI, día 5)
 

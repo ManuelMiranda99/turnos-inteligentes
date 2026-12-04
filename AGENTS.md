@@ -29,6 +29,9 @@ Product Development (Universidad Galileo), entrega el 11-dic-2026. Equipo de 3; 
   `.venv/bin/…`, `sed -i ''` ni rutas absolutas de una máquina.
 - **Alcance:** solo tareas de la fase en la que trabajas; lo demás va como "fuera de alcance" en el PR.
 - **Pruebas:** no borrar, saltar ni debilitar pruebas para que pasen. Si ya fallaban, decirlo en el PR.
+- **Base de datos (D-25):** todo cambio en `services/api/app/modelos.py` va con su migración de Alembic
+  (`scripts/nueva_migracion.py`). Nunca pedir `docker compose down -v` para aplicar un cambio de esquema:
+  la API migra sola al arrancar.
 - Idioma: código con nombres en español (como el resto del repo); documentos y PRs en español.
 
 ## Comandos
@@ -40,6 +43,7 @@ Product Development (Universidad Galileo), entrega el 11-dic-2026. Equipo de 3; 
 | Web (F8/F6) | `cd services/web` → `npm run lint` y `npm run build` |
 | Bajar datos | `docker compose --profile herramientas run --rm herramientas dvc pull` |
 | Validar compose | `docker compose config --quiet` |
+| Nueva migración de la base | `cd services/api` → `uv run python ../../scripts/nueva_migracion.py "qué cambia"` |
 
 ## Codex
 
