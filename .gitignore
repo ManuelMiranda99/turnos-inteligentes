@@ -11,3 +11,4 @@ data/*
 data/agregados/*
 !data/agregados/.gitkeep
 .DS_Store
+.Rhistory

@@ -1,0 +1,148 @@
+# F4 · Servidor MCP y agente "compilador de políticas"
+
+| | |
+|---|---|
+| **Dueño** | A |
+| **Fechas** | domingo 7 – lunes 8 |
+| **Depende de** | F3 (contrato congelado). Las herramientas se pueden empezar el 6 con el contrato actual. |
+| **Paralelo con** | F5 (B) y F8 (C) |
+| **Desbloquea** | F6 (pestaña Agente y guion de la demo) |
+| **Decisión que implementa** | D-09 (MCP dentro de la API, aceptada el 3-dic) |
+
+## Objetivo
+
+Dos piezas que usan las **mismas herramientas**:
+1. **Servidor MCP en `/mcp` dentro de la API.** Queda disponible para el profesor con el mismo
+   `docker compose up`: puede conectar MCP Inspector o Claude Desktop y usar las herramientas.
+2. **Agente** en `/chat` que convierte frases de RRHH en restricciones, corre escenarios, los compara
+   y redacta la propuesta **sin inventar cifras** (validador). El agente consume las herramientas
+   a través de MCP, así MCP es parte real del flujo y no decoración.
+
+## Antes de empezar
+
+- `servicio.py` (lo que envuelven las herramientas), `esquemas.py`, `routers/chat.py` (hoy 501).
+- `docs/openapi.json` publicado por F3.
+- Si F8 ya agregó cuentas: las herramientas deben respetar qué empresas ve cada usuario (ver tarea 3).
+- Verificar en la documentación actual de FastMCP y de `langchain-mcp-adapters` los nombres exactos
+  de las funciones antes de copiar los ejemplos de abajo: las APIs cambian entre versiones.
+
+## Tareas
+
+### 1. Herramientas en un solo lugar (día 6–7)
+
+`services/api/app/herramientas.py`: funciones puras sobre `servicio.py`, con entradas y salidas Pydantic.
+**Ninguna escribe en la base.**
+
+| Herramienta | Entrada | Salida |
+|---|---|---|
+| `listar_empresas` | — | id, nombre, n_trabajadores |
+| `diagnostico` | empresa_id | resumen D-12 + top 10 trabajadores por horas |
+| `optimizar` | empresa_id, restricciones (áreas, mínimos, cambio máximo, teletrabajo) | `Comparacion` |
+| `simular_escenario` | empresa_id, cambios (por zona/área: hora, días de teletrabajo) | `Comparacion` |
+| `escenarios_predefinidos` | — | nombres y descripción (F3) |
+| `consultar_pronostico` | corredor, sentido, día, hora | retraso medio, p25, p75 |
+
+Reglas:
+- Zonas y áreas como `Literal`/enum generados desde `config/zonas.yaml` y los datos de la empresa:
+  el LLM no puede inventar "Zona 99".
+- Cada salida ya trae calculados porcentajes, promedios y diferencias. El LLM no hace aritmética.
+- Docstrings claros en español: son la descripción que ve el LLM.
+
+### 2. FastMCP montado en `/mcp` (día 7)
+
+- Agregar `fastmcp` a `requirements.txt` (fijar versión).
+- `services/api/app/mcp_servidor.py`: crear el servidor y registrar cada función de `herramientas.py`
+  como herramienta.
+- En `main.py`, montar la app HTTP de FastMCP en `/mcp` y **combinar su lifespan** con el de FastAPI
+  (FastMCP lo exige para el transporte HTTP; si no se combina, falla al primer request).
+- Probar con MCP Inspector:
+  ```bash
+  npx @modelcontextprotocol/inspector
+  ```
+  Conectar a `http://localhost:8000/mcp` (transporte *Streamable HTTP*) y llamar cada herramienta.
+- Probar con Claude Desktop usando `mcp-remote` como puente. Documentar la configuración exacta en
+  `services/mcp/README.md` (es lo que copiará el profesor).
+- **Plan B** si el montaje choca con el lifespan: servicio `mcp` en el compose con la misma imagen y
+  otro `command`, puerto 8001. Anotar en D-09.
+
+### 3. Usuarios y MCP (coordinar con C, F8)
+
+- Sin token: las herramientas solo ven empresas **públicas** (la de la demo). Así el profesor puede
+  probar MCP sin registrarse.
+- Con `Authorization: Bearer <token>` en la conexión MCP: además, las empresas del usuario.
+  Leer el encabezado con la utilidad de FastMCP para obtener los headers HTTP de la petición y
+  validar el token con la misma función que usa F8.
+
+### 4. Agente en `/chat` (día 7–8)
+
+- LangChain con cliente compatible con OpenAI apuntando a OpenRouter
+  (`base_url=https://openrouter.ai/api/v1`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`).
+- Herramientas cargadas **desde el propio `/mcp`** con `langchain-mcp-adapters` (cliente MCP por HTTP
+  a `http://localhost:8000/mcp`), reenviando el token del usuario que llama a `/chat`.
+- Prompt del sistema (en `app/agente/prompt.md`):
+  - Rol: asesor de horarios para RRHH. Responde en español.
+  - Siempre llama herramientas antes de dar una cifra. Nunca calcula por su cuenta.
+  - Convierte la política del usuario a restricciones explícitas y las **muestra** antes del resultado
+    ("Entendí: Ventas mínimo 80 % a las 9:00; Mixco con 2 días de teletrabajo").
+  - Compara al menos dos alternativas cuando la pregunta lo permite.
+  - Menciona la cobertura y la limitación cuando aplica.
+- Entrada `ChatIn`: `empresa_id`, `mensaje`, `historial` (opcional). Salida:
+  `respuesta`, `restricciones_interpretadas`, `cifras: [{valor, herramienta, campo}]`, `verificada: bool`,
+  `modelo`, `latencia_ms`, `costo_usd`.
+
+### 5. Validador de cifras (día 8)
+
+`app/agente/validador.py`:
+1. Extraer todos los números de la respuesta (regex que acepte `Q12,345.60`, `12.3 %`, `45 min`, `1,200`).
+2. Normalizar: quitar `Q`, comas de miles, `%`; convertir a float.
+3. Buscar cada número en las salidas de las herramientas de esa conversación (recorrer el JSON),
+   con tolerancia de redondeo (±0.5 en la última cifra mostrada).
+4. Números triviales permitidos sin fuente: días de la semana, horas del día (7:00), cantidades
+   que aparecen en la pregunta del usuario.
+5. Si alguna cifra no tiene fuente: reintentar una vez pidiendo al LLM que corrija; si sigue,
+   responder con `verificada=false` y marcar la cifra en la UI.
+
+### 6. Set de evaluación y elección de LLM (día 8)
+
+- `evaluacion/preguntas.json`: ~30 preguntas sobre la empresa demo, cada una con la respuesta esperada
+  calculada por la API (no a mano) y las herramientas que debería llamar. Mezclar: diagnóstico simple,
+  políticas a restricciones, comparaciones, preguntas fuera de alcance ("¿y si llueve?" → D-10).
+- `scripts/evaluar_agente.py`: corre el set con 3–4 modelos de OpenRouter (uno barato, uno medio, uno
+  fuerte) y registra en MLflow (experimento `agente`): exactitud de cifras, % de respuestas verificadas,
+  herramienta correcta, latencia p50/p95, costo por consulta.
+- Activar el tracing de LangChain en MLflow (`mlflow.langchain.autolog()`) para mostrar una traza en la demo.
+- Elegir modelo principal y de respaldo; escribirlos en `.env.example` y en decisiones.md (D-21).
+- Presupuesto: el set completo × 4 modelos no debería pasar de $2. Medirlo.
+
+### 7. Robustez para la demo (día 8)
+
+- Respuestas del guion de la demo en caché (`evaluacion/cache_demo.json`) por si OpenRouter falla en vivo.
+- Si falta `OPENROUTER_API_KEY`: `/chat` responde 503 con mensaje claro; el resto del sistema sigue.
+
+## Pruebas
+
+- Cada herramienta devuelve lo mismo que el endpoint REST equivalente.
+- MCP: listar herramientas y llamar `diagnostico` sobre la empresa pública sin token (prueba con el cliente MCP de FastMCP en memoria).
+- Validador: casos con formatos `Q1,234.50`, `12 %`, cifra inventada (debe fallar), redondeo (debe pasar).
+- Agente con un LLM simulado (respuestas fijas) para no gastar créditos en las pruebas.
+
+## Terminado cuando
+
+- [ ] `/mcp` responde en el compose; probado con MCP Inspector y Claude Desktop; instrucciones en `services/mcp/README.md`.
+- [ ] `/chat` responde el guion de la demo con cifras verificadas.
+- [ ] Comparación de LLMs en MLflow y D-21 escrita.
+- [ ] Caché de la demo y respaldo sin llave.
+
+## Riesgos y plan B
+
+| Riesgo | Plan B |
+|---|---|
+| Montaje de FastMCP en FastAPI falla | Servicio `mcp` aparte con la misma imagen |
+| `langchain-mcp-adapters` da problemas | El agente usa `herramientas.py` directo; MCP queda para clientes externos (se dice en la defensa) |
+| El LLM barato no usa bien las herramientas | Elegir el medio; la tabla de MLflow lo justifica |
+
+## Preguntas de la defensa sobre esta fase
+
+- ¿Es un dashboard con un LLM pegado? → Sin el LLM el producto funciona; el agente traduce políticas a restricciones y no puede inventar cifras.
+- ¿Por qué ese modelo? → Tabla de MLflow: exactitud, verificación, latencia, costo.
+- ¿Para qué MCP? → Las mismas herramientas sirven al agente y a cualquier cliente MCP (Claude Desktop) sin escribir otra integración.

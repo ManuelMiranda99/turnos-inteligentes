@@ -31,13 +31,15 @@ El pronóstico usa `data/agregados/` si existe y, si no, la copia agregada versi
 ## Arquitectura
 
 ```
-Navegador ─► ui (Streamlit) ─► api (FastAPI, imagen propia) ─┬─► postgres (empresas, trabajadores)
+Navegador ─► ui (Streamlit) ─► api (FastAPI, imagen propia) ─┬─► postgres (usuarios, empresas, trabajadores)
                                                              ├─► data/agregados (perfil / pronóstico)
                                                              ├─► osrm (ruteo OpenStreetMap)     [F1]
                                                              ├─► mlflow (modelos y LLMs)
                                                              └─► OpenRouter (agente)            [F4]
+Claude Desktop / MCP Inspector ─► api /mcp (mismas herramientas que el agente)                  [F4]
+cuentas de empresa (registro, JWT, aislamiento)                                                 [F8]
 airflow (reentrenamiento diario) ─► data/agregados + mlflow                                     [F5]
-servidor MCP (mismas herramientas que el agente)                                                [F5]
+DVC ─► Cloudflare R2 (extracto OSM, modelos; nunca datos de Google)                             [F0/F5]
 ```
 
 Flujo de cálculo por trabajador:
@@ -74,7 +76,7 @@ CONFIG_DIR=../../config DATA_DIR=../../data .venv/bin/uvicorn app.main:app --rel
 
 ## Documentación del proyecto
 
-- [docs/PLAN.md](docs/PLAN.md): fases, estado y quién toma cada una.
+- [docs/PLAN.md](docs/PLAN.md): fases, estado y quién toma cada una; detalle de cada fase en [docs/fases/](docs/fases/).
 - [docs/decisiones.md](docs/decisiones.md): decisiones de arquitectura y de modelo.
 - [docs/limitaciones.md](docs/limitaciones.md): lo que el sistema **no** hace.
 - [docs/defensa.md](docs/defensa.md): preguntas probables del jurado y sus respuestas.

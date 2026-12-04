@@ -17,6 +17,8 @@ Los tres integrantes deben poder responder todas.
 | 10 | "¿Qué pasa con una empresa cuyos trabajadores no usan ningún corredor?" | El sistema lo dice: muestra la cobertura y no inventa el costo (D-04). | F1 |
 | 11 | "¿Por qué ese modelo de LLM y no otro?" | Tabla de MLflow: exactitud de cifras, uso de herramientas, latencia, costo por consulta. | F4 |
 | 12 | "¿Por qué ese estimador del retraso?" | Backtesting en MLflow con el error del costo mensual, no solo el MAE. | F2 |
+| 13 | "¿Cómo protegen los datos de los trabajadores?" | Sin nombres (solo código), coordenadas redondeadas a ~100 m, cada empresa aislada (otro usuario recibe 404), contraseñas con bcrypt, borrar la cuenta borra todo. | F8 |
+| 14 | "¿Para qué DVC y R2 si el dataset es pequeño?" | Lo que crece es el extracto de OSM y los modelos; DVC los versiona en R2 y `dvc repro` reproduce el modelo. La demo no depende de R2 (copia en `seed/`). | F5 |
 
 ## Contexto útil para el pitch
 
