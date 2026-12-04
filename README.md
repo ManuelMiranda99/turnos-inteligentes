@@ -63,11 +63,24 @@ Flujo de cálculo por trabajador:
 | GET | `/empresas/sedes-de-prueba` | Sedes ficticias en distintas zonas |
 | POST | `/empresas/{id}/datos-prueba?n=100&semilla=42` | Genera trabajadores sintéticos |
 | POST | `/empresas/{id}/trabajadores/csv` | Carga trabajadores desde CSV |
-| GET | `/empresas/{id}/diagnostico` | Horas y costo por trabajador con el horario actual |
-| POST | `/empresas/{id}/optimizar` | Horario propuesto y ahorro |
+| GET | `/empresas/{id}/diagnostico` | Horas, costo y colchón de salida por trabajador con el horario actual |
+| POST | `/empresas/{id}/optimizar` | Horario propuesto (minimiza horas, con restricciones) y ahorro separado en escalonar / teletrabajo, con reporte de equidad |
 | POST | `/empresas/{id}/escenarios` | "¿Qué pasa si…?" por zona o área |
+| GET | `/escenarios-predefinidos` | Escenarios con nombre (`config/escenarios_demo.yaml`) |
+| POST | `/empresas/{id}/escenarios/{nombre}` | Aplica un escenario predefinido y lo compara |
 | GET | `/pronostico?route_id=&dow=&hora=` | Retraso esperado en un corredor |
 | POST | `/chat` | Agente (F4) |
+
+### Contrato congelado (F3)
+
+[`docs/openapi.json`](docs/openapi.json) es el contrato que usan el agente (F4) y la web (F6/F8). Desde F3
+solo cambia con acuerdo de los tres; la prueba `test_contrato_congelado` falla si la API ya no coincide.
+Para regenerarlo después de un cambio acordado:
+
+```bash
+cd services/api
+uv run python -c "import json; from app.main import app; open('../../docs/openapi.json', 'w', encoding='utf-8').write(json.dumps(app.openapi(), ensure_ascii=False, indent=2) + chr(10))"
+```
 
 ## Desarrollo sin Docker
 

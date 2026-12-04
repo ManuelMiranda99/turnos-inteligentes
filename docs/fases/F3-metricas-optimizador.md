@@ -119,7 +119,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 - [x] 4. Restricciones (día 7)
 - [x] 5. Escenarios predefinidos (día 7)
 - [x] 6. Rendimiento (día 7)
-- [ ] 7. Congelar el contrato
+- [x] 7. Congelar el contrato
 
 ## Terminado cuando
 
@@ -128,7 +128,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 - [x] Teletrabajo con línea base real y ahorro separado.
 - [x] Restricciones nuevas y reporte de equidad.
 - [x] Escenarios predefinidos.
-- [ ] `docs/openapi.json` publicado y contrato congelado.
+- [x] `docs/openapi.json` publicado y contrato congelado.
 
 ## Riesgos y plan B
 

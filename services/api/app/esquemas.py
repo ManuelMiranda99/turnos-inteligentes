@@ -91,7 +91,7 @@ class ResumenDiagnostico(BaseModel):
     horas_mes_total_p75: float | None = None
     costo_mes_total_q_p25: float | None = None
     costo_mes_total_q_p75: float | None = None
-    colchon_medio_min: float | None = None            # D-12: promedio del colchón de quien tiene dato
+    colchon_medio_min: float | None = None            # D-12: promedio del colchón de quien tiene cobertura
     horas_por_persona_cubierta: float | None = None   # horas_mes_total / n_con_cobertura
     horas_viaje_mes_total: float | None = None        # viaje sin tráfico (todos, con o sin cobertura)
     fuente_pronostico: str

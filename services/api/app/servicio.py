@@ -70,7 +70,8 @@ def diagnostico(db: Session, empresa_id: int, horarios: dict[int, tuple[str, int
         advertencias.append(f"{sin_dato} trabajadores con cobertura pero sin dato a su hora: no suman al total.")
     if sin:
         advertencias.append(f"{sin} trabajadores no pasan por ningún corredor medido: costo 0 (desconocido).")
-    colchones = [f.colchon_min for f in filas if f.colchon_min is not None]
+    # sin cobertura el colchón es 0 por falta de datos (D-04), no por tráfico: no entra al promedio
+    colchones = [f.colchon_min for f in filas if f.colchon_min is not None and f.cobertura != "sin_cobertura"]
     horas_total = round(sum(f.horas_mes or 0 for f in filas), 1)
     resumen = E.ResumenDiagnostico(
         empresa_id=empresa.id, n_trabajadores=len(filas), n_con_cobertura=len(filas) - sin,

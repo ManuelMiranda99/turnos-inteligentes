@@ -64,6 +64,9 @@ def test_teletrabajo_linea_base_y_ahorro_separado(cliente):
         assert f["dias_teletrabajo"] == t["dias_teletrabajo_actuales"]
         assert f["horas_mes"] is None or len(f["dias_en_casa"]) == t["dias_teletrabajo_actuales"]
     assert d["resumen"]["colchon_medio_min"] is not None and d["resumen"]["horas_viaje_mes_total"] > 0
+    cubiertos = [f["colchon_min"] for f in d["trabajadores"]
+                 if f["cobertura"] != "sin_cobertura" and f["colchon_min"] is not None]
+    assert abs(d["resumen"]["colchon_medio_min"] - sum(cubiertos) / len(cubiertos)) < 0.01   # sin diluir con ceros
 
     c = cliente.post(f"/empresas/{emp['id']}/optimizar", json={"usar_teletrabajo": True}).json()
     assert c["ahorro_horas_mes"] >= 0                     # nunca más horas que la base
@@ -143,3 +146,13 @@ def test_rendimiento_optimizar_500(cliente):
     inicio = time.perf_counter()
     r = cliente.post(f"/empresas/{emp['id']}/optimizar", json=cuerpo)
     assert r.status_code == 200 and time.perf_counter() - inicio < 5
+
+
+def test_contrato_congelado():
+    """F3, tarea 7: el contrato publicado (docs/openapi.json) es el que sirve la API. Si esta prueba falla,
+    cambiaste el contrato: solo con acuerdo de los tres (A, B y C) y regenerando el archivo (ver README)."""
+    import json
+    from pathlib import Path
+
+    publicado = json.loads((Path(__file__).resolve().parents[3] / "docs" / "openapi.json").read_text("utf-8"))
+    assert publicado == json.loads(json.dumps(app.openapi()))
