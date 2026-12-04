@@ -114,7 +114,7 @@ Si el ahorro realizado es menos de la mitad del prometido, subir el umbral míni
 Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
-- [ ] 1. Diagnóstico de los datos (día 4, 2 h)
+- [x] 1. Diagnóstico de los datos (día 4, 2 h)
 - [ ] 2. Candidatos de estimador (día 4–5)
 - [ ] 3. Backtesting en MLflow (día 5)
 - [ ] 4. Ahorro fuera de muestra (día 6) — la respuesta a "¿es ruido?"
