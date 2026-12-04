@@ -1,0 +1,74 @@
+schema: '2.0'
+stages:
+  evaluar:
+    cmd: python scripts/modelos_perfil.py --backtest --estimador E1 
+      --ventana-min 10 --k 6 --corte 2026-11-23 --metricas 
+      metricas/backtest.json
+    deps:
+    - path: data/agregados/perfil_entrenamiento.parquet
+      hash: md5
+      md5: 2bb5facd3aca2073c8a293e76698e39e
+      size: 36743
+    - path: data/agregados/perfil_prueba_60min.parquet
+      hash: md5
+      md5: 49e55838a06f6b8ede406a6d15857186
+      size: 14160
+    - path: scripts/evaluacion_perfil.py
+      hash: md5
+      md5: c3fda0ce5347b93fcc2fa069ceb2d32b
+      size: 5270
+    - path: scripts/modelos_perfil.py
+      hash: md5
+      md5: 7f64c58f32c9d484cb507e6c47dcf72f
+      size: 13309
+    params:
+      params.yaml:
+        corte:
+          fecha: '2026-11-23'
+        modelo:
+          estimador: E1
+          ventana_min: 10
+          k: 6
+    outs:
+    - path: metricas/backtest.json
+      hash: md5
+      md5: 025c4cd66e84ea6172ae1400b0d3aa8a
+      size: 288
+  entrenar:
+    cmd: python scripts/modelos_perfil.py --estimador E1 --ventana-min 10 --k 6 
+      --entrada data/agregados/perfil_retraso.parquet --salida 
+      data/agregados/pronostico_modelo.parquet
+    deps:
+    - path: data/agregados/perfil_retraso.parquet
+      hash: md5
+      md5: a3fcf0a2568aac952b64bbb8a7769208
+      size: 59315
+    - path: scripts/modelos_perfil.py
+      hash: md5
+      md5: 7f64c58f32c9d484cb507e6c47dcf72f
+      size: 13309
+    params:
+      params.yaml:
+        modelo:
+          estimador: E1
+          ventana_min: 10
+          k: 6
+    outs:
+    - path: data/agregados/pronostico_modelo.parquet
+      hash: md5
+      md5: 4e5364c74971e2c87952ee302ab410c2
+      size: 75692
+  copiar_seed:
+    cmd: python -c "import shutil; 
+      shutil.copyfile('data/agregados/pronostico_modelo.parquet', 
+      'services/api/seed/pronostico_modelo.parquet')"
+    deps:
+    - path: data/agregados/pronostico_modelo.parquet
+      hash: md5
+      md5: 4e5364c74971e2c87952ee302ab410c2
+      size: 75692
+    outs:
+    - path: services/api/seed/pronostico_modelo.parquet
+      hash: md5
+      md5: 4e5364c74971e2c87952ee302ab410c2
+      size: 75692

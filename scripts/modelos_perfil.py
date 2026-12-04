@@ -28,6 +28,7 @@ Uso desde la terminal (escribe el parquet que lee la API):
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import numpy as np
@@ -162,7 +163,9 @@ def _cerrar(df: pd.DataFrame) -> pd.DataFrame:
     df[VALORES] = df[VALORES].clip(lower=0)
     df["p25_s"] = np.minimum(df.p25_s, df.retraso_s)
     df["p75_s"] = np.maximum(df.p75_s, df.retraso_s)
-    df[VALORES] = df[VALORES].round(1)
+    # Primero a 6 decimales: quita el ruido de punto flotante que cambia entre plataformas (Linux del
+    # contenedor vs. Mac/Windows) para que `dvc repro` dé el mismo archivo en todas las máquinas (F5).
+    df[VALORES] = df[VALORES].round(6).round(1)
     df["n"] = df.n.round().astype(int)
     df["dow"] = df.dow.astype(int)
     df["minuto"] = df.minuto.astype(int)
@@ -197,6 +200,27 @@ def entrenar(perfil_agregado: pd.DataFrame, estimador: str = "agrupado", ventana
     return _cerrar(_rellenar(crudo))
 
 
+def backtest(estimador: str = "E1", ventana_min: int = 10, k: int = 6) -> dict[str, float]:
+    """Métricas fuera de muestra de UN estimador (F5): entrena con `perfil_entrenamiento.parquet`
+    y evalúa contra `perfil_prueba_60min.parquet`, igual que `backtest_perfil.py` (F2) con el campeón.
+
+    Devuelve MAE/RMSE/sesgo por franja horaria, cobertura del intervalo y el error del costo mensual
+    de la empresa demo (%). Solo usa agregados (D-03).
+    """
+    import evaluacion_perfil as ev   # importa el dominio de la API: solo hace falta aquí
+
+    ent, pru = ev.cargar_corte()
+    modelo = entrenar(ent, estimador, ventana_min=ventana_min, k=k)
+    dias = set(pru.dow.unique())
+    demo = ev.empresa()
+    horas, q = ev.costo(demo, modelo, dias=dias)
+    horas_real, q_real = ev.costo(demo, ev.a_10min(pru), dias=dias)
+    metricas = ev.metricas_celdas(modelo, pru)
+    metricas.update({"error_costo_pct": abs(100 * (q - q_real) / q_real),
+                     "error_horas_pct": abs(100 * (horas - horas_real) / horas_real)})
+    return {m: round(float(v), 4) for m, v in metricas.items()}
+
+
 def main() -> None:
     raiz = Path(__file__).resolve().parents[1]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -207,7 +231,19 @@ def main() -> None:
     ap.add_argument("--salida", type=Path, default=raiz / "data/agregados/pronostico_modelo.parquet")
     ap.add_argument("--copiar-seed", action="store_true",
                     help="también escribe services/api/seed/pronostico_modelo.parquet (D-15)")
+    ap.add_argument("--backtest", action="store_true",
+                    help="en vez de entrenar con todo el perfil, mide el estimador fuera de muestra y "
+                         "escribe las métricas en --metricas (etapa `evaluar` de dvc.yaml, F5)")
+    ap.add_argument("--metricas", type=Path, default=raiz / "metricas/backtest.json")
+    ap.add_argument("--corte", default=None, help="fecha de corte entrenamiento/prueba (solo se registra)")
     a = ap.parse_args()
+    if a.backtest:
+        metricas = backtest(a.estimador, a.ventana_min, a.k)
+        a.metricas.parent.mkdir(parents=True, exist_ok=True)
+        salida = {"estimador": a.estimador, "ventana_min": a.ventana_min, "corte": a.corte, **metricas}
+        a.metricas.write_text(json.dumps(salida, indent=2, ensure_ascii=False) + "\n")
+        print(f"{a.metricas}: MAE {metricas['mae_s']:.1f} s, error del costo {metricas['error_costo_pct']:.2f} %")
+        return
     modelo = entrenar(pd.read_parquet(a.entrada), a.estimador, ventana_min=a.ventana_min, k=a.k)
     modelo.to_parquet(a.salida, index=False)
     print(f"{a.salida}: {len(modelo)} filas ({a.estimador}, ventana ±{a.ventana_min} min)")

@@ -157,3 +157,41 @@ def test_contrato_congelado():
 
     publicado = json.loads((Path(__file__).resolve().parents[3] / "docs" / "openapi.json").read_text("utf-8"))
     assert publicado == json.loads(json.dumps(app.openapi()))
+
+
+def test_recarga_el_modelo_sin_reiniciar(cliente, tmp_path, monkeypatch):
+    """F5: si el DAG publica otro parquet, la API lo toma sin reiniciarse y /salud cambia de versión."""
+    import os
+
+    import pandas as pd
+
+    from app.dominio import pronostico
+
+    base = pd.read_parquet(pronostico.SEMILLA_DIR / "pronostico_modelo.parquet")
+    (tmp_path / "agregados").mkdir()
+    destino = tmp_path / "agregados" / "pronostico_modelo.parquet"
+    monkeypatch.setattr(pronostico, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(pronostico, "RECARGA_S", 0)
+    consulta = {"route_id": "c1_roosevelt_entrada", "dow": 1, "hora": "07:00"}
+    try:
+        base.to_parquet(destino, index=False)
+        pronostico.recargar()
+        antes = cliente.get("/salud").json()
+        assert antes["fuente_pronostico"] == "modelo" and len(antes["version"]) == 12 and antes["cargado_en"]
+        retraso_antes = cliente.get("/pronostico", params=consulta).json()["retraso_s"]
+
+        nuevo = base.assign(retraso_s=base.retraso_s + 60, p75_s=base.p75_s + 60)
+        nuevo.to_parquet(destino, index=False)
+        st = destino.stat()
+        os.utime(destino, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000_000))   # mtime distinto seguro
+
+        despues = cliente.get("/salud").json()
+        assert despues["version"] != antes["version"]
+        assert cliente.get("/pronostico", params=consulta).json()["retraso_s"] == pytest.approx(retraso_antes + 60)
+
+        destino.write_bytes(b"a medio escribir")            # lectura fallida: sigue con el modelo anterior
+        os.utime(destino, ns=(st.st_atime_ns, st.st_mtime_ns + 2_000_000_000))
+        assert cliente.get("/salud").json()["version"] == despues["version"]
+    finally:
+        monkeypatch.undo()
+        pronostico.recargar()

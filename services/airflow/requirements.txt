@@ -1,0 +1,3 @@
+# Entorno del pipeline (/opt/pipeline), aparte del de Airflow: mismas versiones que el contenedor
+# `herramientas`, para que `dvc repro` y el DAG den el mismo modelo.
+-r ../herramientas/requirements.txt

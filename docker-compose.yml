@@ -2,6 +2,7 @@
 #   cp .env.example .env   (y poner la llave de OpenRouter)
 #   docker compose up --build
 # API: http://localhost:8000/docs · UI: http://localhost:8501 · MLflow: http://localhost:5000
+# Airflow: http://localhost:8080
 
 services:
   postgres:
@@ -65,12 +66,27 @@ services:
   #     - "5001:5000"
 
   # --- F5: orquestación (reentrenamiento diario) ------------------------------------------------
-  # airflow:
-  #   image: apache/airflow:<versión>   # modo standalone; ver services/airflow/README.md
-  #   command: standalone
-  #   volumes:
-  #     - ./services/airflow/dags:/opt/airflow/dags
-  #     - ./data:/opt/airflow/data
+  # http://localhost:8080 (usuario admin, contraseña AIRFLOW_ADMIN_PASSWORD del .env). DAG reentreno_diario.
+  airflow:
+    build:
+      context: .
+      dockerfile: services/airflow/Dockerfile
+    user: "${AIRFLOW_UID:-50000}:0"   # Linux: AIRFLOW_UID=$(id -u) en el .env para escribir en ./data
+    environment:
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/repo/services/airflow/dags
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/estado/airflow.db
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      # El repo completo: el DAG usa scripts/, data/, config/, services/api/ (dominio y seed/) y .dvc/
+      - .:/opt/airflow/repo
+      - airflow:/opt/airflow/estado
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mlflow
 
   # --- Herramientas del equipo (no arrancan con `docker compose up`) -----------------------------
   # docker compose --profile herramientas run --rm herramientas python scripts/probar_r2.py
@@ -96,3 +112,4 @@ services:
 volumes:
   pgdata:
   mlflow:
+  airflow:

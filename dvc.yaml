@@ -1,0 +1,41 @@
+# Pipeline reproducible del modelo de retraso (F5). Empieza en los agregados (D-03): la exportación
+# desde el panel crudo no es una etapa (solo Manuel puede correrla, ver docs/modelos.md).
+#   docker compose --profile herramientas run --rm herramientas dvc pull -r r2-publico
+#   docker compose --profile herramientas run --rm herramientas dvc repro
+stages:
+  evaluar:
+    cmd: >-
+      python scripts/modelos_perfil.py --backtest --estimador ${modelo.estimador}
+      --ventana-min ${modelo.ventana_min} --k ${modelo.k} --corte ${corte.fecha}
+      --metricas metricas/backtest.json
+    deps:
+      - scripts/modelos_perfil.py
+      - scripts/evaluacion_perfil.py
+      - data/agregados/perfil_entrenamiento.parquet
+      - data/agregados/perfil_prueba_60min.parquet
+    params:
+      - modelo
+      - corte
+    metrics:
+      - metricas/backtest.json:
+          cache: false
+  entrenar:
+    cmd: >-
+      python scripts/modelos_perfil.py --estimador ${modelo.estimador}
+      --ventana-min ${modelo.ventana_min} --k ${modelo.k}
+      --entrada data/agregados/perfil_retraso.parquet --salida data/agregados/pronostico_modelo.parquet
+    deps:
+      - scripts/modelos_perfil.py
+      - data/agregados/perfil_retraso.parquet
+    params:
+      - modelo
+    outs:
+      - data/agregados/pronostico_modelo.parquet
+  copiar_seed:
+    # Copia del modelo que va en git para que `docker compose up` funcione sin llaves (D-15)
+    cmd: python -c "import shutil; shutil.copyfile('data/agregados/pronostico_modelo.parquet', 'services/api/seed/pronostico_modelo.parquet')"
+    deps:
+      - data/agregados/pronostico_modelo.parquet
+    outs:
+      - services/api/seed/pronostico_modelo.parquet:
+          cache: false

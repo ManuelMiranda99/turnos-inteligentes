@@ -25,11 +25,49 @@ docker compose up --build
 | Interfaz provisional (Streamlit; se reemplaza por la web Next.js en el puerto 3000, F8) | http://localhost:8501 |
 | API + documentación (FastAPI) | http://localhost:8000/docs |
 | MLflow | http://localhost:5000 |
+| Airflow (usuario `admin`, contraseña `AIRFLOW_ADMIN_PASSWORD` del `.env`) | http://localhost:8080 |
 
 La API aplica las migraciones de la base al arrancar (Alembic, D-25): después de un `git pull` basta
 `docker compose up --build`, sin borrar la base. Una base creada antes de las migraciones se adopta sola.
 
 El pronóstico usa `data/agregados/` si existe y, si no, la copia agregada versionada en `services/api/seed/` (ver [data/README.md](data/README.md)).
+La API revisa el archivo cada 5 s y toma un modelo nuevo sin reiniciarse; `/salud` muestra `fuente_pronostico`,
+`cargado_en` y `version` (hash corto del archivo).
+
+## Reproducir y reentrenar el modelo (F5)
+
+El modelo se reproduce con DVC desde los agregados (nunca desde datos crudos, D-03). Sin llaves de R2:
+
+```bash
+docker compose --profile herramientas run --rm herramientas dvc pull -r r2-publico
+```
+```bash
+docker compose --profile herramientas run --rm herramientas dvc repro
+```
+```bash
+docker compose --profile herramientas run --rm herramientas dvc metrics show
+```
+
+`dvc.yaml` tiene tres etapas: `evaluar` (backtest → `metricas/backtest.json`), `entrenar`
+(→ `data/agregados/pronostico_modelo.parquet`) y `copiar_seed` (copia en git, D-15); los parámetros
+están en `params.yaml`. Con llaves (`.env` del equipo), `dvc push` sube las salidas a R2.
+
+Airflow (http://localhost:8080) corre lo mismo cada día con el DAG `reentreno_diario`, lo registra en
+MLflow y solo publica el modelo si el error del costo de la empresa demo no empeora más de 1 pp; en empate decide el MAE (D-26). Detalles en
+[services/airflow/README.md](services/airflow/README.md).
+
+### Recursos medidos (F5, 4-dic)
+
+Mac con Apple Silicon, Docker con 10 CPU y 8 GB; imágenes base ya descargadas.
+
+| Medida | Valor |
+|---|---|
+| `docker compose build --no-cache` + `docker compose up -d --wait` | 283 s (4 min 43 s) |
+| RAM en reposo (`docker stats`) | **≈ 2.05 GB**: Airflow 1.24 GB, MLflow 0.59 GB, API 0.16 GB, UI 0.04 GB, Postgres 0.02 GB |
+| Imágenes propias | airflow 2.2 GB, api 0.54 GB, ui 0.60 GB |
+
+Queda lejos del límite de 6 GB, así que Airflow arranca con el resto (no hace falta un perfil `completo`).
+OSRM (F1) y la web Next.js (F8) se suman cuando entren al compose.
 
 ## Arquitectura
 

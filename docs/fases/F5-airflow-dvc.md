@@ -78,17 +78,17 @@ el DAG es el pipeline reproducible; con datos nuevos se reentrena solo.
 Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
-- [ ] 1. Pipeline DVC (día 7)
-- [ ] 2. Airflow en el compose (día 7–8)
-- [ ] 3. Recarga del modelo en la API (día 8)
-- [ ] 4. Medir el sistema completo (día 8)
+- [x] 1. Pipeline DVC (día 7)
+- [x] 2. Airflow en el compose (día 7–8)
+- [x] 3. Recarga del modelo en la API (día 8)
+- [x] 4. Medir el sistema completo (día 8)
 
 ## Terminado cuando
 
-- [ ] `dvc.yaml` con 3 etapas, `params.yaml` y métricas; salidas en R2.
-- [ ] DAG que corre completo y registra en MLflow.
-- [ ] La API recarga el parquet; `/salud` muestra la versión.
-- [ ] Tiempos y RAM medidos en el README.
+- [x] `dvc.yaml` con 3 etapas, `params.yaml` y métricas; salidas en R2.
+- [x] DAG que corre completo y registra en MLflow.
+- [x] La API recarga el parquet; `/salud` muestra la versión.
+- [x] Tiempos y RAM medidos en el README.
 
 ## Riesgos y plan B
 

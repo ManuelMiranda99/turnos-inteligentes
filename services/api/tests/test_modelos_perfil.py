@@ -76,3 +76,28 @@ def test_campeon_entregado_en_seed():
     assert ((seed.p25_s <= seed.retraso_s) & (seed.retraso_s <= seed.p75_s)).all()
     assert (seed.n >= 3).all()                                                    # D-03
     pd.testing.assert_frame_equal(seed, entrenar(PERFIL, "E1", ventana_min=10), check_dtype=False)
+
+
+CORTE = RAIZ / "data/agregados/perfil_entrenamiento.parquet"
+
+
+@pytest.mark.skipif(not CORTE.exists(), reason="sin perfil_entrenamiento.parquet (dvc pull)")
+def test_backtest_del_campeon():
+    """Etapa `evaluar` de dvc.yaml (F5): el campeón E1 ±10 min reproduce las cifras de F2 (D-22)."""
+    from modelos_perfil import backtest
+
+    m = backtest("E1", 10)
+    assert {"mae_s", "rmse_s", "sesgo_s", "cobertura_intervalo", "error_costo_pct"} <= set(m)
+    assert m["celdas_con_prediccion"] == 1.0
+    assert 150 < m["mae_s"] < 260
+    assert m["error_costo_pct"] < 5
+
+
+def test_pipeline_dvc_usa_el_campeon():
+    import yaml
+
+    params = yaml.safe_load((RAIZ / "params.yaml").read_text())
+    etapas = yaml.safe_load((RAIZ / "dvc.yaml").read_text())["stages"]
+    assert params["modelo"]["estimador"] == "E1" and params["modelo"]["ventana_min"] == 10   # D-22
+    assert set(etapas) == {"evaluar", "entrenar", "copiar_seed"}
+    assert "data/agregados/pronostico_modelo.parquet" in etapas["entrenar"]["outs"]

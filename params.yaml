@@ -1,0 +1,10 @@
+# Parámetros del pipeline DVC (F5). `dvc repro` vuelve a correr las etapas que dependen de lo que cambie.
+modelo:
+  estimador: E1        # campeón de F2 (D-22): perfil suavizado
+  ventana_min: 10      # semiancho del suavizado, múltiplo de 10
+  k: 6                 # armónicos (solo E3)
+corte:
+  fecha: "2026-11-23"  # último día de perfil_entrenamiento; la prueba (60 min) va del 24-nov al 4-dic
+publicar:               # cuándo publica el DAG el modelo nuevo (D-26)
+  empate_costo_pp: 1    # error del costo de la empresa demo: más de 1 pp peor → no; más de 1 pp mejor → sí
+  max_empeora_mae_pct: 5  # en empate decide el MAE por franja: no puede subir más de 5 %
