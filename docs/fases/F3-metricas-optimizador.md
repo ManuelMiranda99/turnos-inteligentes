@@ -118,7 +118,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 - [x] 3. Teletrabajo bien hecho (día 6)
 - [x] 4. Restricciones (día 7)
 - [x] 5. Escenarios predefinidos (día 7)
-- [ ] 6. Rendimiento (día 7)
+- [x] 6. Rendimiento (día 7)
 - [ ] 7. Congelar el contrato
 
 ## Terminado cuando

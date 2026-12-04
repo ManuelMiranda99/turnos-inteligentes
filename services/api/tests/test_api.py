@@ -127,3 +127,19 @@ def test_escenarios_predefinidos(cliente):
     assert combinada["nombre"] == "Política combinada"
     assert not any("Ventas" in a for a in combinada["advertencias"])     # turnos ≤ 08:30: Ventas adentro a las 9
     assert cliente.post(f"/empresas/{emp['id']}/escenarios/no_existe").status_code == 404
+
+
+def test_rendimiento_optimizar_500(cliente):
+    """F3, tarea 6: /optimizar con 500 trabajadores y rutas en caché en menos de 5 s (medido: ~1.5 s)."""
+    import time
+
+    if not cliente.get("/salud").json()["pronostico_disponible"]:
+        pytest.skip("sin pronóstico")
+    emp = cliente.post("/empresas", json=cliente.get("/empresas/sedes-de-prueba").json()[1]).json()
+    cliente.post(f"/empresas/{emp['id']}/datos-prueba", params={"n": 500, "semilla": 6})
+    cuerpo = {"paso_min": 10, "usar_teletrabajo": True, "max_por_franja": 60, "cambio_max_min": 60,
+              "restricciones": [{"area": "Ventas", "hora": "08:00", "minimo": 0.8}]}
+    cliente.post(f"/empresas/{emp['id']}/optimizar", json=cuerpo)              # llena la caché de rutas
+    inicio = time.perf_counter()
+    r = cliente.post(f"/empresas/{emp['id']}/optimizar", json=cuerpo)
+    assert r.status_code == 200 and time.perf_counter() - inicio < 5
