@@ -118,14 +118,14 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 - [x] 2. Candidatos de estimador (día 4–5)
 - [x] 3. Backtesting en MLflow (día 5)
 - [x] 4. Ahorro fuera de muestra (día 6) — la respuesta a "¿es ruido?"
-- [ ] 5. Entregar el campeón (día 6)
-- [ ] 6. Intervalos en la API (día 6)
+- [x] 5. Entregar el campeón (día 6)
+- [x] 6. Intervalos en la API (día 6)
 
 ## Terminado cuando
 
-- [ ] 4+ estimadores comparados en MLflow con el mismo corte.
-- [ ] Ahorro fuera de muestra registrado, con rango.
-- [ ] Campeón escrito, en `seed/` y en R2; D-14 actualizada.
+- [x] 4+ estimadores comparados en MLflow con el mismo corte.
+- [x] Ahorro fuera de muestra registrado, con rango.
+- [x] Campeón escrito, en `seed/` y en R2; D-14 actualizada.
 
 ## Riesgos y plan B
 

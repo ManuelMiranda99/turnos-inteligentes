@@ -62,6 +62,24 @@ docker compose --profile herramientas run --rm herramientas dvc pull
 docker compose --profile herramientas run --rm herramientas dvc repro
 ```
 
+Los scripts de F2 también corren ahí (registran en el MLflow del compose):
+
+```bash
+docker compose --profile herramientas run --rm herramientas python scripts/backtest_perfil.py
+```
+```bash
+docker compose --profile herramientas run --rm herramientas python scripts/ahorro_fuera_muestra.py
+```
+```bash
+docker compose --profile herramientas run --rm herramientas python scripts/modelos_perfil.py --estimador E1 --ventana-min 10
+```
+
+El primero compara los estimadores (experimento `perfil_retraso`), el segundo mide el ahorro fuera de
+muestra (`ahorro_fuera_de_muestra`) y el tercero escribe el campeón (D-22) en
+`data/agregados/pronostico_modelo.parquet`; luego se copia a `services/api/seed/` y se versiona con
+`dvc add` + `dvc push`. Desde el host (Mac/Linux) también sirve
+`cd services/api` → `MLFLOW_TRACKING_URI=http://localhost:5000 uv run --with mlflow-skinny==2.22.* python ../../scripts/backtest_perfil.py`.
+
 `dvc repro` corre las etapas de `dvc.yaml` (F5): entrenar → evaluar → escribir `pronostico_modelo.parquet`,
 registrando en el MLflow del compose. Después, la API toma el modelo nuevo sin reiniciarse (F5).
 

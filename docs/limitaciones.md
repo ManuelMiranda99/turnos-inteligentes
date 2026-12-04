@@ -23,3 +23,15 @@
    OpenStreetMap (atribución ODbL).
 9. **El ahorro es una estimación con ruido.** Elegir el mínimo entre varias horas con pocas
    observaciones tiende a sobrestimar el ahorro; por eso se valida fuera de muestra (F2).
+10. **Huecos en el perfil de entrenamiento.** Con el corte de F2 (4–23 nov) falta 46 % de las franjas
+    con n ≥ 3: el martes no tiene ninguna y el miércoles casi ninguna (días sin recolección). El modelo
+    (D-22) las rellena con la media de los otros días en la misma franja; para esos días el pronóstico
+    es un perfil semanal, no uno propio. La semana de prueba no trae lunes: el backtesting mide mar–vie.
+11. **El intervalo p25–p75 es angosto.** Con n = 3 por celda, el intervalo [p25, p75] del modelo
+    cubre ~25 % de las observaciones de la semana de prueba (lo esperado sería 50 %; cálculo aproximado
+    porque la prueba también está agregada). El rango de horas y costo que muestra el diagnóstico
+    (p25–p75) **subestima** la incertidumbre real.
+12. **El ahorro de mover horarios es pequeño y ruidoso.** Fuera de muestra (F2, empresa demo, 5
+    semillas, rutas en línea recta) el optimizador con el umbral actual (Q5/mes) solo entrega ~39 %
+    del ahorro que promete, y en 2 de 5 semillas el ahorro realizado es negativo. Con un umbral de
+    Q20/mes entrega ~93 % y nunca empeora. Hay que repetirlo cuando F1 tenga rutas de OSRM.

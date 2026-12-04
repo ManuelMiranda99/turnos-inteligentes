@@ -44,6 +44,11 @@ class Resultado:
     retraso_vuelta_min: float | None
     horas_mes: float | None
     costo_mes_q: float | None
+    # mismo cálculo con el p25 y el p75 del pronóstico en lugar de la media (rango, F2)
+    horas_mes_p25: float | None = None
+    horas_mes_p75: float | None = None
+    costo_mes_q_p25: float | None = None
+    costo_mes_q_p75: float | None = None
 
 
 def preparar_viaje(casa: tuple[float, float], sede: tuple[float, float]) -> Viaje:
@@ -51,14 +56,15 @@ def preparar_viaje(casa: tuple[float, float], sede: tuple[float, float]) -> Viaj
     return Viaje(ida, vuelta, tuple(tramos_en_ruta(ida.puntos)), tuple(tramos_en_ruta(vuelta.puntos)))
 
 
-def _retraso_s(tramos: tuple[Tramo, ...], dow: int, minuto: float) -> float | None:
+def _retraso_s(tramos: tuple[Tramo, ...], dow: int, minuto: float, cual: int = 0) -> float | None:
+    """Retraso del trayecto; `cual` elige la media (0), el p25 (1) o el p75 (2) del pronóstico."""
     if not tramos:
         return 0.0
     total, alguno = 0.0, False
     for t in tramos:
         r = pronostico.retraso(t.route_id, dow, minuto)
         if r is not None:
-            total += t.fraccion * max(0.0, r[0])
+            total += t.fraccion * max(0.0, r[cual])
             alguno = True
     return total if alguno else None
 
@@ -67,25 +73,38 @@ def evaluar(viaje: Viaje, salario_mensual: float, hora_entrada: str, dias_teletr
             p: ParametrosCosto) -> Resultado:
     entrada = a_min(hora_entrada)
     salida_sede = entrada + p.horas_en_sede * 60
-    idas, vueltas, costos, horas = [], [], [], []
+    idas, vueltas = [], []
+    horas: dict[int, list[float]] = {0: [], 1: [], 2: []}
+    costos: dict[int, list[float]] = {0: [], 1: [], 2: []}
     for dow in DIAS:
         # hora de salida de casa: llegar a tiempo con el tiempo libre + el retraso esperado (1 iteración)
         libre_min = viaje.ruta_ida.duracion_libre_s / 60
         r0 = _retraso_s(viaje.tramos_ida, dow, entrada - libre_min) or 0.0
-        ida = _retraso_s(viaje.tramos_ida, dow, entrada - libre_min - r0 / 60)
-        vuelta = _retraso_s(viaje.tramos_vuelta, dow, salida_sede)
-        if ida is None or vuelta is None:
+        salida_casa = entrada - libre_min - r0 / 60
+        if _retraso_s(viaje.tramos_ida, dow, salida_casa) is None or _retraso_s(viaje.tramos_vuelta, dow, salida_sede) is None:
             continue
-        idas.append(ida)
-        vueltas.append(vuelta)
-        horas.append((ida + vuelta) / 3600)
-        costos.append(costo_viaje_q(ida, salario_mensual, p) + costo_viaje_q(vuelta, salario_mensual, p))
-    if not costos:
+        for cual in (0, 1, 2):
+            ida = _retraso_s(viaje.tramos_ida, dow, salida_casa, cual)
+            vuelta = _retraso_s(viaje.tramos_vuelta, dow, salida_sede, cual)
+            if cual == 0:
+                idas.append(ida)
+                vueltas.append(vuelta)
+            horas[cual].append((ida + vuelta) / 3600)
+            costos[cual].append(costo_viaje_q(ida, salario_mensual, p) + costo_viaje_q(vuelta, salario_mensual, p))
+    if not idas:
         return Resultado(None, None, None, None)
     dias_viaje_mes = p.dias_habiles_mes * (5 - dias_teletrabajo) / 5
+
+    def mes(valores: list[float]) -> float:
+        return round(mean(valores) * dias_viaje_mes, 2)
+
     return Resultado(
         retraso_ida_min=round(mean(idas) / 60, 2),
         retraso_vuelta_min=round(mean(vueltas) / 60, 2),
-        horas_mes=round(mean(horas) * dias_viaje_mes, 2),
-        costo_mes_q=round(mean(costos) * dias_viaje_mes, 2),
+        horas_mes=mes(horas[0]),
+        costo_mes_q=mes(costos[0]),
+        horas_mes_p25=mes(horas[1]),
+        horas_mes_p75=mes(horas[2]),
+        costo_mes_q_p25=mes(costos[1]),
+        costo_mes_q_p75=mes(costos[2]),
     )

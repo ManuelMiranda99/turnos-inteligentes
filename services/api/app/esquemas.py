@@ -76,6 +76,11 @@ class ResumenDiagnostico(BaseModel):
     n_sin_dato: int = 0
     horas_mes_total: float
     costo_mes_total_q: float
+    # rango con el p25 y el p75 del pronóstico (días buenos / días malos), F2
+    horas_mes_total_p25: float | None = None
+    horas_mes_total_p75: float | None = None
+    costo_mes_total_q_p25: float | None = None
+    costo_mes_total_q_p75: float | None = None
     fuente_pronostico: str
     advertencias: list[str]
 
@@ -117,6 +122,12 @@ class Comparacion(BaseModel):
     ahorro_mes_q: float
     base_horas_mes: float
     escenario_horas_mes: float
+    ahorro_horas_mes: float | None = None
+    # ahorro recalculado con el p25 y con el p75 del pronóstico: el ahorro como rango (F2; F3 lo muestra)
+    ahorro_horas_mes_p25: float | None = None
+    ahorro_horas_mes_p75: float | None = None
+    ahorro_mes_q_p25: float | None = None
+    ahorro_mes_q_p75: float | None = None
     n_cambios: int = 0
     asignacion: dict[int, dict] = {}
 
