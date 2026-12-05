@@ -148,7 +148,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [x] 1. Extracto de OpenStreetMap recortado (día 4)
 - [x] 2. OSRM en el compose (día 4) (verificado en Linux x86_64; falta confirmar en Windows/Mac arm64)
-- [ ] 3. Geometría real de los corredores (día 5) (en curso: `scripts/construir_geometria.py` + `config/corredores_geometria.json` generados con OSRM; mapa en `docs/corredores_mapa.html`. Falta comparar longitudes con las del proyecto de tráfico y ajustar semillas si difiere >10%)
+- [ ] 3. Geometría real de los corredores (día 5) (en curso: `scripts/construir_geometria.py` + `config/corredores_geometria.json` generados con OSRM; mapa con los 10 tramos (ida/vuelta) en `docs/corredores_mapa.html`, regenerable con `scripts/mapa_corredores.py`. Falta comparar longitudes con las del proyecto de tráfico y ajustar semillas si difiere >10%)
 - [x] 4. Hora de llegada a cada corredor (día 5, reemplaza D-13)
 - [x] 5. Cobertura por coordenadas (día 5–6)
 - [ ] 6. Calibrar umbral y sentido (día 6) (en curso: probados 60/90/120 m en 5 rutas reales; se mantiene 120 m. Falta revisión a ojo con el equipo y decidir si se ajusta)

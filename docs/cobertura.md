@@ -44,7 +44,13 @@ Generada con `scripts/construir_geometria.py` (OSRM + OpenStreetMap) a partir de
 
 La comparación con la longitud medida en el proyecto de tráfico queda pendiente de confirmación con los datos del proyecto
 (las semillas se eligieron por coordenadas en el mapa; si difiere >10% hay que ajustar los puntos de vía). Revisar a ojo en
-`docs/corredores_mapa.html` (o generarlo) antes de congelar.
+`docs/corredores_mapa.html` antes de congelar; se regenera con `python scripts/mapa_corredores.py`.
+
+El mapa dibuja los **10 tramos** (ida continua y vuelta punteada). El fondo usa teselas de CARTO con respaldo de Esri,
+nunca `tile.openstreetmap.org`: al abrir el HTML como `file://` no hay un `Referer` válido y los servidores voluntarios
+de OSM responden **403** por su política de uso (https://osm.wiki/Blocked). El ruteo sigue siendo OSRM sobre datos de
+OpenStreetMap; solo cambia quién sirve las teselas de fondo de la revisión.
+
 
 ## Calibración de umbral (T6)
 
