@@ -146,21 +146,21 @@ Recomendación: mostrar las dos, con la extrapolada en gris y explicada en limit
 Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
-- [ ] 1. Extracto de OpenStreetMap recortado (día 4)
-- [ ] 2. OSRM en el compose (día 4)
-- [ ] 3. Geometría real de los corredores (día 5)
-- [ ] 4. Hora de llegada a cada corredor (día 5, reemplaza D-13)
-- [ ] 5. Cobertura por coordenadas (día 5–6)
-- [ ] 6. Calibrar umbral y sentido (día 6)
-- [ ] 7. Caché de rutas para la demo (día 6)
-- [ ] 8. D-04 · tramos fuera de corredores (decidir el 5-dic)
+- [x] 1. Extracto de OpenStreetMap recortado (día 4)
+- [x] 2. OSRM en el compose (día 4) (verificado en Linux x86_64; falta confirmar en Windows/Mac arm64)
+- [ ] 3. Geometría real de los corredores (día 5) (en curso: `scripts/construir_geometria.py` + `config/corredores_geometria.json` generados con OSRM; mapa en `docs/corredores_mapa.html`. Falta comparar longitudes con las del proyecto de tráfico y ajustar semillas si difiere >10%)
+- [x] 4. Hora de llegada a cada corredor (día 5, reemplaza D-13)
+- [x] 5. Cobertura por coordenadas (día 5–6)
+- [ ] 6. Calibrar umbral y sentido (día 6) (en curso: probados 60/90/120 m en 5 rutas reales; se mantiene 120 m. Falta revisión a ojo con el equipo y decidir si se ajusta)
+- [x] 7. Caché de rutas para la demo (día 6)
+- [x] 8. D-04 · tramos fuera de corredores (decidir el 5-dic)
 
 ## Terminado cuando
 
 - [ ] OSRM en el compose y la API lo usa (sin advertencia de línea recta).
 - [ ] `docs/cobertura.md` con tabla por sede y la sede de la demo elegida.
 - [ ] Hora de llegada a cada corredor implementada y probada.
-- [ ] D-04 escrita; D-13 marcada como reemplazada.
+- [x] D-04 escrita; D-13 marcada como reemplazada.
 - [ ] Caché de rutas de la demo.
 
 ## Riesgos y plan B

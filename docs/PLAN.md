@@ -32,7 +32,7 @@ en [`docs/fases/`](fases/). Cómo se entrenan y corren los modelos sin acceso a 
 | Fase | Nombre | Archivo | Depende de | Fechas | Línea | Dueño | Estado |
 |---|---|---|---|---|---|---|---|
 | F0 | Arranque | [F0](fases/F0-arranque.md) | — | jue 4 | todos | todos | 🟡 |
-| F1 | Ruteo real (OSRM) y cobertura por coordenadas | [F1](fases/F1-ruteo-cobertura.md) | F0 | 4–6 | A | | ⚪ |
+| F1 | Ruteo real (OSRM) y cobertura por coordenadas | [F1](fases/F1-ruteo-cobertura.md) | F0 | 4–6 | A | Rodolfo | 🟡 |
 | F2 | Perfil de retraso y ahorro fuera de muestra | [F2](fases/F2-perfil-retraso.md) | F0 | 4–6 | B | Manuel | ✅ |
 | F8 | Plataforma web para empresas (Next.js) | [F8](fases/F8-plataforma.md) | F0 | 4–7 | C | | ⚪ |
 | F3 | Métricas, optimizador y escenarios | [F3](fases/F3-metricas-optimizador.md) | F1, F2 | 6–7 | B | Manuel | ✅ |
