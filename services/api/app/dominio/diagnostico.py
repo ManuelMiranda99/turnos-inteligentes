@@ -64,15 +64,24 @@ def preparar_viaje(casa: tuple[float, float], sede: tuple[float, float]) -> Viaj
     return Viaje(ida, vuelta, tuple(tramos_en_ruta(ida.puntos)), tuple(tramos_en_ruta(vuelta.puntos)))
 
 
-def _retraso_s(tramos: tuple[Tramo, ...], dow: int, minuto: float, cual: int = 0) -> float | None:
-    """Retraso del trayecto; `cual` elige la media (0), el p25 (1) o el p75 (2) del pronóstico."""
+def _retraso_s(tramos: tuple[Tramo, ...], dow: int, minuto_salida: float, cual: int = 0) -> float | None:
+    """Retraso del trayecto consultando cada corredor a la hora estimada de llegada (F1, reemplaza D-13).
+
+    `minuto_salida` es la hora de salida del origen (casa o sede). Cada tramo se consulta en
+    `minuto_salida + offset_libre_s/60 + retraso_acumulado/60`, en orden de aparición en la ruta:
+    un trabajador que entra a un corredor 35 min después de salir usa el retraso de esa hora.
+    `cual` elige la media (0), el p25 (1) o el p75 (2) del pronóstico.
+    """
     if not tramos:
         return 0.0
-    total, alguno = 0.0, False
-    for t in tramos:
-        r = pronostico.retraso(t.route_id, dow, minuto)
+    total, acumulado_s, alguno = 0.0, 0.0, False
+    for t in sorted(tramos, key=lambda x: x.idx_inicio):
+        minuto_llegada = minuto_salida + t.offset_libre_s / 60 + acumulado_s / 60
+        r = pronostico.retraso(t.route_id, dow, minuto_llegada)
         if r is not None:
-            total += t.fraccion * max(0.0, r[cual])
+            delay = t.fraccion * max(0.0, r[cual])
+            total += delay
+            acumulado_s += delay
             alguno = True
     return total if alguno else None
 

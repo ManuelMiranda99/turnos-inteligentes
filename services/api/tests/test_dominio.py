@@ -198,3 +198,52 @@ def test_capacidad_imposible_avisa_y_no_fuerza():
     _, elegido, avisos = _optimizar_sintetico(_plantilla(3), max_por_franja=1, areas_fijas=["Ventas"])
     assert all(o.hora == "07:30" for o in elegido.values())
     assert avisos and "Capacidad" in avisos[0] and "ventana" in avisos[0]
+
+
+def test_llegada_a_segundo_corredor_depende_de_hora_salida():
+    """F1: el retraso de cada corredor se consulta a la hora de llegada (no de salida de casa)."""
+    import numpy as np
+    import pandas as pd
+
+    from app.dominio import cobertura, pronostico
+    from app.dominio.cobertura import Corredor, tramos_en_ruta
+    from app.dominio.diagnostico import _retraso_s
+    from app.dominio.rutas import Ruta
+
+    lons = np.linspace(-90.60, -90.40, 201)
+    puntos = tuple((14.6, float(lon)) for lon in lons)
+    dur_total = 40 * 60  # 40 min, velocidad uniforme
+    seg = dur_total / (len(puntos) - 1)
+    ruta = Ruta(puntos, 20000, dur_total, False, tuple([seg] * (len(puntos) - 1)))
+    corredor_a = Corredor("a", "A", np.array([(14.6, lon) for lon in np.linspace(-90.59, -90.57, 20)]))
+    corredor_b = Corredor("b", "B", np.array([(14.6, lon) for lon in np.linspace(-90.46, -90.44, 20)]))
+
+    real = cobertura.corredores
+    cobertura.corredores.cache_clear()
+    cobertura.corredores = lambda: (corredor_a, corredor_b)  # type: ignore[assignment]
+    try:
+        tramos = tuple(tramos_en_ruta(ruta))
+        ids = {t.route_id for t in tramos}
+        assert "a_entrada" in ids and "b_entrada" in ids
+        t_b = next(t for t in tramos if t.route_id == "b_entrada")
+        # B queda ~70% de la ruta: llegar ahí toma ~28 min, no 0.
+        assert 20 * 60 < t_b.offset_libre_s < 35 * 60
+
+        filas = []
+        for minuto in range(300, 600, 10):
+            # A siempre 600 s; B solo se congestiona desde 07:00.
+            for rid, retraso in (("a_entrada", 600), ("b_entrada", 1200 if minuto >= 420 else 0)):
+                filas.append({"route_id": rid, "dow": 0, "minuto": minuto,
+                              "retraso_s": retraso, "p25_s": retraso * 0.5, "p75_s": retraso * 1.5, "n": 3})
+        perfil = pd.DataFrame(filas)
+        with pronostico.usando(perfil):
+            # Sale 06:00: llega a B ~06:28 (franja 06:20, B=0). Sale 06:40: llega a B ~07:08 (07:00, B=1200).
+            r_0600 = _retraso_s(tramos, 0, 6 * 60)
+            r_0640 = _retraso_s(tramos, 0, 6 * 60 + 40)
+        assert r_0600 is not None and r_0640 is not None
+        assert r_0640 > r_0600
+        # La diferencia la aporta B (llega en otra franja), no A (constante).
+        assert r_0640 - r_0600 > 600
+    finally:
+        cobertura.corredores = real
+        cobertura.corredores.cache_clear()
