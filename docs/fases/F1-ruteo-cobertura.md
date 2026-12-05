@@ -157,11 +157,11 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 ## Terminado cuando
 
-- [ ] OSRM en el compose y la API lo usa (sin advertencia de línea recta).
-- [ ] `docs/cobertura.md` con tabla por sede y la sede de la demo elegida.
-- [ ] Hora de llegada a cada corredor implementada y probada.
+- [x] OSRM en el compose y la API lo usa (sin advertencia de línea recta). (verificado en Linux x86_64; falta confirmar Mac arm64/Windows)
+- [x] `docs/cobertura.md` con tabla por sede y la sede de la demo elegida.
+- [x] Hora de llegada a cada corredor implementada y probada.
 - [x] D-04 escrita; D-13 marcada como reemplazada.
-- [ ] Caché de rutas de la demo.
+- [x] Caché de rutas de la demo.
 
 ## Riesgos y plan B
 
