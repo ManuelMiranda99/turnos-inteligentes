@@ -148,10 +148,10 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [x] 1. Extracto de OpenStreetMap recortado (día 4)
 - [x] 2. OSRM en el compose (día 4) (verificado en Linux x86_64; falta confirmar en Windows/Mac arm64)
-- [ ] 3. Geometría real de los corredores (día 5) (en curso: `scripts/construir_geometria.py` + `config/corredores_geometria.json` generados con OSRM; mapa con los 10 tramos (ida/vuelta) en `docs/corredores_mapa.html`, regenerable con `scripts/mapa_corredores.py`. Falta comparar longitudes con las del proyecto de tráfico y ajustar semillas si difiere >10%)
+- [ ] 3. Geometría real de los corredores (día 5) (en curso: `scripts/construir_geometria.py` + `config/corredores_geometria.json` generados con OSRM; loops finales recortados (c1 635 m, c2 914 m, c3 523 m); mapa con los 10 tramos (ida/vuelta) en `docs/corredores_mapa.html`, regenerable con `scripts/mapa_corredores.py`, revisado a ojo y confirmado. Falta comparar longitudes con las del proyecto de tráfico y ajustar semillas si difiere >10%)
 - [x] 4. Hora de llegada a cada corredor (día 5, reemplaza D-13)
 - [x] 5. Cobertura por coordenadas (día 5–6)
-- [ ] 6. Calibrar umbral y sentido (día 6) (en curso: probados 60/90/120 m en 5 rutas reales; se mantiene 120 m. Falta revisión a ojo con el equipo y decidir si se ajusta)
+- [x] 6. Calibrar umbral y sentido (día 6) (probados 60/90/120 m sobre las 400 rutas reales de la demo con `scripts/validar_umbral.py`; se mantiene 120 m. Sentido ida/vuelta consistente en 117/117 pares con corredor común y revisión a ojo del mapa confirmada: se marcan los corredores correctos)
 - [x] 7. Caché de rutas para la demo (día 6)
 - [x] 8. D-04 · tramos fuera de corredores (decidir el 5-dic)
 
@@ -174,5 +174,5 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 ## Preguntas de la defensa sobre esta fase
 
 - ¿Por qué no usar Google para las rutas? → Términos de uso y costo; OSM es abierto y reproducible.
-- ¿Cómo saben que un trabajador pasa por Roosevelt? → Distancia de la ruta al corredor < umbral, calibrado con 5 rutas revisadas a mano.
+- ¿Cómo saben que un trabajador pasa por Roosevelt? → Distancia de la ruta al corredor < umbral, calibrado con las 400 rutas reales de la demo y revisión a ojo del mapa (T6).
 - ¿Qué pasa con quien no pasa por ningún corredor? → El sistema lo dice y no inventa el costo (D-04).

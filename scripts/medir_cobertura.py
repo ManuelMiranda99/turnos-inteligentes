@@ -9,6 +9,8 @@ calcula su ruta casa<->sede y reporta:
     OSRM_URL=http://localhost:5001 /tmp/opencode/venv-ti/bin/python scripts/medir_cobertura.py
 
 Escribe la tabla en docs/cobertura.md. Requiere OSRM y el perfil de retraso (seed/).
+Al reescribir el archivo conserva las secciones que van después de "## Geometría de corredores
+(T3)" (geometría, calibración de umbral y medición de OSRM), que no se generan aquí.
 """
 from __future__ import annotations
 
@@ -120,7 +122,15 @@ def main() -> None:
     lineas.append("> coincidan con las rutas reales desde cada zona residencial. Las sedes son ficticias (D-01).")
     lineas.append("> Rutas calculadas con OSRM sobre OpenStreetMap (© OpenStreetMap contributors, ODbL).")
 
-    SALIDA.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    # Conservar las secciones posteriores (T3, T6, T2), que se mantienen a mano.
+    cola = ""
+    marca = "## Geometría de corredores (T3)"
+    if SALIDA.exists():
+        texto = SALIDA.read_text(encoding="utf-8")
+        if marca in texto:
+            cola = "\n" + texto[texto.index(marca):]
+
+    SALIDA.write_text("\n".join(lineas) + "\n" + cola, encoding="utf-8")
     print(f"Escrito: {SALIDA}")
     print(f"Demo: {demo} | Baja cobertura: {baja}")
     for f in filas_ord:

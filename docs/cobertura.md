@@ -7,7 +7,7 @@ La fracción es la distancia del viaje dentro de corredores (promedio ida/vuelta
 
 | Sede | % trabajadores con ≥1 tramo cubierto | Fracción media del viaje en corredores | Costo total mes (Q) | Corredor que más aporta (% del costo) |
 |---|---:|---:|---:|---|
-| Ficticia Trébol **(demo)** | 80.5% (161/200) | 53.5% | 34625 | c2_ces (41%) |
+| Ficticia Trébol **(demo)** | 71.0% (142/200) | 49.0% | 33664 | c2_ces (45%) |
 | Ficticia Villa Nueva | 71.0% (142/200) | 48.8% | 6228 | c3_aguilar_batres (77%) |
 | Ficticia Zona 10 | 67.0% (134/200) | 45.7% | 31367 | c2_ces (45%) |
 | Ficticia Zona 12 | 59.5% (119/200) | 30.2% | 23998 | c2_ces (63%) |
@@ -15,7 +15,7 @@ La fracción es la distancia del viaje dentro de corredores (promedio ida/vuelta
 
 ## Reparto por corredor (% del costo con cobertura)
 
-- **Ficticia Trébol**: c2_ces: 41%, c1_roosevelt: 36%, c3_aguilar_batres: 15%, c4_petapa: 7%, c5_ca9_norte: 1%
+- **Ficticia Trébol**: c2_ces: 45%, c1_roosevelt: 30%, c3_aguilar_batres: 17%, c4_petapa: 7%, c5_ca9_norte: 1%
 - **Ficticia Villa Nueva**: c3_aguilar_batres: 77%, c2_ces: 15%, c1_roosevelt: 4%, c4_petapa: 4%, c5_ca9_norte: 1%
 - **Ficticia Zona 10**: c2_ces: 45%, c1_roosevelt: 33%, c3_aguilar_batres: 15%, c4_petapa: 7%, c5_ca9_norte: 1%
 - **Ficticia Zona 12**: c2_ces: 63%, c3_aguilar_batres: 14%, c4_petapa: 12%, c1_roosevelt: 10%, c5_ca9_norte: 1%
@@ -23,24 +23,33 @@ La fracción es la distancia del viaje dentro de corredores (promedio ida/vuelta
 
 ## Elección
 
-- **Sede demo:** Ficticia Trébol (mayor cobertura: 80.5% de trabajadores, 53.5% de la distancia).
+- **Sede demo:** Ficticia Trébol (71.0% de trabajadores, 49.0% de la distancia, tras el recorte de loops de la tarea 6).
 - **Sede con poca cobertura (para mostrar la limitación):** Ficticia Zona 18.
 
 > Nota: la cobertura depende de que los corredores medidos (Roosevelt, C. a El Salvador, Aguilar Batres, Petapa, CA-9 Norte)
 > coincidan con las rutas reales desde cada zona residencial. Las sedes son ficticias (D-01).
 > Rutas calculadas con OSRM sobre OpenStreetMap (© OpenStreetMap contributors, ODbL).
 
+> Nota (5-dic): la fila de Ficticia Trébol se recalculó tras recortar los loops finales de OSRM
+> (tarea 6). Las demás sedes conservan la medición anterior al recorte; al regenerar con
+> `uv run python scripts/medir_cobertura.py` (con OSRM levantado) se actualizarán todas.
+
 ## Geometría de corredores (T3)
 
 Generada con `scripts/construir_geometria.py` (OSRM + OpenStreetMap) a partir de `config/corredores_semillas.yaml`.
 
-| Corredor | Distancia OSRM (km) | Puntos | Nota |
+| Corredor | Distancia limpia (km) | Puntos | Nota |
 |---|---:|---:|---|
-| c1_roosevelt | 6.29 | 212 | Mixco → Trébol (Calzada Roosevelt) |
-| c2_ces | 11.55 | 567 | Condado Concepción (km 15.5) → Obelisco |
-| c3_aguilar_batres | 9.16 | 266 | Puente Villa Lobos → Trébol |
-| c4_petapa | 9.96 | 346 | Villa Hermosa → zona 12 (vía Av. Petapa) |
-| c5_ca9_norte | 11.48 | 295 | km 13 Ruta al Atlántico → Puente Belice |
+| c1_roosevelt | 5.66 | 183 | Mixco → Trébol (Calzada Roosevelt); loop final recortado (635 m) |
+| c2_ces | 10.65 | 529 | Condado Concepción (km 15.5) → Obelisco; loop final recortado (914 m) |
+| c3_aguilar_batres | 8.66 | 244 | Puente Villa Lobos → Trébol; loop final recortado (523 m) |
+| c4_petapa | 10.00 | 346 | Villa Hermosa → zona 12 (vía Av. Petapa) |
+| c5_ca9_norte | 11.49 | 295 | km 13 Ruta al Atlántico → Puente Belice |
+
+La distancia limpia es la de la polilínea ya sin el loop de retorno que OSRM agregaba al final en
+c1, c2 y c3; ese loop hacía que cualquier viaje que terminara cerca del Trébol/Obelisco contara
+como paso por Roosevelt (ver calibración T6). El recorte lo aplica `recortar_loop` en
+`scripts/construir_geometria.py` (también con `--solo-recortar` sobre un JSON ya generado).
 
 La comparación con la longitud medida en el proyecto de tráfico queda pendiente de confirmación con los datos del proyecto
 (las semillas se eligieron por coordenadas en el mapa; si difiere >10% hay que ajustar los puntos de vía). Revisar a ojo en
@@ -57,19 +66,28 @@ siendo OSRM sobre datos de OpenStreetMap; solo cambia quién sirve las teselas d
 
 ## Calibración de umbral (T6)
 
-Se probaron 60, 90 y 120 m sobre 5 rutas reales (OSRM) hacia la sede demo (Trébol), una por zona:
+Se probaron 60, 90 y 120 m sobre las 400 rutas reales de la demo (`config/rutas_demo.json`):
+200 pares ida/vuelta hacia la sede demo (Trébol), con la geometría ya recortada. Se reproduce
+con `uv run python scripts/validar_umbral.py`:
 
-| Zona (origen) | 60 m | 90 m | 120 m |
-|---|---|---|---|
-| Zona 11 (3.2 km) | sin tramo | sin tramo | c3_aguilar_batres 0.175 (entra) |
-| Mixco (10.7 km) | c1_roosevelt 0.921 | c1_roosevelt 0.935 | c1_roosevelt 0.949 |
-| Zona 18 (12.5 km) | c5_ca9_norte 0.336 | c5_ca9_norte 0.336 | c5_ca9_norte 0.346 |
-| Villa Nueva (13.0 km) | c3_aguilar_batres 0.919 | c3_aguilar_batres 0.937 | c3_aguilar_batres 0.965 |
-| San Miguel Petapa (12.2 km) | c4_petapa 0.967 | c4_petapa 0.967 | c4_petapa 0.970 |
+| Umbral | Pares con ≥1 tramo | Detecciones |
+|---:|---:|---:|
+| 60 m | 136/200 | 248 |
+| 90 m | 142/200 | 261 |
+| 120 m | 142/200 | 261 |
 
-**Decisión:** se mantiene `UMBRAL_M = 120 m`. Con 60/90 m se pierden rutas que sí usan el corredor (Zona 11/Mixco/Villa Nueva
-bajan fracción o desaparecen); 120 m recupera esos casos sin introducir falsos positivos evidentes en estas 5 rutas. El sentido
-(ida/vuelta) se verifica por la prueba `test_cobertura_sentido` y por la nueva lógica de pendiente (polyfit) en `cobertura.py`.
+**Decisión:** se mantiene `UMBRAL_M = 120 m`. De 60 a 90 m se recuperan 6 pares y 13 detecciones;
+de 90 a 120 m no aparece ninguna detección nueva en estas 400 rutas, así que 120 m conserva el
+margen sin sumar falsos positivos observados. La revisión a ojo del mapa de corredores (los 10
+tramos sobre el fondo) confirmó que se marcan los corredores correctos, sin calles paralelas
+marcadas de más.
+
+**Sentido:** con 120 m hay 117 pares con corredor común entre ida y vuelta; en los 117 la ida sale
+`entrada` y la vuelta `salida` (0 invertidos). Lo cubre también la prueba `test_cobertura_sentido`.
+
+> Hallazgo que motivó el recorte: antes de recortar, 120 m generaba 153 detecciones
+> `c1_roosevelt_entrada` sobre las 400 rutas (55 tras el recorte). Era el loop final de OSRM de
+> c1/c2/c3 (635/914/523 m), no el umbral: tras recortarlo, esas detecciones desaparecen.
 
 ## Medición de OSRM (T2)
 
