@@ -24,7 +24,7 @@ services:
       dockerfile: services/api/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-turnos}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-turnos}
-      OSRM_URL: ${OSRM_URL:-}
+      OSRM_URL: ${OSRM_URL:-http://osrm:5000}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
       MLFLOW_TRACKING_URI: http://mlflow:5000
@@ -35,6 +35,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      osrm:
+        condition: service_started
 
   ui:
     build:
@@ -56,14 +58,77 @@ services:
     ports:
       - "5000:5000"
 
-  # --- F1: ruteo real con OpenStreetMap (descomentar cuando exista data/osrm/) ------------------
-  # osrm:
-  #   image: ghcr.io/project-osrm/osrm-backend:v5.27.1
-  #   command: osrm-routed --algorithm mld /data/guatemala-latest.osrm
-  #   volumes:
-  #     - ./data/osrm:/data:ro
-  #   ports:
-  #     - "5001:5000"
+  # --- F1: ruteo real con OpenStreetMap (D-02) ---------------------------------------------------
+  # osm-descarga baja el mapa una vez; osrm-prep lo preprocesa (osrm-extract/partition/customize) y
+  # osrm sirve las rutas. Todo con el extracto recortado si existe (data/osm/guatemala-metro.osm.pbf,
+  # versionado con DVC); si no, con el extracto completo de Geofabrik. Ver README.
+  osm-descarga:
+    image: curlimages/curl:8.11.1
+    entrypoint: ["/bin/sh", "-c"]
+    environment:
+      DATOS_URL_PUBLICA: ${DATOS_URL_PUBLICA:-}
+    volumes:
+      - ./data/osm:/datos
+    command:
+      - |
+        set -e
+        if [ -s /datos/guatemala-metro.osm.pbf ]; then
+          echo "Ya existe el extracto recortado; no se vuelve a descargar."
+          exit 0
+        fi
+        if [ -n "$$DATOS_URL_PUBLICA" ]; then
+          case "$$DATOS_URL_PUBLICA" in
+            *.pbf) URL="$$DATOS_URL_PUBLICA" ;;
+            *)     URL="$${DATOS_URL_PUBLICA%/}/osm/guatemala-metro.osm.pbf" ;;
+          esac
+          echo "Bajando $$URL"
+          if curl -L --fail --retry 3 -o /datos/guatemala-metro.osm.pbf "$$URL"; then
+            exit 0
+          fi
+          echo "No se pudo bajar de R2; se usa el extracto completo de Geofabrik."
+          rm -f /datos/guatemala-metro.osm.pbf
+        fi
+        curl -L --fail --retry 3 -o /datos/guatemala-latest.osm.pbf \
+          https://download.geofabrik.de/central-america/guatemala-latest.osm.pbf
+
+  osrm-prep:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    volumes:
+      - ./data/osm:/datos:ro
+      - osrm-datos:/data
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        if [ -f /data/guatemala-metro.osrm ]; then
+          echo "OSRM ya está preprocesado; no se hace nada."
+          exit 0
+        fi
+        if [ -f /datos/guatemala-metro.osm.pbf ]; then
+          cp /datos/guatemala-metro.osm.pbf /data/guatemala-metro.osm.pbf
+        else
+          cp /datos/guatemala-latest.osm.pbf /data/guatemala-metro.osm.pbf
+        fi
+        echo "Preprocesando el mapa (la primera vez tarda varios minutos)..."
+        osrm-extract -p /opt/car.lua /data/guatemala-metro.osm.pbf
+        osrm-partition /data/guatemala-metro.osrm
+        osrm-customize /data/guatemala-metro.osrm
+        echo "OSRM listo."
+    depends_on:
+      osm-descarga:
+        condition: service_completed_successfully
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    command: osrm-routed --algorithm mld /data/guatemala-metro.osrm
+    volumes:
+      - osrm-datos:/data:ro
+    ports:
+      - "5001:5000"   # solo para probar; la API usa http://osrm:5000
+    depends_on:
+      osrm-prep:
+        condition: service_completed_successfully
 
   # --- F5: orquestación (reentrenamiento diario) ------------------------------------------------
   # http://localhost:8080 (usuario admin, contraseña AIRFLOW_ADMIN_PASSWORD del .env). DAG reentreno_diario.
@@ -113,3 +178,4 @@ volumes:
   pgdata:
   mlflow:
   airflow:
+  osrm-datos:

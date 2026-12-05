@@ -34,6 +34,38 @@ El pronóstico usa `data/agregados/` si existe y, si no, la copia agregada versi
 La API revisa el archivo cada 5 s y toma un modelo nuevo sin reiniciarse; `/salud` muestra `fuente_pronostico`,
 `cargado_en` y `version` (hash corto del archivo).
 
+## Rutas reales con OpenStreetMap (F1)
+
+Las rutas se calculan con **OSRM** y el mapa de **OpenStreetMap** (nunca Google, D-02). El compose
+incluye tres servicios: `osm-descarga` (obtiene el mapa), `osrm-prep` (lo preprocesa una vez) y `osrm`
+(servidor de rutas). La API los usa automáticamente (`OSRM_URL=http://osrm:5000`).
+
+Para preparar el extracto recortado del área metropolitana (10–20 MB) y versionarlo en DVC:
+
+```bash
+docker compose --profile herramientas run --rm herramientas bash scripts/preparar_osm.sh
+docker compose --profile herramientas run --rm herramientas dvc add data/osm/guatemala-metro.osm.pbf
+docker compose --profile herramientas run --rm herramientas dvc push
+```
+
+En la máquina del profesor no hace falta ese paso ni DVC: `osm-descarga` baja el mapa desde
+`DATOS_URL_PUBLICA` (o, si no está configurada, el extracto completo de Geofabrik) y `osrm-prep` lo
+prepara la primera vez. Medido en una máquina de referencia (Linux x86_64, extracto completo de
+Guatemala, 125 MB): descarga ~2 min 12 s y `osrm-prep` (extract+partition+customize, MLD) ~1 min 10 s;
+RAM pico de OSRM ~376 MB durante el preproceso y `osrm-routed` ~277 MB en reposo. Reserve ~2 GB de
+RAM libre para el primer arranque por holgura.
+
+Probar el servidor (puerto 5001 solo para depurar):
+
+```bash
+curl "http://localhost:5001/route/v1/driving/-90.5329,14.6131;-90.6000,14.6300?overview=false"
+```
+
+Si una Mac con Apple Silicon no encuentra imagen `arm64` de OSRM, agregar `platform: linux/amd64` a
+los servicios `osrm-prep` y `osrm` (corre por emulación; tarda más) y anotarlo en el PR.
+
+Datos de mapa: **© OpenStreetMap contributors, ODbL** ([openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)).
+
 ## Reproducir y reentrenar el modelo (F5)
 
 El modelo se reproduce con DVC desde los agregados (nunca desde datos crudos, D-03). Sin llaves de R2:
