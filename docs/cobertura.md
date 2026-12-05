@@ -46,10 +46,13 @@ La comparación con la longitud medida en el proyecto de tráfico queda pendient
 (las semillas se eligieron por coordenadas en el mapa; si difiere >10% hay que ajustar los puntos de vía). Revisar a ojo en
 `docs/corredores_mapa.html` antes de congelar; se regenera con `uv run python scripts/mapa_corredores.py`.
 
-El mapa dibuja los **10 tramos** (ida continua y vuelta punteada). El fondo usa teselas de CARTO con respaldo de Esri,
-nunca `tile.openstreetmap.org`: al abrir el HTML como `file://` no hay un `Referer` válido y los servidores voluntarios
-de OSM responden **403** por su política de uso (https://osm.wiki/Blocked). El ruteo sigue siendo OSRM sobre datos de
-OpenStreetMap; solo cambia quién sirve las teselas de fondo de la revisión.
+El mapa dibuja los **10 tramos** (ida continua y vuelta punteada). El fondo usa teselas de Esri sin llave
+por defecto; para CARTO con tu llave, agrégala a `CARTO_API_KEY` en `.env` y genera la copia local
+(ignorada por git): `uv run python scripts/mapa_corredores.py --carto` → `docs/corredores_mapa_local.html`.
+Nunca pongas la llave en `docs/corredores_mapa.html`, que sí se versiona. No se usan las teselas de
+`tile.openstreetmap.org`: al abrir el HTML como `file://` no hay un `Referer` válido y los servidores
+voluntarios de OSM responden **403** por su política de uso (https://osm.wiki/Blocked). El ruteo sigue
+siendo OSRM sobre datos de OpenStreetMap; solo cambia quién sirve las teselas de fondo de la revisión.
 
 
 ## Calibración de umbral (T6)
