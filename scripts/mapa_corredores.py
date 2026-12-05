@@ -7,7 +7,7 @@ No usa Google (D-02). El fondo usa teselas de OpenStreetMap/CARTO/Esri con atrib
 cadenas de respaldo: algunas redes bloquean tile.openstreetmap.org con 403 y el mapa debe
 seguir sirviendo para revisar la geometría (aunque sea sin calles de fondo).
 
-    python scripts/mapa_corredores.py
+    uv run python scripts/mapa_corredores.py
     # luego abrir docs/corredores_mapa.html en el navegador
 """
 from __future__ import annotations
