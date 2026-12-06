@@ -1,10 +1,11 @@
 """Genera config/rutas_demo.json: rutas precalculadas para la empresa demo (F1, tarea 7).
 
-Usa la sede demo (Ficticia Trébol, mayor cobertura) y los 200 trabajadores sintéticos
+Usa la sede demo (Ficticia Trébol, según el criterio de medir_cobertura.py: mayor costo
+total entre las sedes con ≥40% de trabajadores cubiertos) y los 200 trabajadores sintéticos
 (semilla 42), igual que medir_cobertura.py. Guarda ida y vuelta por trabajador para que
 la demo no dependa de OSRM en vivo y responda rápido.
 
-    OSRM_URL=http://localhost:5001 /tmp/opencode/venv-ti/bin/python scripts/generar_rutas_demo.py
+    OSRM_URL=http://localhost:5001 uv run python scripts/generar_rutas_demo.py
 """
 from __future__ import annotations
 

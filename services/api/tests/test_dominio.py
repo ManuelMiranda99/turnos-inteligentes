@@ -247,3 +247,46 @@ def test_llegada_a_segundo_corredor_depende_de_hora_salida():
     finally:
         cobertura.corredores = real
         cobertura.corredores.cache_clear()
+
+
+def test_preparar_viaje_usa_duraciones_de_osrm(monkeypatch):
+    """F1/T4: `preparar_viaje` debe pasar la `Ruta` completa a `tramos_en_ruta`, para que el
+    offset se calcule con las duraciones de OSRM y no a 30 km/h en línea recta."""
+    import numpy as np
+
+    from app.dominio import cobertura, diagnostico
+    from app.dominio.cobertura import Corredor
+    from app.dominio.rutas import Ruta
+
+    puntos = tuple((14.6, float(lon)) for lon in np.linspace(-90.60, -90.40, 201))
+    duraciones = tuple([60.0] * 100 + [1.0] * 100)
+    ruta = Ruta(puntos, 20_000, sum(duraciones), False, duraciones)
+    corredor = Corredor("b", "B", np.array([(14.6, lon) for lon in np.linspace(-90.46, -90.44, 20)]))
+    monkeypatch.setattr(diagnostico, "obtener_ruta", lambda o, d: ruta)
+    monkeypatch.setattr(cobertura, "corredores", lambda: (corredor,))
+    t = diagnostico.preparar_viaje((0, 0), (0, 0)).tramos_ida[0]
+    assert t.offset_libre_s == ruta.offset_libre_s(t.idx_inicio)
+
+
+def test_obtener_ruta_usa_la_cache_de_la_demo_antes_de_osrm(monkeypatch):
+    """F1/T7: las rutas de `config/rutas_demo.json` se sirven sin llamar a OSRM (aunque OSRM_URL exista)."""
+    import json
+
+    from app.config import CONFIG_DIR
+    from app.dominio import rutas
+
+    def sin_osrm(origen, destino):
+        raise AssertionError("la caché de la demo debió resolver la ruta sin llamar a OSRM")
+
+    monkeypatch.setattr(rutas, "_ruta_osrm", sin_osrm)
+    monkeypatch.setattr(rutas, "OSRM_URL", "http://osrm:5000")
+    rutas.limpiar_cache()
+    try:
+        rutas_demo = json.loads((CONFIG_DIR / "rutas_demo.json").read_text(encoding="utf-8"))["rutas"]
+        r0 = rutas_demo[0]
+        ruta = rutas.obtener_ruta(tuple(r0["origen"]), tuple(r0["destino"]))
+        assert ruta.aproximada is False
+        assert ruta.distancia_m == r0["distancia_m"]
+        assert len(ruta.puntos) == len(r0["puntos"])
+    finally:
+        rutas.limpiar_cache()

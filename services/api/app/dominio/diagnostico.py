@@ -61,7 +61,7 @@ class Resultado:
 
 def preparar_viaje(casa: tuple[float, float], sede: tuple[float, float]) -> Viaje:
     ida, vuelta = obtener_ruta(casa, sede), obtener_ruta(sede, casa)
-    return Viaje(ida, vuelta, tuple(tramos_en_ruta(ida.puntos)), tuple(tramos_en_ruta(vuelta.puntos)))
+    return Viaje(ida, vuelta, tuple(tramos_en_ruta(ida)), tuple(tramos_en_ruta(vuelta)))
 
 
 def _retraso_s(tramos: tuple[Tramo, ...], dow: int, minuto_salida: float, cual: int = 0) -> float | None:

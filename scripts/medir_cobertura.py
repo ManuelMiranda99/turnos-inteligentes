@@ -6,11 +6,15 @@ calcula su ruta casa<->sede y reporta:
 - fracción media del viaje (distancia) dentro de corredores
 - % del costo que viene de cada corredor (del total con cobertura)
 
-    OSRM_URL=http://localhost:5001 /tmp/opencode/venv-ti/bin/python scripts/medir_cobertura.py
+    OSRM_URL=http://localhost:5001 uv run python scripts/medir_cobertura.py
 
 Escribe la tabla en docs/cobertura.md. Requiere OSRM y el perfil de retraso (seed/).
 Al reescribir el archivo conserva las secciones que van después de "## Geometría de corredores
 (T3)" (geometría, calibración de umbral y medición de OSRM), que no se generan aquí.
+
+Criterio de sede demo (T5): entre las sedes con ≥40% de trabajadores cubiertos, la de mayor
+costo total mensual (Q). El corte de 40% evita elegir una sede con poco costo pero también
+poca cobertura; dentro de las elegibles manda el costo, que es lo que la demo debe mostrar.
 """
 from __future__ import annotations
 
@@ -79,7 +83,10 @@ def main() -> None:
         filas.append(medir_sede(e["nombre"], e["lat"], e["lon"], trabajadores))
 
     filas_ord = sorted(filas, key=lambda x: (-x["pct_cobertura"], -x["frac_media_pct"]))
-    demo = filas_ord[0]["nombre"]
+    # Criterio de sede demo (T5): mayor costo entre las de cobertura ≥40% (ver docstring).
+    elegibles = [f for f in filas if f["pct_cobertura"] >= 40] or filas
+    fila_demo = max(elegibles, key=lambda x: x["costo_total_q"])
+    demo = fila_demo["nombre"]
     # segunda sede con poca cobertura (la de menor cobertura, distinta a demo)
     baja = sorted(filas, key=lambda x: (x["pct_cobertura"], x["frac_media_pct"]))[0]["nombre"]
     if baja == demo and len(filas) > 1:
@@ -115,7 +122,7 @@ def main() -> None:
     lineas.append("")
     lineas.append("## Elección")
     lineas.append("")
-    lineas.append(f"- **Sede demo:** {demo} (mayor cobertura: {filas_ord[0]['pct_cobertura']:.1f}% de trabajadores, {filas_ord[0]['frac_media_pct']:.1f}% de la distancia).")
+    lineas.append(f"- **Sede demo:** {demo} (criterio: mayor costo total mensual entre las sedes con ≥40% de trabajadores cubiertos; Q{fila_demo['costo_total_q']:.0f}/mes, {fila_demo['pct_cobertura']:.1f}% de trabajadores, {fila_demo['frac_media_pct']:.1f}% de la distancia).")
     lineas.append(f"- **Sede con poca cobertura (para mostrar la limitación):** {baja}.")
     lineas.append("")
     lineas.append("> Nota: la cobertura depende de que los corredores medidos (Roosevelt, C. a El Salvador, Aguilar Batres, Petapa, CA-9 Norte)")

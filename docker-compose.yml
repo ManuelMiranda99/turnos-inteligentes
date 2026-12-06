@@ -61,7 +61,8 @@ services:
   # --- F1: ruteo real con OpenStreetMap (D-02) ---------------------------------------------------
   # osm-descarga baja el mapa una vez; osrm-prep lo preprocesa (osrm-extract/partition/customize) y
   # osrm sirve las rutas. Todo con el extracto recortado si existe (data/osm/guatemala-metro.osm.pbf,
-  # versionado con DVC); si no, con el extracto completo de Geofabrik. Ver README.
+  # versionado con DVC bajo dvc/files/md5/<2 primeras letras>/<resto> en R2); si no, con el extracto
+  # completo de Geofabrik. Ver README.
   osm-descarga:
     image: curlimages/curl:8.11.1
     entrypoint: ["/bin/sh", "-c"]
@@ -72,14 +73,23 @@ services:
     command:
       - |
         set -e
-        if [ -s /datos/guatemala-metro.osm.pbf ]; then
-          echo "Ya existe el extracto recortado; no se vuelve a descargar."
+        if [ -s /datos/guatemala-metro.osm.pbf ] || [ -s /datos/guatemala-latest.osm.pbf ]; then
+          echo "Ya existe un extracto descargado; no se vuelve a descargar."
           exit 0
         fi
         if [ -n "$$DATOS_URL_PUBLICA" ]; then
           case "$$DATOS_URL_PUBLICA" in
             *.pbf) URL="$$DATOS_URL_PUBLICA" ;;
-            *)     URL="$${DATOS_URL_PUBLICA%/}/osm/guatemala-metro.osm.pbf" ;;
+            *)
+              # DVC guarda el objeto en R2 por su md5, no por nombre: armar la ruta
+              # dvc/files/md5/<2 letras>/<resto> desde el .dvc montado en /datos.
+              MD5=$$(sed -n 's/.*md5: *//p' /datos/guatemala-metro.osm.pbf.dvc 2>/dev/null | head -1)
+              if [ -n "$$MD5" ]; then
+                URL="$${DATOS_URL_PUBLICA%/}/dvc/files/md5/$$(printf %s "$$MD5" | cut -c1-2)/$$(printf %s "$$MD5" | cut -c3-)"
+              else
+                URL="$${DATOS_URL_PUBLICA%/}/osm/guatemala-metro.osm.pbf"
+              fi
+              ;;
           esac
           echo "Bajando $$URL"
           if curl -L --fail --retry 3 -o /datos/guatemala-metro.osm.pbf "$$URL"; then
@@ -101,7 +111,9 @@ services:
       - -c
       - |
         set -e
-        if [ -f /data/guatemala-metro.osrm ]; then
+        # OSRM 5.27 no deja el archivo base `guatemala-metro.osrm` tras partition/customize;
+        # el marcador de que ya se preprocesó es el `.osrm.cell_metrics` del MLD.
+        if [ -f /data/guatemala-metro.osrm.cell_metrics ]; then
           echo "OSRM ya está preprocesado; no se hace nada."
           exit 0
         fi

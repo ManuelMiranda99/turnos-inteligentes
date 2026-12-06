@@ -7,32 +7,28 @@ La fracción es la distancia del viaje dentro de corredores (promedio ida/vuelta
 
 | Sede | % trabajadores con ≥1 tramo cubierto | Fracción media del viaje en corredores | Costo total mes (Q) | Corredor que más aporta (% del costo) |
 |---|---:|---:|---:|---|
-| Ficticia Trébol **(demo)** | 71.0% (142/200) | 49.0% | 33664 | c2_ces (45%) |
-| Ficticia Villa Nueva | 71.0% (142/200) | 48.8% | 6228 | c3_aguilar_batres (77%) |
-| Ficticia Zona 10 | 67.0% (134/200) | 45.7% | 31367 | c2_ces (45%) |
-| Ficticia Zona 12 | 59.5% (119/200) | 30.2% | 23998 | c2_ces (63%) |
-| Ficticia Zona 18 **(baja cobertura)** | 57.5% (115/200) | 25.8% | 15514 | c3_aguilar_batres (34%) |
+| Ficticia Villa Nueva | 71.0% (142/200) | 52.1% | 6329 | c3_aguilar_batres (78%) |
+| Ficticia Trébol **(demo)** | 71.0% (142/200) | 49.0% | 33532 | c2_ces (45%) |
+| Ficticia Zona 10 | 66.5% (133/200) | 46.4% | 31971 | c2_ces (46%) |
+| Ficticia Zona 12 | 59.5% (119/200) | 31.2% | 24282 | c2_ces (61%) |
+| Ficticia Zona 18 **(baja cobertura)** | 58.5% (117/200) | 27.9% | 16506 | c3_aguilar_batres (34%) |
 
 ## Reparto por corredor (% del costo con cobertura)
 
-- **Ficticia Trébol**: c2_ces: 45%, c1_roosevelt: 30%, c3_aguilar_batres: 17%, c4_petapa: 7%, c5_ca9_norte: 1%
-- **Ficticia Villa Nueva**: c3_aguilar_batres: 77%, c2_ces: 15%, c1_roosevelt: 4%, c4_petapa: 4%, c5_ca9_norte: 1%
-- **Ficticia Zona 10**: c2_ces: 45%, c1_roosevelt: 33%, c3_aguilar_batres: 15%, c4_petapa: 7%, c5_ca9_norte: 1%
-- **Ficticia Zona 12**: c2_ces: 63%, c3_aguilar_batres: 14%, c4_petapa: 12%, c1_roosevelt: 10%, c5_ca9_norte: 1%
-- **Ficticia Zona 18**: c3_aguilar_batres: 34%, c1_roosevelt: 25%, c2_ces: 22%, c4_petapa: 18%, c5_ca9_norte: 0%
+- **Ficticia Villa Nueva**: c3_aguilar_batres: 78%, c2_ces: 13%, c1_roosevelt: 4%, c4_petapa: 4%, c5_ca9_norte: 1%
+- **Ficticia Trébol**: c2_ces: 45%, c1_roosevelt: 30%, c3_aguilar_batres: 17%, c4_petapa: 8%, c5_ca9_norte: 1%
+- **Ficticia Zona 10**: c2_ces: 46%, c1_roosevelt: 32%, c3_aguilar_batres: 14%, c4_petapa: 6%, c5_ca9_norte: 1%
+- **Ficticia Zona 12**: c2_ces: 61%, c3_aguilar_batres: 15%, c4_petapa: 12%, c1_roosevelt: 11%, c5_ca9_norte: 1%
+- **Ficticia Zona 18**: c3_aguilar_batres: 34%, c1_roosevelt: 27%, c2_ces: 22%, c4_petapa: 16%, c5_ca9_norte: 0%
 
 ## Elección
 
-- **Sede demo:** Ficticia Trébol (71.0% de trabajadores, 49.0% de la distancia, tras el recorte de loops de la tarea 6).
+- **Sede demo:** Ficticia Trébol (criterio: mayor costo total mensual entre las sedes con ≥40% de trabajadores cubiertos; Q33532/mes, 71.0% de trabajadores, 49.0% de la distancia).
 - **Sede con poca cobertura (para mostrar la limitación):** Ficticia Zona 18.
 
 > Nota: la cobertura depende de que los corredores medidos (Roosevelt, C. a El Salvador, Aguilar Batres, Petapa, CA-9 Norte)
 > coincidan con las rutas reales desde cada zona residencial. Las sedes son ficticias (D-01).
 > Rutas calculadas con OSRM sobre OpenStreetMap (© OpenStreetMap contributors, ODbL).
-
-> Nota (5-dic): la fila de Ficticia Trébol se recalculó tras recortar los loops finales de OSRM
-> (tarea 6). Las demás sedes conservan la medición anterior al recorte; al regenerar con
-> `uv run python scripts/medir_cobertura.py` (con OSRM levantado) se actualizarán todas.
 
 ## Geometría de corredores (T3)
 
@@ -95,3 +91,7 @@ marcadas de más.
 - `osm-descarga` (extracto completo Geofabrik, 125 MB): ~2 min 12 s en esta máquina; `osrm-prep` (extract+partition+customize, MLD): ~1 min 10 s; RAM pico reportada por OSRM: **~376 MB** (extract) / **~273 MB** (customize). `osrm-routed` en reposo: **~277 MB**.
 - `curl /route/...` respondió `Ok` (Trébol↔Mixco 9.18 km, 11.1 min). La API en contenedor resolvió una ruta real (`aproximada=False`) contra `http://osrm:5000`.
 - Nota: `data/osm/` debe ser escribible por el contenedor de descarga (en Linux puede quedar como root); ver PR.
+- Re-verificado en la revisión del PR #8 (Mac arm64 confirmada por Manuel: imagen con arm64, preproceso ~20 s):
+  un segundo `docker compose up -d osrm` ya no re-descarga ni re-preprocesa — `osm-descarga` sale si existe
+  un extracto y `osrm-prep` sale si existe `/data/guatemala-metro.osrm.cell_metrics`. La descarga desde R2
+  se arma por el md5 del `.dvc` (`dvc/files/md5/<2 letras>/<resto>`; verificado HTTP 200, 9,640,778 bytes).
