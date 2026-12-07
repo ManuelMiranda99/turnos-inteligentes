@@ -45,3 +45,10 @@
     de viaje que se evita (sin tráfico) se reporta aparte, en "horas de viaje evitadas": no es tráfico y
     no suma al titular. En las plantillas sintéticas, la línea base de teletrabajo es una regla fija
     (quien puede 2 días hoy ya teletrabaja 1), no un dato observado.
+14. **El retraso de la Carretera a El Salvador (c2) se midió sobre otra ruta.** La ruta medida en el
+    proyecto de tráfico mide 13.3 km porque se desvía por calles laterales a media carretera. La
+    geometría del producto (OSRM) sigue la carretera y mide 10.7 km, 25 % menos. El retraso medido se
+    aplica completo a quien recorre la carretera (`fraccion` se calcula sobre la geometría de OSRM), y
+    no sabemos si el desvío tenía más o menos tráfico que la carretera. Importa porque c2 es ~45 % del
+    costo de la sede demo (Trébol). Los otros cuatro corredores coinciden dentro de ±7 %
+    (`docs/cobertura.md`, T3).
