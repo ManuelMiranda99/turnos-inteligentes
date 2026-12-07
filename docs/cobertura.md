@@ -47,9 +47,31 @@ c1, c2 y c3; ese loop hacía que cualquier viaje que terminara cerca del Trébol
 como paso por Roosevelt (ver calibración T6). El recorte lo aplica `recortar_loop` en
 `scripts/construir_geometria.py` (también con `--solo-recortar` sobre un JSON ya generado).
 
-La comparación con la longitud medida en el proyecto de tráfico queda pendiente de confirmación con los datos del proyecto
-(las semillas se eligieron por coordenadas en el mapa; si difiere >10% hay que ajustar los puntos de vía). Revisar a ojo en
-`docs/corredores_mapa.html` antes de congelar; se regenera con `uv run python scripts/mapa_corredores.py`.
+### Comparación con la longitud medida (proyecto de tráfico)
+
+Longitud de la ruta de referencia de cada corredor en el proyecto de tráfico. Es la misma en las
+~2,000 consultas de cada ruta. La geometría del producto es la de **entrada** (la salida es la
+misma polilínea invertida), así que el criterio de ±10 % se aplica a la entrada.
+
+| Corredor | Medido entrada (km) | Medido salida (km) | OSRM limpia (km) | Diferencia entrada | ¿Dentro de ±10 %? |
+|---|---:|---:|---:|---:|---|
+| c1_roosevelt | 5.84 | 6.42 | 5.66 | +3 % | Sí |
+| c2_ces | 13.33 | 13.06 | 10.65 | +25 % | **No** (ver abajo) |
+| c3_aguilar_batres | 8.61 | 8.66 | 8.66 | −1 % | Sí |
+| c4_petapa | 10.68 | 10.24 | 10.00 | +7 % | Sí |
+| c5_ca9_norte | 11.51 | 12.74 | 11.49 | 0 % | Sí |
+
+- **Salidas de c1 y c5** (+13 % y +11 % sobre la geometría): la ruta medida de salida incluye los
+  retornos de los extremos (en c5 el proyecto de tráfico ya recortaba 1.6 km por eso). No cambian el
+  tramo que recorren los trabajadores, así que no se ajustan.
+- **c2 · Carretera a El Salvador**: la ruta medida se sale de la carretera en el tramo medio
+  (aprox. entre lon −90.47 y −90.49). Hace dos desvíos por calles laterales hacia el norte, de hasta
+  ~1.9 km, y vuelve; eso explica los ~2.7 km de diferencia. La geometría de OSRM sigue la carretera,
+  que es lo que recorren los trabajadores. **No se ajusta la semilla**: copiar los desvíos haría que
+  se detecte peor a quien sí pasa por la carretera y sería calcar la geometría de Google (D-03). La
+  consecuencia para el costo está en `docs/limitaciones.md` (punto 14).
+
+Revisión a ojo en `docs/corredores_mapa.html`; se regenera con `uv run python scripts/mapa_corredores.py`.
 
 El mapa dibuja los **10 tramos** (ida continua y vuelta punteada). El fondo usa teselas de Esri sin llave
 por defecto; para CARTO con tu llave, agrégala a `CARTO_API_KEY` en `.env` y genera la copia local
