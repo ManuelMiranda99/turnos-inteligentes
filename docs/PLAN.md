@@ -36,7 +36,7 @@ en [`docs/fases/`](fases/). Cómo se entrenan y corren los modelos sin acceso a 
 | F2 | Perfil de retraso y ahorro fuera de muestra | [F2](fases/F2-perfil-retraso.md) | F0 | 4–6 | B | Manuel | ✅ |
 | F8 | Plataforma web para empresas (Next.js) | [F8](fases/F8-plataforma.md) | F0 | 4–7 | C | | ⚪ |
 | F3 | Métricas, optimizador y escenarios | [F3](fases/F3-metricas-optimizador.md) | F1, F2 | 6–7 | B | Manuel | ✅ |
-| F4 | Servidor MCP y agente | [F4](fases/F4-agente-mcp.md) | F3 | 7–8 | A | Rodolfo | 🟡 |
+| F4 | Servidor MCP y agente | [F4](fases/F4-agente-mcp.md) | F3 | 7–8 | A | Rodolfo | 🔍 |
 | F5 | Airflow, DVC y recarga del modelo | [F5](fases/F5-airflow-dvc.md) | F2 | 7–8 | B | Manuel | ✅ |
 | F6 | Pantallas de análisis (Next.js) | [F6](fases/F6-pantallas-analisis.md) | F3, F4, F8 | 8–9 | C | | ⚪ |
 

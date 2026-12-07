@@ -140,15 +140,15 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 - [x] 3. Usuarios y MCP (coordinar con C, F8) (se lee el `Authorization: Bearer` en cada llamada MCP y el token se resuelve en `herramientas.usuario_id_desde_token`; como F8 aún no existe —sin `Empresa.publica` ni `app/seguridad.py`—, la visibilidad es hoy permisiva igual que el REST y se activa sola cuando F8 agregue esas columnas)
 - [x] 4. Agente en `/chat` (día 7–8) (cliente OpenRouter por `httpx` con *tool calling* y prompt en `app/agente/prompt.md`; ejecuta `herramientas.py` directo —Plan B de esta fase, D-27—)
 - [x] 5. Validador de cifras (día 8) (`app/agente/validador.py` + reintento único y `verificada=false` si persiste)
-- [ ] 6. Set de evaluación y elección de LLM (día 8) (en curso: set de 30 y `scripts/evaluar_agente.py` listos; corrida de 4 modelos en MLflow y D-21 al terminar)
+- [x] 6. Set de evaluación y elección de LLM (día 8) (set de 30 generado desde la API en `evaluacion/preguntas.json`; corrida final de 4 modelos registrada en MLflow experimento `agente` — costo total $0.17 — y elección en D-21: `anthropic/claude-haiku-5.5`. La primera corrida exploratoria destapó un bug de serialización de listas, corregido con prueba de regresión antes de la corrida final)
 - [x] 7. Robustez para la demo (día 8) (`evaluacion/cache_ejemplos.json` con 4 respuestas verificadas de la demo; sin llave, `/chat` responde 503 salvo esas preguntas)
 
 ## Terminado cuando
 
-- [ ] `/mcp` responde en el compose; probado con MCP Inspector y Claude Desktop; instrucciones en `services/mcp/README.md`.
-- [ ] `/chat` responde las preguntas de ejemplo con cifras verificadas.
-- [ ] Comparación de LLMs en MLflow y D-21 escrita.
-- [ ] Caché de las preguntas de ejemplo y respuesta clara sin llave.
+- [x] `/mcp` responde en el compose; probado con MCP Inspector y Claude Desktop; instrucciones en `services/mcp/README.md`. (Probado en el compose con el cliente MCP —el mismo transporte que usa el Inspector— y con curl; las instrucciones de Claude Desktop con `mcp-remote` quedaron escritas pero **no se ejecutaron aquí**: en esta máquina no hay Claude Desktop instalado, eso lo confirma quien tenga la app)
+- [x] `/chat` responde las preguntas de ejemplo con cifras verificadas. (4/4 desde la caché en el compose, verificadas=true; en vivo, según la evaluación de D-21)
+- [x] Comparación de LLMs en MLflow y D-21 escrita. (Experimento `agente`, 4 modelos × 30 preguntas; corrida final $0.17)
+- [x] Caché de las preguntas de ejemplo y respuesta clara sin llave. (503 con mensaje si falta `OPENROUTER_API_KEY`, salvo las preguntas en caché; probado en `test_chat_sin_llave_503_y_cache`)
 
 ## Riesgos y plan B
 

@@ -28,7 +28,7 @@ from app import herramientas as H
 from app.agente import validador
 
 BASE_URL = "https://openrouter.ai/api/v1"
-MODELO_POR_DEFECTO = "deepseek/deepseek-v4-flash"   # el de .env.example; D-21 lo confirma o cambia
+MODELO_POR_DEFECTO = "anthropic/claude-haiku-5.5"   # D-21: ganador de la evaluación en MLflow (F4)
 MAX_RONDAS = 5
 
 _PROMPT = Path(__file__).with_name("prompt.md")

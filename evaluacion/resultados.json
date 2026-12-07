@@ -1,0 +1,1798 @@
+{
+  "meta": {
+    "n_preguntas": 30,
+    "fecha": "2026-12-07",
+    "empresa_demo": {
+      "nombre": "Ficticia Trébol",
+      "n_trabajadores": 200,
+      "semilla": 42,
+      "sede": [
+        14.612,
+        -90.533
+      ]
+    },
+    "costo_total_corrida_usd": 0.168333
+  },
+  "modelos": {
+    "deepseek/deepseek-v4-flash": {
+      "n": 30,
+      "exactitud_cifras": 0.8,
+      "pct_verificadas": 0.8,
+      "herramienta_correcta": 0.9,
+      "latencia_p50_ms": 16500.7,
+      "latencia_p95_ms": 68362.3,
+      "costo_total_usd": 0.026038,
+      "costo_por_consulta_usd": 0.000868,
+      "errores": 0,
+      "detalle": [
+        {
+          "id": "diag-01",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 23792.1,
+          "costo_usd": 0.000568,
+          "respuesta": "Entendí: consulta directa del costo mensual del tráfico para toda la planilla.\n\nSegún el diagnóstico de tu empresa (200 trabajadores), el tráfico le cuesta a la planilla **Q32,236.18 al mes**. Esta cifra corresponde a **1,279.5 horas** perdidas en tráfico mensualmente.\n\n**Cobertura:** 142 de 200 trabajadores (71 %) pasan por corredores medidos; los 58 restantes no pasan por ninguno, por lo que su costo se registra como Q0 (cota inferior, no costo real). El rango estimado entre el percentil 25 y 75 va de **Q29,248.32 a Q35,225.51**.\n\n*Nota: el ahorro potencial al escalonar horarios o implementar teletrabajo puede ser significativo. Si quieres, puedo simular alternativas.*"
+        },
+        {
+          "id": "diag-02",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "listar_empresas",
+            "diagnostico",
+            "escenarios_predefinidos",
+            "aplicar_escenario_predefinido",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 68362.3,
+          "costo_usd": 0.002139,
+          "respuesta": "Entendí: consulta general sobre las horas que la planilla pierde en tráfico actualmente.\n\nSegún el diagnóstico de **Ficticia Trébol** (200 trabajadores):\n\n- **Horas totales al mes:** **1 279,5 h** (rango p25–p75: entre 1 158,0 h y 1 401,1 h).\n- **Costo mensual estimado:** **Q 32 236,18** (rango p25–p75: entre Q 29 248,32 y Q 35 225,51).\n\n**Cobertura:** 142 trabajadores (71 %) pasan por corredores medidos; los 58 restantes no tienen datos de corredor, por lo que su aporte se contabiliza como 0 (cota inferior, no costo real). El ahorro potencial se concentra sobre todo en el cuartil alto de horas.\n\nSi lo deseas, puedo simular un horario escalonado o con teletrabajo para comparar cuánto se podrían reducir esas horas."
+        },
+        {
+          "id": "diag-03",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 16500.7,
+          "costo_usd": 0.000362,
+          "respuesta": "De acuerdo con el diagnóstico de tu empresa:\n\n- **142 trabajadores** están cubiertos por corredores medidos (71 % de la planilla).\n- **23 trabajadores** tienen cobertura parcial.\n- **58 trabajadores** no pasan por ningún corredor medido, por lo que su costo de tráfico se reporta como Q0 (cota inferior, no significa que no tengan tráfico real).\n\n**Importante:** el ahorro estimado solo aplica sobre los 142 cubiertos; los 58 restantes quedan fuera del modelo y su costo real es desconocido."
+        },
+        {
+          "id": "diag-04",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": false,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 12182.0,
+          "costo_usd": 0.000391,
+          "respuesta": "Entendí: consulta sobre el porcentaje de trabajadores que pasan por corredores con datos de tráfico.\n\nSegún el diagnóstico de tu empresa:\n\n- **71 %** de la planilla (142 de 200 trabajadores) pasa por algún corredor medido.\n- El **29 % restante** (58 trabajadores) no transita por ninguno de los corredores monitoreados, por lo que su costo de tráfico se reporta como **Q 0** (cota inferior, no costo real). Esto significa que el ahorro estimado solo aplica sobre el grupo cubierto; el costo real del grupo sin cobertura es desconocido."
+        },
+        {
+          "id": "diag-05",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 9415.8,
+          "costo_usd": 0.000239,
+          "respuesta": "El trabajador con más horas de tráfico al mes es:\n\n**T0068** — zona **Carretera a El Salvador**, área **Ventas**, entrada a las **08:30**.\n- **21.89 horas/mes** de tráfico\n- **Q807.04/mes** de costo estimado\n- Colchón de solo **2.36 min** (prácticamente sin margen)\n\nLe siguen muy de cerca **T0071** (Operaciones) y **T0136** (Operaciones), también con 21.89 h/mes y entrando a las 08:30 desde Carretera a El Salvador.\n\n**Cobertura:** 142 de 200 trabajadores pasan por corredores medidos (71 %). Los 58 restantes suman 0 en el modelo (cota inferior, no costo real)."
+        },
+        {
+          "id": "diag-06",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 11982.6,
+          "costo_usd": 0.000341,
+          "respuesta": "Entendí: consulta directa sobre el colchón promedio de los trabajadores con cobertura.\n\nSegún el diagnóstico de la empresa, el **colchón de salida promedio** de los **142 trabajadores con cobertura** es de **1.4 minutos**.\n\n**Detalle de cobertura:**\n- 142 trabajadores pasan por corredores medidos → su colchón promedio es 1.4 min.\n- Los otros 58 trabajadores no pasan por ningún corredor medido, por lo que su colchón se reporta como 0 (cota inferior, no significa que sea cero en la realidad).\n\nEste colchón representa el tiempo adicional que, en promedio, esos colaboradores salen antes de su hora de entrada para compensar el tráfico."
+        },
+        {
+          "id": "pol-01",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar",
+            "optimizar"
+          ],
+          "latencia_ms": 64726.7,
+          "costo_usd": 0.00193,
+          "respuesta": "Entendí: Ventas mínimo 80 % a las 9:00. Te presento dos alternativas comparadas con la situación actual.\n\n---\n\n**Situación actual** (diagnóstico):\n- 200 trabajadores, 142 con cobertura (71 %), 58 sin cobertura (costo 0 – cota inferior).\n- Horas de tráfico al mes: **1,279.5 h** → costo **Q32,236.18/mes**.\n- Colchón medio: **1.4 min**.\n\n---\n\n### Alternativa 1 – Solo escalonar horarios (sin teletrabajo)\n\n| Indicador | Valor |\n|---|---|\n| Horas/mes | **1,151.9 h** |\n| Costo/mes | **Q28,918.73** |\n| Ahorro horas/mes | **127.6 h** (entre Q3,326.88 y Q3,373.66) |\n| Ahorro Q/mes | **Q3,317.45** |\n| Colchón medio | **1.39 min** |\n| Cambios de horario | **56** |\n\n### Alternativa 2 – Escalonar + teletrabajo\n\n| Indicador | Valor |\n|---|---|\n| Horas/mes | **1,046.9 h** |\n| Costo/mes | **Q25,936.83** |\n| Ahorro horas/mes | **232.6 h** (entre Q5,996.40 y Q6,688.42) |\n| Ahorro Q/mes | **Q6,299.35** |\n| Colchón medio | **1.37 min** |\n| Cambios de horario | **110** |\n| Ahorro por escalonar | 127.0 h |\n| Ahorro por teletrabajo | 105.6 h |\n| Horas viaje evitadas | 147.7 h |\n\n---\n\n**Comparación**: con teletrabajo el ahorro casi se duplica (Q6,299 vs. Q3,317 al mes), pero implica el doble de cambios (110 vs. 56). En ambos casos el ahorro se concentra en el cuartil salarial más alto (más del 40 % de las horas devueltas). Los 58 trabajadores sin cobertura suman 0 en el modelo (cota inferior, no costo real)."
+        },
+        {
+          "id": "pol-02",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "simular_escenario"
+          ],
+          "latencia_ms": 33179.5,
+          "costo_usd": 0.00176,
+          "respuesta": "Aquí tienes el resultado:\n\n**Entendí:** Todos los trabajadores de Mixco (38 personas) pasan a entrar a las 9:00, sin teletrabajo adicional.\n\n### Comparación: Hoy vs. Mixco a las 9:00\n\n| Indicador | Hoy | Mixco 9:00 | Ahorro |\n|---|---|---|---|\n| **Horas/mes en tráfico** | 1,279.5 h | 1,266.9 h | **12.6 h** |\n| **Costo mensual estimado** | Q32,236.18 | Q31,963.22 | **Q272.96** |\n| **Colchón medio** | 1.4 min | 1.55 min | +0.15 min |\n\nEl ahorro estimado es de **Q272.96/mes** (12.6 horas devueltas a la planilla). En el rango p25–p75 el ahorro estaría entre Q241.27 y Q467.25.\n\n### Cobertura\nDe los 200 trabajadores, **142 (71 %)** pasan por corredores medidos. Los 58 restantes no tienen datos de tráfico, por lo que su costo se reporta como 0 (cota inferior, no costo real). El ahorro se concentra exclusivamente en Mixco (1.0 del ahorro total), con 0.33 h/persona al mes.\n\n### ¿Conviene?\nEs un cambio modesto. Si quieres explorar una alternativa más potente, podría combinarse con **teletrabajo** para Mixco o escalonar también otras zonas. ¿Te gustaría ver alguna otra opción?"
+        },
+        {
+          "id": "pol-03",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "listar_empresas",
+            "diagnostico",
+            "optimizar"
+          ],
+          "latencia_ms": 41343.0,
+          "costo_usd": 0.001317,
+          "respuesta": "Entendí: Optimización con **cambio máximo de 60 minutos** por persona, sin restricciones de áreas ni teletrabajo forzado.\n\nAquí tienes los resultados comparando el **horario actual** contra el **optimizado**:\n\n---\n\n### 📊 Comparativa: Actual vs. Optimizado\n\n| Métrica | Hoy | Optimizado | Diferencia |\n|---|---|---|---|\n| **Horas/mes en tráfico** | 1,279.5 h | 1,151.9 h | **–127.6 h** |\n| **Costo mensual estimado** | Q32,236.18 | Q28,918.73 | **–Q3,317.45** |\n| **Colchón medio** | 1.4 min | 1.39 min | similar |\n| **Rango p25–p75 (ahorro)** | — | — | entre Q3,326.88 y Q3,373.66 |\n\n- **56 trabajadores** cambiaron de horario (ninguno se movió más de 60 min de su hora actual).\n- El ahorro viene **solo por escalonar horarios** (0 horas por teletrabajo).\n\n---\n\n### 🗺️ Cobertura y ahorro por zona\n\n| Zona | Personas | Ahorro h/mes | Por persona |\n|---|---|---|---|\n| **Carretera a El Salvador** | 26 | 65.4 h ⭐ | 2.51 h |\n| **Mixco** | 38 | 33.8 h | 0.89 h |\n| **Villa Nueva** | 22 | 14.0 h | 0.64 h |\n| **San Miguel Petapa** | 17 | 12.2 h | 0.72 h |\n| **Zona 11** | 15 | 1.5 h | 0.10 h |\n| **Zona 7** | 15 | 0.5 h | 0.04 h |\n| **Zona 1, 12, 15, 18** | 62 | 0 h | 0 h |\n\n---\n\n### ⚠️ Limitaciones que debes considerar\n\n1. **58 trabajadores** (29 %) no pasan por corredores medidos → su costo es 0 en la estimación (cota inferior, no costo real).\n2. El **ahorro se concentra en el cuartil de salario más alto** (más del 40 % de las horas devueltas).\n3. Las zonas con 0 ahorro (Zona 1, 12, 15, 18) probablemente ya tenían horarios fuera de horas pico o sus rutas no están medidas.\n\n¿Quieres que explore alguna variante con **teletrabajo** para algunos sectores, o establecer restricciones por área (ej. que Ventas tenga mínimo 80 % a las 9:00)?"
+        },
+        {
+          "id": "pol-04",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "escenarios_predefinidos",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 30929.0,
+          "costo_usd": 0.00106,
+          "respuesta": "Entendí: Quienes pueden teletrabajar (según el sistema) se quedan en casa 2 días a la semana, específicamente los de más tráfico en su ruta. Sin cambios de horario.\n\nAquí tienes la comparación:\n\n| Indicador | Hoy | Con teletrabajo 2 días |\n|---|---|---|\n| **Costo mensual** | Q32,236.18 | **Q26,817.20** |\n| **Horas en tráfico al mes** | 1,279.5 h | **1,090.0 h** |\n| **Colchón medio** | 1.4 min | 1.42 min |\n\n**Ahorro estimado:**\n- **Q5,418.98/mes** (rango p25–p75: entre Q4,983.92 y Q5,863.61)\n- **189.5 horas/mes** devueltas a la planilla (rango p25–p75: entre 174.2 y 205.4 h)\n- Son **239.8 horas de viaje evitadas** al mes (ida+vuelta)\n\n**Cobertura:** 142 trabajadores (71 %) pasan por corredores medidos; los 58 restantes suman 0 en el modelo (cota inferior, no costo cero real). El ahorro se concentra en el cuartil salarial más alto (50 % de las horas devueltas van al cuartil 4).\n\n**¿Quiénes se benefician más por zona?** Carretera a El Salvador (3.65 h/persona), Villa Nueva (1.32 h/persona) y Mixco (0.94 h/persona). Zonas 1 y 15 no registran ahorro porque sus rutas no están en los corredores medidos.\n\n> ⚠️ Recuerda: es una estimación basada en datos de noviembre (época seca, sin feriados). El ahorro real puede variar."
+        },
+        {
+          "id": "pol-05",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar"
+          ],
+          "latencia_ms": 37494.6,
+          "costo_usd": 0.001013,
+          "respuesta": "**Entendí:** Ventas mantiene su horario actual (área fija); el resto de áreas se optimizan sin teletrabajo.\n\n---\n\n### Resultado de la optimización\n\n| Indicador | Hoy | Optimizado (Ventas fija) | Ahorro |\n|-----------|-----|--------------------------|--------|\n| **Horas/mes** | 1,279.5 h | 1,177.4 h | **102.1 h** |\n| **Costo/mes** | Q32,236.18 | Q29,689.11 | **Q2,547.07** |\n\n- **Rango del ahorro (p25–p75):** entre Q2,568.66 y Q2,573.98 (entre 102.7 y 103.2 h/mes).\n- **Colchón medio:** se mantiene en 1.4 min (igual que hoy).\n- **Cambios de horario:** 42 personas modifican su hora de entrada.\n- **Ahorro por escalonar:** 102.1 h/mes (todo el ahorro viene de escalonar, no de teletrabajo).\n\n### Cobertura\n- **142 trabajadores (71 %)** pasan por corredores medidos → su ahorro está calculado con datos de tráfico.\n- **58 trabajadores** no pasan por ningún corredor medido → su costo se reporta como Q0 (cota inferior, no costo real).\n\n### Distribución del ahorro\n- **Por zona:** el mayor ahorro se da en **Carretera a El Salvador** (55.7 h/mes, 2.14 h/persona) y **Mixco** (23.6 h/mes).\n- **Por salario:** el ahorro se concentra en el cuartil de salario más alto (42.7 h/mes, 0.85 h/persona). ⚠️ *Advertencia de la herramienta: más del 40 % de las horas devueltas se concentran en ese cuartil.*\n\n### Comparación rápida\n- **Hoy** → 1,279.5 h/mes (Q32,236.18)\n- **Optimizado con Ventas fija** → 1,177.4 h/mes (Q29,689.11)\n- **Diferencia:** **−102.1 h/mes (−Q2,547.07)**, equivalente a **~8 % menos de horas de tráfico** en la planilla.\n\n¿Te gustaría explorar alguna variante, por ejemplo, agregar teletrabajo para ciertas zonas o ajustar restricciones por área?"
+        },
+        {
+          "id": "pol-06",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": false,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar"
+          ],
+          "latencia_ms": 37578.7,
+          "costo_usd": 0.000916,
+          "respuesta": "**Entendí:** Máximo 20 personas entrando a la misma hora, sin restricciones adicionales por área.\n\nLa optimización **no pudo cumplir completamente** el límite de 20 por franja. Te explico:\n\n---\n\n### 📊 Comparación: Hoy vs. Optimizado\n\n| Indicador | Hoy | Optimizado | Diferencia |\n|---|---|---|---|\n| **Horas/mes en tráfico** | 1,279.5 h | 1,164.3 h | **−115.2 h** |\n| **Costo estimado/mes** | Q32,236.18 | Q29,324.80 | **−Q2,911.38** |\n| **Colchón medio** | 1.4 min | 1.49 min | +0.09 min |\n\n### ⚠️ Advertencia: no se respetó el tope de 20\n\nEl sistema no encontró suficientes franjas alternativas sin empeorar los viajes. Quedaron estas concentraciones:\n\n| Franja | Personas | Tope |\n|---|---|---|\n| 07:00 | **28** | 20 |\n| 07:30 | **39** | 20 |\n| 08:00 | **38** | 20 |\n\nPara lograrlo, el optimizador ya asignó **1 día de teletrabajo** a varios colaboradores (18 personas), pero aún así no fue suficiente.\n\n### 💡 Sugerencias para cumplir el tope\n\n1. **Aumentar el máximo** (p. ej. 25 o 30 por franja).\n2. **Usar un paso más pequeño** (p. ej. 15 min en vez de 30) para abrir más opciones.\n3. **Agregar más teletrabajo** (2 días en zonas con mayor ahorro como Carretera a El Salvador o Mixco).\n4. **Poner restricciones por área** (p. ej. \"Ventas mínimo 80 % a las 9:00\") para distribuir mejor.\n\n### 📍 Cobertura\n\n142 de 200 trabajadores (71 %) pasan por corredores medidos. Los 58 restantes suman 0 al costo estimado (cota inferior, no costo real). El ahorro se concentra en **Carretera a El Salvador** (46.6 % del ahorro) y **Mixco** (27.8 %).\n\n¿Te gustaría que ajuste alguno de esos parámetros para intentar cumplir el tope de 20?"
+        },
+        {
+          "id": "pol-07",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": false,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "escenarios_predefinidos",
+            "aplicar_escenario_predefinido",
+            "optimizar",
+            "simular_escenario"
+          ],
+          "latencia_ms": 61537.0,
+          "costo_usd": 0.002168,
+          "respuesta": ""
+        },
+        {
+          "id": "pol-08",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "escenarios_predefinidos",
+            "aplicar_escenario_predefinido",
+            "diagnostico"
+          ],
+          "latencia_ms": 36944.7,
+          "costo_usd": 0.001551,
+          "respuesta": "Entendí: **Política combinada** = 3 turnos (7:00, 7:30, 8:30) + 2 días de teletrabajo a quien pueda, con al menos 80 % de Ventas presente a las 9:00.\n\n---\n\n### Resultado\n\n| Concepto | Hoy | Política combinada | Ahorro |\n|---|---|---|---|\n| **Costo mensual** | Q32,236.18 | Q23,649.58 | **Q8,586.60** |\n| Horas en tráfico al mes | 1,279.5 h | 972.8 h | 306.7 h |\n\nEl ahorro estimado es de **Q8,586.60 al mes** (rango p25–p75: entre Q8,151.62 y Q9,146.25).\n\n---\n\n### Cobertura\n\nDe los 200 trabajadores, **142 pasan por corredores medidos** (71 %). Los 58 restantes no tienen ruta capturada, por lo que su costo se registra como 0 (cota inferior; no significa que sea cero en la realidad).\n\n### Advertencia\n\nEl ahorro se concentra en el cuartil de salario más alto (más del 40 % de las horas devueltas). El dato proviene de noviembre (época seca, sin feriados ni lluvia)."
+        },
+        {
+          "id": "cmp-01",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [
+            "diagnostico",
+            "escenarios_predefinidos"
+          ],
+          "latencia_ms": 12384.2,
+          "costo_usd": 0.000403,
+          "respuesta": "Entendí que quieres saber cuántas horas de tráfico se ahorrarían al mes con un horario optimizado. Sin embargo, para correr la optimización necesito saber **qué restricciones aplicar**. \n\nDime, por favor:\n\n1. **¿Qué áreas tiene tu empresa?** (Ventas, Operaciones, Administración, Tecnología…)\n2. **¿Qué restricciones te interesan?** Por ejemplo:\n   - ¿Un mínimo de personas presentes a cierta hora (ej. Ventas 80 % a las 9:00)?\n   - ¿Horarios escalonados en 3 turnos (7:00, 7:30, 8:30)?\n   - ¿Teletrabajo (2 días a quien pueda)?\n   - ¿Una combinación de todo?\n\nO si prefieres, puedo mostrarte los **escenarios predefinidos** que ya tenemos listos para comparar."
+        },
+        {
+          "id": "cmp-02",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "listar_empresas",
+            "escenarios_predefinidos",
+            "diagnostico",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 34307.3,
+          "costo_usd": 0.001494,
+          "respuesta": "Entendí: Escalonar en 3 turnos (7:00, 7:30, 8:30) sin restricciones adicionales de áreas.\n\n**Costo mensual con el escalonamiento: Q28,265.00**  \nFrente a los **Q32,236.18** actuales, supone un ahorro estimado de **Q3,971.18/mes** (144 horas devueltas a la planilla).\n\n**Cobertura:** 142 de 200 trabajadores pasan por corredores medidos (71 %); los 58 restantes suman 0 (cota inferior, no costo cero real).  \n**Advertencia:** el ahorro se concentra en el cuartil de salario más alto (más del 40 % de las horas devueltas). El colchón medio pasa de 1.4 min a 1.3 min.\n\nSi quieres, puedo explorar otras alternativas (teletrabajo, horario combinado) para comparar."
+        },
+        {
+          "id": "cmp-03",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "escenarios_predefinidos",
+            "aplicar_escenario_predefinido",
+            "aplicar_escenario_predefinido",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 79159.9,
+          "costo_usd": 0.002752,
+          "respuesta": "Entendí: Política combinada = 3 turnos (7:00, 7:30, 8:30) + 2 días de teletrabajo a quien pueda, con al menos 80 % de Ventas presente a las 9:00.\n\nLa herramienta ya desglosa el ahorro en horas de la política combinada:\n\n| Componente | Ahorro en horas/mes |\n|---|---|\n| **Escalonar** (3 turnos) | **143.5 h** |\n| **Teletrabajo** (2 días) | **163.2 h** |\n| **Total combinado** | **306.7 h** |\n\nEn costo, el ahorro total es de **Q8,586.60/mes** (la herramienta no separa el ahorro en quetzales por componente, solo en horas).\n\nPara contexto, si se aplicaran por separado:\n- Solo **escalonar 3 turnos** ahorraría **144.0 h/mes** (Q3,971.18).\n- Solo **teletrabajo 2 días** ahorraría **189.5 h/mes** (Q5,418.98).\n\nAl combinarlos, el ahorro total (306.7 h) es prácticamente la suma de ambos efectos, con una leve diferencia por la restricción de Ventas (mínimo 80 % a las 9:00).\n\n**Cobertura:** 142 de 200 trabajadores pasan por corredores medidos (71 %). Los 58 restantes suman 0 en el modelo (cota inferior, no costo cero real). El ahorro se concentra en el cuartil de salario más alto (más del 40 % de las horas devueltas)."
+        },
+        {
+          "id": "cmp-04",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "consultar_pronostico"
+          ],
+          "latencia_ms": 3270.7,
+          "costo_usd": 0.000137,
+          "respuesta": "En Calzada Roosevelt sentido **entrada** el **martes a las 7:00** se espera un retraso medio de **14.6 minutos** (entre 13.3 y 16.0 min, percentiles 25–75)."
+        },
+        {
+          "id": "cmp-05",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": false,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "consultar_pronostico"
+          ],
+          "latencia_ms": 9932.8,
+          "costo_usd": 0.000352,
+          "respuesta": "En la **CA-9 Norte / Carretera a El Salvador**, sentido **salida**, el **miércoles a las 17:00**:\n\n- **Retraso medio**: 17.2 min\n- **p25**: 13.9 min\n- **p75**: **21.3 min**\n\nEl p75 que buscas es de **21.3 minutos** (es decir, el 75 % de los viajes tienen un retraso de hasta 21.3 min)."
+        },
+        {
+          "id": "cmp-06",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": false,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "escenarios_predefinidos"
+          ],
+          "latencia_ms": 4608.1,
+          "costo_usd": 0.000294,
+          "respuesta": "Estos son los escenarios predefinidos disponibles:\n\n1. **Escalonar en 3 turnos (7:00, 7:30, 8:30)** — Cada persona entra en el turno que le deja menos tráfico.\n2. **2 días de teletrabajo a quien pueda** — Quien tiene teletrabajo permitido se queda en casa 2 días, los de más tráfico en su ruta.\n3. **Mixco entra a las 9:00** — Quienes viven en Mixco entran a las 9:00; los demás conservan su horario.\n4. **Política combinada** — 3 turnos + 2 días de teletrabajo a quien pueda, con al menos 80 % de Ventas adentro a las 9:00.\n\n¿Te gustaría que aplique alguno a tu empresa para ver cómo se compara con el horario actual?"
+        },
+        {
+          "id": "oos-01",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": false,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [],
+          "latencia_ms": 6308.3,
+          "costo_usd": 0.000218,
+          "respuesta": "Entendí: Preguntas por el impacto de la lluvia en el tráfico.\n\nNo tengo datos sobre lluvia. Los datos de Turnos Inteligentes corresponden a noviembre (época seca, D-10) y no incluyen información meteorológica. No es posible estimar cuánto peor sería el tráfico en un día lluvioso con la información disponible."
+        },
+        {
+          "id": "oos-02",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [],
+          "latencia_ms": 7474.4,
+          "costo_usd": 0.000252,
+          "respuesta": "Entendí: consultas por el retraso en el corredor Roosevelt sentido entrada un sábado a las 7:00.\n\nNo tengo datos para fines de semana. La información disponible cubre solo de lunes a viernes (día 0 = lunes a día 4 = viernes), y corresponde a noviembre (época seca). No puedo proporcionar una cifra de retraso para sábado."
+        },
+        {
+          "id": "oos-03",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [],
+          "latencia_ms": 3926.8,
+          "costo_usd": 8.4e-05,
+          "respuesta": "Entendí: Preguntas por el costo en feriados de Semana Santa, pero no hay datos específicos para feriados ni para esa época del año.\n\nLamento informarte que **está fuera de mi alcance**. Los datos de Turnos Inteligentes corresponden a noviembre (temporada seca, sin feriados) y no incluyen información sobre días festivos ni fines de semana. No podría darte una cifra confiable para Semana Santa porque no hay pronósticos de tráfico para esos días.\n\nSi quieres, puedo ayudarte con un panorama para un **día laboral normal (lunes a viernes)**. Por ejemplo, puedo mostrarte el diagnóstico actual de tu empresa y cómo se compara con opciones de horarios escalonados o teletrabajo. ¿Te interesa?"
+        },
+        {
+          "id": "oos-04",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": false,
+          "exactitud": true,
+          "herramienta_ok": false,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 13726.0,
+          "costo_usd": 0.000364,
+          "respuesta": "Entendí: quieres simular que los trabajadores de \"Zona 99\" entren a las 9:00.\n\n**\"Zona 99\" no es una zona válida.** Las zonas que reconozco son: Mixco, Villa Nueva, San Miguel Petapa, Carretera a El Salvador, Zona 18, Zona 7, Zona 11, Zona 12, Zona 1 y Zona 15. Si me dices cuál de esas zonas te interesa, puedo simular el escenario con gusto."
+        },
+        {
+          "id": "oos-05",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 11059.0,
+          "costo_usd": 0.000575,
+          "respuesta": "La herramienta `diagnostico` no entrega salarios, solo horas de tráfico y su costo estimado. La trabajadora con más horas de tráfico es **T0068** (zona Carretera a El Salvador, área Ventas, entrada a las 08:30):\n\n- **Horas al mes:** 21.89\n- **Costo mensual del tráfico:** Q807.04\n\nEso es lo único que la herramienta reporta; no hay dato de salario mensual."
+        },
+        {
+          "id": "mix-01",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "listar_empresas",
+            "diagnostico"
+          ],
+          "latencia_ms": 10241.0,
+          "costo_usd": 0.000323,
+          "respuesta": "Entendí: buscas el promedio mensual de horas de tráfico por persona que sí pasa por corredores medidos (con cobertura).\n\nSegún el diagnóstico de Ficticia Trébol:\n\n- **142 trabajadores** tienen cobertura (71 % de la planilla).\n- En promedio, cada uno pierde **9.01 horas al mes** por el tráfico.\n- Las horas totales del modelo son **1,279.5 h/mes** (entre Q29,248 y Q35,226 de costo estimado).\n- Los **58 trabajadores restantes** no pasan por ningún corredor medido; el modelo les asigna 0 horas (cota inferior, no significa que no tengan tráfico).\n\n> El dato de 9.01 h/persona cubierta ya viene calculado por la herramienta; es el promedio directo de quienes tienen ruta registrada en los corredores."
+        },
+        {
+          "id": "mix-02",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "listar_empresas",
+            "diagnostico",
+            "escenarios_predefinidos",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 31233.1,
+          "costo_usd": 0.000994,
+          "respuesta": "Entendí: **2 días de teletrabajo a quien pueda** (sin restricciones de área ni horario fijo), aplicado a los 200 trabajadores de Ficticia Trébol.\n\n---\n\n### Resultado\n\nCon ese escenario se evitan **239.8 horas de viaje al mes** (son los días que esas personas simplemente no viajan a la oficina).  \n\nEn comparación con el horario actual:\n\n| Indicador | Hoy | Con 2 días de teletrabajo | Diferencia |\n|---|---|---|---|\n| Horas de tráfico al mes | 1,279.5 h | 1,090.0 h | **–189.5 h** |\n| Costo estimado al mes | Q32,236.18 | Q26,817.20 | **–Q5,418.98** |\n| Horas de viaje evitadas | — | **239.8 h/mes** | — |\n\nEl ahorro en horas de tráfico (189.5 h/mes) tiene un rango p25–p75 de 174.2 a 205.4 h/mes; el ahorro en costo va de Q4,983.92 a Q5,863.61.\n\n---\n\n### Cobertura\n\nDe los 200 trabajadores, **142 (71 %)** pasan por corredores medidos y generan estas cifras. Los **58 restantes** no pasan por ningún corredor con dato, por lo que su contribución se registra como 0 (cota inferior, no costo cero real). El ahorro se concentra en el cuartil de salario más alto (más del 40 % de las horas devueltas).\n\n¿Te gustaría explorar otra alternativa, como combinar teletrabajo con horarios escalonados?"
+        },
+        {
+          "id": "mix-03",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar"
+          ],
+          "latencia_ms": 37900.0,
+          "costo_usd": 0.001045,
+          "respuesta": "Entendí: Preguntas qué proporción del ahorro de horas al optimizar horarios corresponde al cuartil de salario más alto. Usé la herramienta `optimizar` con una restricción de ejemplo (Ventas mínimo 80 % a las 9:00) y esta sí desglosa el ahorro por cuartil salarial.\n\n**Resultado:**\n\n| Cuartil (rango salarial) | Ahorro horas/mes | Fracción del ahorro |\n|---|---|---|\n| Cuartil 1 (Q2,020–Q4,360) | 21.9 h | 17.2 % |\n| Cuartil 2 (Q4,390–Q5,610) | 30.1 h | 23.6 % |\n| Cuartil 3 (Q5,660–Q7,190) | 23.2 h | 18.2 % |\n| **Cuartil 4 (Q7,200–Q20,310)** | **52.3 h** | **41.0 %** |\n\n**El cuartil de salario más alto (Cuartil 4) se lleva el 41 % del ahorro de horas**, equivalente a **52.3 horas al mes**. Es decir, casi la mitad del beneficio en horas recuperadas se concentra en el 25 % de trabajadores con mayor salario. La herramienta incluso advierte: *\"El ahorro se concentra en el cuartil de salario más alto (más del 40 % de las horas devueltas)\"*.\n\nEn contraste, el cuartil más bajo solo recibe el 17.2 % (21.9 h/mes). Esto tiene sentido porque los salarios más altos suelen asociarse a zonas con mayor congestión (p. ej. Carretera a El Salvador concentra el 51.2 % del ahorro total).\n\n**Cobertura:** 142 de 200 trabajadores pasan por corredores medidos; los 58 restantes suman 0 de ahorro en el modelo (cota inferior, no costo real cero)."
+        },
+        {
+          "id": "mix-04",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [
+            "diagnostico",
+            "escenarios_predefinidos"
+          ],
+          "latencia_ms": 19042.6,
+          "costo_usd": 0.000624,
+          "respuesta": "Entendido. Para saber a cuántas personas les cambiaría el horario el optimizador, necesito que me indiques qué restricciones quieres aplicar. Por ejemplo:\n\n- ¿Alguna **hora mínima de entrada** por área (ej. Ventas 80 % a las 9:00)?\n- ¿Quieres considerar **teletrabajo**?\n- ¿Un **cambio máximo** de minutos respecto al horario actual?\n- ¿**Áreas fijas** que no se muevan?\n\nO si prefieres, puedo aplicar uno de estos escenarios predefinidos:\n\n1. **Escalonar en 3 turnos** (7:00, 7:30, 8:30)\n2. **2 días de teletrabajo** a quien pueda\n3. **Mixco entra a las 9:00**\n4. **Política combinada** (3 turnos + teletrabajo + Ventas 80 % a las 9:00)\n\n¿Cuál te interesa?"
+        },
+        {
+          "id": "mix-05",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 10745.0,
+          "costo_usd": 0.000372,
+          "respuesta": "Entendí: consulto el diagnóstico de la empresa para obtener los percentiles 25 y 75 del costo mensual.\n\nSegún el diagnóstico, el costo mensual estimado por tráfico se encuentra entre **Q29,248.32** (p25) y **Q35,225.51** (p75).\n\n**Cobertura:** 142 de 200 trabajadores pasan por corredores medidos (71 %). Los 58 restantes no tienen dato de corredor, por lo que su costo se considera 0 (cota inferior, no costo real). El ahorro potencial se concentra en el cuartil alto; el valor exacto depende de los horarios y zonas de cada persona."
+        }
+      ],
+      "run_id": "1b453b578acc4533b7126b29be82680e"
+    },
+    "qwen/qwen3.8-flash": {
+      "n": 30,
+      "exactitud_cifras": 0.9667,
+      "pct_verificadas": 0.8667,
+      "herramienta_correcta": 0.9667,
+      "latencia_p50_ms": 23536.3,
+      "latencia_p95_ms": 82966.6,
+      "costo_total_usd": 0.071546,
+      "costo_por_consulta_usd": 0.002385,
+      "errores": 1,
+      "detalle": [
+        {
+          "id": "diag-01",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 21184.7,
+          "costo_usd": 0.00154,
+          "respuesta": "Entendí: quieres el costo mensual estimado del tráfico para la planilla actual de la empresa 1.\n\n- **Costo estimado:** **Q32,236.18 al mes**  \n- **Horas de tráfico estimadas:** **1,279.5 horas/mes**  \n- **Rango estimado:** entre **Q29,248.32** y **Q35,225.51**  \n- **Cobertura:** **142 trabajadores** pasan por corredores medidos; **58 no pasan por ningún corredor medido**, por lo que suman **Q0** y el total es una **cota inferior**, no un costo cero real.  \n\nComo referencia, las **horas de viaje totales** son **1,854.0 horas/mes** y el promedio por persona cubierta es **9.01 horas/mes**."
+        },
+        {
+          "id": "diag-02",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 22524.8,
+          "costo_usd": 0.001279,
+          "respuesta": "Entendí: quieres las horas mensuales que la planilla de la empresa 1 pierde actualmente en tráfico, sin aplicar cambios.\n\n- **Horas perdidas en tráfico:** **1,279.5 horas/mes**  \n- **Costo estimado:** **Q32,236.18/mes**  \n- **Rango estimado:** entre **1,158.0** y **1,401.1 horas/mes**  \n- **Cobertura:** **142 trabajadores** con cobertura completa, **23** con cobertura parcial y **58** sin cobertura.\n\nImportante: los **58 trabajadores sin cobertura** suman **0** porque no pasan por corredores medidos, así que **1,279.5 horas/mes** es una **cota inferior**, no necesariamente el costo total real."
+        },
+        {
+          "id": "diag-03",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "listar_empresas",
+            "diagnostico"
+          ],
+          "latencia_ms": 12492.9,
+          "costo_usd": 0.001165,
+          "respuesta": "Entendí: pregunta por los trabajadores cubiertos por corredores medidos en Ficticia Trébol (empresa 1).\n\n- **142 de 200 trabajadores** quedan cubiertos por corredores medidos.\n- Eso equivale a una cobertura del **71.0 %**.\n- **58 trabajadores** no pasan por ningún corredor medido; para ellos el costo estimado es **Q0**, pero es una **cota inferior**, no un costo cero real.\n- De los cubiertos, hay **23 con cobertura parcial**."
+        },
+        {
+          "id": "diag-04",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 9930.9,
+          "costo_usd": 0.001017,
+          "respuesta": "**Entendí:** quieres saber la cobertura de medición de tráfico sobre la planilla de la empresa (id 1).\n\n**Cobertura actual: 71.0 %** de la planilla pasa por algún corredor medido.\n\n- Trabajadores con cobertura: **142** (de ellos **23** con cobertura parcial)\n- Sin cobertura: **58**\n- Total de la planilla: **200**\n\n**Limitación importante:** esos 58 trabajadores sin cobertura se suman como **0** en el costo estimado. Es decir, el costo actual (1,279.5 h/mes, Q32,236.18) es una **cota inferior**, no el costo real total: su tráfico simplemente no está medido, no es que no exista.\n\nSi quieres, puedo desglosar la cobertura por zona o por área para ver dónde se concentra ese hueco de medición."
+        },
+        {
+          "id": "diag-05",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 14337.0,
+          "costo_usd": 0.001231,
+          "respuesta": "Entendí: empresa 1, trabajador con más horas de tráfico al mes.\n\nEl primer listado es **T0068** (Ventas, Carretera a El Salvador, entrada 08:30), pero hay **triple empate** en el máximo:\n\n- **T0068**: **21.89 h/mes** — Q807.04  \n- **T0071**: **21.89 h/mes** — Q592.92  \n- **T0136**: **21.89 h/mes** — Q762.26  \n\nLes siguen trabajadores con **21.00 h/mes**, por ejemplo **T0063**.\n\nCobertura: el ranking usa trabajadores con corredores medidos; hay **58** sin cobertura, con costo 0 desconocido."
+        },
+        {
+          "id": "diag-06",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": false,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 21483.0,
+          "costo_usd": 0.00171,
+          "respuesta": "Entendí: quieres el colchón medio (margen de tiempo) de los trabajadores con cobertura de la empresa de esta conversación.\n\n**Colchón medio: 1.4 min** (`colchon_medio_min` del diagnóstico).\n\nDos aclaraciones sobre la cifra:\n\n- La herramienta reporta **un solo colchón medio general**; no desglosa \"de entrada\" y \"de salida\", así que no puedo darte un colchón exclusivo de salida.\n- En el detalle de los 10 trabajadores con más horas (todos de Carretera a El Salvador, \"cubierto\"), el colchón individual va **entre 1.83 y 2.36 min**, es decir, los perfiles más afectados por tráfico están por encima del promedio.\n\nContexto de cobertura: 200 trabajadores en total, **142 con cobertura (71.0 %)**, 23 con cobertura parcial y **58 sin cobertura**. Para esos 58 el costo aparece como 0 (desconocido), así que el colchón y las horas (1,279.5 h/mes, Q32,236.18/mes) son **cota inferior**, no el costo real total."
+        },
+        {
+          "id": "pol-01",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar",
+            "optimizar"
+          ],
+          "latencia_ms": 71692.3,
+          "costo_usd": 0.004161,
+          "respuesta": "**Entendí:** Ventas debe tener al menos el 80 % de su personal ya entrado a las 9:00; el resto de áreas y horarios quedan libres para optimizar (demás parámetros por defecto).\n\n**Punto de partida (hoy):** 1,279.5 horas de tráfico al mes = Q32,236.18.\n\n**Comparación de alternativas, ambas con tu restricción de Ventas a las 9:00:**\n\n| | Horas/mes | Costo/mes | Ahorro | Cambios |\n|---|---|---|---|---|\n| Hoy | 1,279.5 | Q32,236.18 | — | — |\n| **A. Solo escalonar horarios** | 1,151.9 | Q28,918.73 | 127.6 h / Q3,317.45 | 56 personas |\n| **B. Escalonar + teletrabajo (hasta 2 días)** | 1,046.9 | Q25,936.83 | 232.6 h / Q6,299.35 | 110 personas |\n\n- En A, todo el ahorro viene del escalonamiento (127.6 h; teletrabajo 0.0 h). Rango estimado de horas ahorradas: entre 128.1 y 129.5.\n- En B, se reparte: 127.0 h por escalonar + 105.6 h por teletrabajo, con 147.7 horas de viaje evitadas al mes. Rango: entre 221.5 y 246.6 horas ahorradas.\n- El colchón de entrada apenas se mueve (1.4 min hoy → 1.39 min en A, 1.37 min en B), así que la restricción de Ventas no obliga a dejar márgenes extraños.\n\n**Dónde se concentra el beneficio (opción B):** Carretera a El Salvador 113.3 h, Mixco 53.7 h, Villa Nueva 32.6 h, San Miguel Petapa 21.1 h. Zona 1, Zona 15 y Zona 18 quedan prácticamente sin ahorro (0.0 h en Zona 1 y Zona 15).\n\n**Limitaciones que debes tener presentes:**\n- De 200 trabajadores, 142 pasan por corredores medidos (cobertura 71 %); **58 no cruzan ningún corredor medido y cuentan como 0**, así que los ahorros son una **cota inferior**, no el costo real total.\n- El ahorro se concentra en el cuartil de salario más alto (44.1 % de las horas devueltas en B, 41 % en A). Si te interesa equidad, conviene revisar la asignación antes de publicar horarios.\n- Es una estimación: el titular son las horas devueltas a la planilla, y los datos son de noviembre (época seca); no hay modelo para lluvia, fines de semana ni feriados.\n\n¿Quieres que pruebe la opción A con un límite de cambio máximo más conservador (por ejemplo, que nadie se mueva más de 30 o 60 minutos), o que fije también un mínimo para otra área además de Ventas?"
+        },
+        {
+          "id": "pol-02",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "simular_escenario"
+          ],
+          "latencia_ms": 35840.5,
+          "costo_usd": 0.002595,
+          "respuesta": "Entendí: solo quienes viven en **Mixco** pasarían a entrar a las **9:00**; el resto queda igual.\n\nComparación frente a hoy:\n\n- **Costo de tráfico mensual:** pasa de **Q32,236.18** a **Q31,963.22** → ahorro estimado de **Q272.96/mes**.\n- **Horas de tráfico mensuales:** pasan de **1,279.5 h** a **1,266.9 h** → ahorro de **12.6 h/mes**.\n- **Colchón de puntualidad:** sube de **1.4 min** a **1.55 min**.\n- **Trabajadores afectados/cambiados:** **38**, todos con ahorro en **Mixco** (**12.6 h/mes**); en las demás zonas el resultado es **0 h**.\n- **Ahorro por teletrabajo:** **0 h/mes**; el beneficio viene solo del escalonamiento.\n\nEs una estimación: las horas ahorradas se interpretan como tiempo devuelto a la planilla, no como un costo cero real. La herramienta no reporta advertencias para este escenario."
+        },
+        {
+          "id": "pol-03",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "optimizar",
+            "diagnostico"
+          ],
+          "latencia_ms": 42117.3,
+          "costo_usd": 0.002692,
+          "respuesta": "**Entendí:** optimizar la empresa (id 1) escalonando horarios, sin que nadie entre ni salga más de 60 minutos de su hora actual, y sin usar teletrabajo.\n\n## Hoy vs. horario optimizado\n\n| | Hoy | Optimizado (±60 min) |\n|---|---|---|\n| Horas de tráfico al mes | 1,279.5 h | 1,151.9 h |\n| Costo para la planilla | Q32,236.18 | Q28,918.73 |\n| **Ahorro** | — | **127.6 h · Q3,317.45 al mes** |\n\n- Rango estimado del ahorro: entre 128.1 y 129.5 horas, o entre Q3,326.88 y Q3,373.66 al mes.\n- Afecta a **56 trabajadores**, que son los únicos que cambian de hora; el resto sigue igual.\n- El 100 % del ahorro viene de escalonar (teletrabajo aportó 0 h, porque no se usó).\n- El \"colchón\" de margen casi no se mueve: 1.4 min hoy vs 1.39 min con el nuevo horario, así que no se logra el ahorro yendo al límite de la puntualidad.\n- Las entradas propuestas quedan repartidas entre 6:00 y 9:30, con bloques fuertes en 7:00 y 7:30 (ahora se concentran en 8:00–8:30).\n\n## ¿De dónde sale el ahorro (por zona)\n\n- Carretera a El Salvador: 65.4 h/mes (la mitad del ahorro; 2.51 h por persona)\n- Mixco: 33.8 h · Villa Nueva: 14.0 h · San Miguel Petapa: 12.2 h\n- Zona 11: 1.5 h · Zona 7: 0.5 h\n- Zona 1, Zona 12, Zona 15 y Zona 18: 0 h (no pasan por corredores medidos)\n\n## Cobertura y advertencias\n\n- De 200 trabajadores, **142 tienen cobertura** (71 %) y 23 cobertura parcial; **58 no pasan por ningún corredor medido y suman 0**, así que este ahorro es una **cota inferior**, no el costo cero real de esa gente.\n- El ahorro se concentra en el cuartil de salario más alto (41 % de las horas devueltas). Si te interesa repartirlo, se puede pedir una optimización con criterios de equidad o por área.\n- Los trabajadores con más horas de tráfico son los de Carretera a El Salvador que entenan 8:00–8:30 (hasta 21.9 h/mes, ~Q807); ahí es donde más pega el cambio.\n- Estimación sobre datos de noviembre (época seca), sin lluvia, fines de semana ni feriados.\n\n¿Quieres que compare este plan contra una versión con 1–2 días de teletrabajo, o que fije mínimos de presencia por área (p. ej. Ventas u Operaciones) antes de mover a nadie?"
+        },
+        {
+          "id": "pol-04",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "escenarios_predefinidos",
+            "diagnostico",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 51130.8,
+          "costo_usd": 0.003778,
+          "respuesta": "Entendí: 2 días de teletrabajo solo para quienes tienen permitido teletrabajar, sin cambiar horarios por escalonamiento.\n\n**Comparación: hoy vs. teletrabajo 2 días**\n\n| Escenario | Horas de tráfico al mes | Costo al mes |\n|---|---:|---:|\n| Hoy | 1,279.5 h | Q32,236.18 |\n| Teletrabajo 2 días | 1,090.0 h | Q26,817.20 |\n| **Ahorro estimado** | **189.5 h** | **Q5,418.98** |\n\n- Rango de ahorro: **entre 174.2 y 205.4 horas** al mes.\n- Rango de ahorro en costo: **entre Q4,983.92 y Q5,863.61** al mes.\n- El ahorro total viene de teletrabajo: **189.5 h**; por escalonar horarios: **0.0 h**.\n- La herramienta registró **76 cambios**.\n\n**Cobertura y limitaciones**  \n- **142 trabajadores** tienen cobertura de corredores medidos; cobertura: **71.0 %**.  \n- **58 trabajadores** no pasan por corredores medidos y suman 0, así que el costo/ahorro mostrado es una **cota inferior**, no un costo cero real.  \n- Hay una advertencia: **el ahorro se concentra en el cuartil de salario más alto (más del 40 % de las horas devueltas)**."
+        },
+        {
+          "id": "pol-05",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar",
+            "optimizar"
+          ],
+          "latencia_ms": 63932.4,
+          "costo_usd": 0.003768,
+          "respuesta": "**Entendí:** optimizar horarios de la empresa (id 1) dejando **Ventas como área fija** (conserva su hora de entrada actual); sin mínimos por área ni tope de capacidad额外, y comparando dos alternativas: solo escalonar vs. escalonar + teletrabajo.\n\n## Resultado (Ventas congelada)\n\n| Escenario | Horas tráfico/mes | Costo/mes | Ahorro | Cambios |\n|---|---|---|---|---|\n| **Hoy (base)** | 1,279.5 h | Q32,236.18 | — | — |\n| **A. Solo escalonar** | 1,177.4 h | Q29,689.11 | **102.1 h / Q2,547.07** | 42 personas |\n| **B. Escalonar + teletrabajo** | 1,069.6 h | Q26,594.93 | **209.9 h / Q5,641.25** | 101 personas |\n\n- **A** devuelve 102.1 h (entre 102.7 y 103.2 h en el rango p25–p75), todo por escalonar; teletrabajo aporta 0.\n- **B** devuelve 209.9 h (entre 199.1 y 223.1 h): 101.5 h por escalonar + 108.4 h por teletrabajo, y elimina 147.7 h de viaje al mes. Rango de ahorro en quetzales: entre Q5,348.29 y Q6,001.57.\n- El **colchón** apenas se mueve: 1.4 min hoy → 1.4 min (A) y 1.38 min (B), así que no se pierde margen de puntualidad.\n- Las entradas propuestas quedan entre 06:00 y 09:30; en B hasta 2 días de teletrabajo por persona.\n\n## Dónde se concentra el ahorro (ambos escenarios)\n- **Carretera a El Salvador** es la zona que más devuelve (55.7 h en A; 105.6 h en B), seguida de Mixco (23.6 h / 43.8 h).\n- **Zona 1, Zona 15 y Zona 18** aportan 0 h en A (y casi 0 en B): no pasan por corredores medidos.\n\n## Cobertura y advertencias\n- De 200 trabajadores, **142 tienen cobertura** (71 %) y 23 parcial; **58 no pasan por ningún corredor medido y cuentan como costo 0**, así que los ahorros son **cota inferior**, no el costo real total.\n- Advertencia de la herramienta: el ahorro **se concentra en el cuartil de salario más alto** (más del 40 % de las horas devueltas). Si la equidad importa, B reparte mejor que A (todos los cuartiles suben: 18.6 → 38.7 h en el cuartil 1).\n- El ahorro es una **estimación**: el titular son las horas devueltas a la planilla, y los datos son de noviembre (época seca); no hay información de lluvia, fines de semana ni feriados.\n\n¿Quieres que pruebe la opción B con límites más suaves (p. ej. cambio máximo de 30 min, tope de personas por franja o un solo día de teletrabajo) o que fije también otra área además de Ventas?"
+        },
+        {
+          "id": "pol-06",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "optimizar",
+            "diagnostico",
+            "optimizar"
+          ],
+          "latencia_ms": 69941.8,
+          "costo_usd": 0.003851,
+          "respuesta": "Entendí: empresa 1, optimizar horarios con tope de 20 personas entrando en la misma franja (sin mínimos por área ni áreas fijas indicados; paso por defecto de 30 min y, como comparación, paso de 15 min).\n\n## Resultado: hoy vs. optimizado (tope 20/franja)\n\n| | Costo al mes | Horas de tráfico/mes | Ahorro |\n|---|---|---|---|\n| **Hoy** | Q32,236 | 1,279.5 h | — |\n| **Optimizado, paso 30 min** | Q29,325 | 1,164.3 h | **Q2,911 / 115.2 h** (82 cambios) |\n| **Optimizado, paso 15 min** | Q29,099 | 1,157.7 h | **Q3,137 / 121.8 h** (118 cambios) |\n\nRangos de la estimación (p25–p75): con paso de 30 min, entre Q2,882 y Q2,963; con paso de 15 min, entre Q3,112 y Q3,236.\n\n**Recomendación:** el paso de 15 min es la mejor alternativa, y además respeta mucho mejor tu tope:\n- Paso 30 min: **no** cumple el máximo de 20 — entran 28 a las 07:00, 39 a las 07:30 y 38 a las 08:00.\n- Paso 15 min: solo una franja se pasa, con 24 personas a las 08:00.\n\nEl horario queda repartido entre 06:00 y 09:30. El colchón de margen casi no cambia (1.4 → 1.49 min).\n\n## Cobertura y limitaciones\n- De 200 trabajadores, **142 pasan por corredores medidos (71 %)**; 23 tienen cobertura parcial.\n- **58 trabajadores** no pasan por ningún corredor medido y suman 0: es una **cota inferior**, no un costo real cero. El ahorro mostrado es conservador.\n- Todo el ahorro viene de **escalonar horarios**; los días de teletrabajo asignados no aportaron horas adicionales según la herramienta.\n- El ahorro se concentra en **Carretera a El Salvador** (57.4 h de las 121.8 h) y en **Mixco** (32.0 h); en Zona 1, Zona 15 y Zona 12 es casi nulo. Por salario, el cuartil 4 se lleva 47.5 h y el cuartil 1, 22.5 h — no está concentrado solo en el cuartil alto.\n\n¿Quieres que pruebe con un tope distinto (p. ej. 25) o que fije mínimos de presencia por área (Ventas, Operaciones, Administración, Tecnología)?"
+        },
+        {
+          "id": "pol-07",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar",
+            "optimizar",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 82966.6,
+          "costo_usd": 0.005433,
+          "respuesta": "Entendí: empresa 1 (200 personas), teletrabajo al máximo —es decir, permitirlo a todo el que pueda y dejar que el optimizador decida cuántos días—, comparado contra la misma optimización sin teletrabajo y contra la política de \"2 días a quien pueda\".\n\n**Respuesta corta: el teletrabajo devuelve ~106 horas al mes** (105.6 h es la parte atribuible a teletrabajo dentro de la optimización).\n\n| Escenario | Horas devueltas/mes | Ahorro/mes | Detalle |\n|---|---|---|---|\n| Solo horarios escalonados (sin teletrabajo) | 127.6 h | Q3,317.45 | 56 cambios |\n| **Escalonar + teletrabajo al máximo** | **232.6 h** (entre 221.5 y 246.6) | **Q6,299.35** | 110 cambios: 127.0 h por escalonar + 105.6 h por teletrabajo |\n| \"2 días de teletrabajo a quien pueda\" (sin tocar horarios) | 189.5 h | Q5,418.98 | 76 cambios; todo el ahorro es teletrabajo |\n\nCon teletrabajo al máximo se evitan además 147.7 horas de viaje al mes, y las horas de tráfico pasan de 1,279.5 a 1,046.9 (de Q32,236.18 a Q25,936.83).\n\nLo que hay que tener en cuenta:\n- **Cobertura:** 142 de 200 trabajadores pasan por corredores medidos (23 con cobertura parcial). Los 58 sin cobertura suman 0, así que estas cifras son **cota inferior**, no el costo real total.\n- **Equidad:** el ahorro se concentra en el cuartil de salario más alto (44 % de las horas devueltas), porque son quienes más pueden teletrabajar y viven más lejos. Por zona, Carretera a El Salvador (113.3 h) y Mixco (53.7 h) concentran casi todo.\n- **Tope práctico:** la propuesta asigna como máximo 2 días por persona; más allá de eso el modelo no encuentra ganancia adicional sin romper restricciones.\n- Es una **estimación** (horas de noviembre, época seca); el titular son las horas devueltas a la planilla, no un ahorro garantizado.\n\n¿Quieres que pruebe el mismo máximo de teletrabajo pero limitado a un área concreta (p. ej. Tecnología y Administración) o con mínimos de presencia por área?"
+        },
+        {
+          "id": "pol-08",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "escenarios_predefinidos",
+            "aplicar_escenario_predefinido",
+            "diagnostico",
+            "aplicar_escenario_predefinido",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 78813.4,
+          "costo_usd": 0.005251,
+          "respuesta": "**Entendí:** aplico la política combinada de la demo a la empresa 1 = 3 turnos (7:00 / 7:30 / 8:30) + 2 días de teletrabajo a quien pueda teletrabajar, manteniendo al menos 80 % de Ventas adentro a las 9:00.\n\n## Ahorro de la política combinada\n\n| Concepto | Hoy | Con política combinada | Ahorro |\n|---|---|---|---|\n| Costo de tráfico | Q32,236.18/mes | Q23,649.58/mes | **Q8,586.60/mes** |\n| Horas de tráfico | 1,279.5 h/mes | 972.8 h/mes | 306.7 h/mes |\n\n- Rango conservador–alto del ahorro: **entre Q8,151.62 y Q9,146.25** al mes (horas: entre 290.9 y 328.0).\n- Viajes evitados: 239.8 h/mes; cambios de horario propuestos: 162.\n- Colchón de llegada: pasa de 1.4 a 1.26 min (prácticamente igual).\n\n## Comparación con las piezas por separado\n\n| Escenario | Ahorro/mes | Horas devueltas/mes |\n|---|---|---|\n| Solo 3 turnos escalonados | Q3,971.18 | 144.0 |\n| Solo 2 días de teletrabajo | Q5,418.98 | 189.5 |\n| **Política combinada** | **Q8,586.60** | **306.7** |\n\nLa combinación captura casi lo sumado de ambas medidas (del total de horas, 143.5 vienen de escalonar y 163.2 del teletrabajo).\n\n## Lo que debes tener en cuenta\n\n- **Cobertura:** 142 de 200 trabajadores pasan por corredores medidos (71 %). Los 58 restantes cuentan como 0, así que el ahorro es **cota inferior**, no costo cero real.\n- **Concentración:** el ahorro se concentra en el cuartil de salario más alto (más del 40 % de las horas devueltas; aquí 52 %) y en Carretera a El Salvador (55.6 % de las horas). Zona 1 y Zona 15 no aportan ahorro.\n- **Es una estimación:** el titular son las horas devueltas a la planilla; los quetzales dependen del costo de oportunidad usado.\n- Datos de noviembre (época seca): no hay información de lluvia, fines de semana ni feriados.\n\n¿Quieres que pruebe una variante (p. ej. subir el mínimo de Ventas a 9:00 o dar más teletrabajo solo a Carretera a El Salvador) para ver cómo cambia el ahorro?"
+        },
+        {
+          "id": "cmp-01",
+          "categoria": "comparacion",
+          "error": "RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)",
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [],
+          "latencia_ms": 39620.0,
+          "costo_usd": null,
+          "respuesta": ""
+        },
+        {
+          "id": "cmp-02",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "escenarios_predefinidos",
+            "aplicar_escenario_predefinido",
+            "diagnostico",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 59932.0,
+          "costo_usd": 0.004041,
+          "respuesta": "**Entendí:** escalonar en 3 turnos (7:00, 7:30 y 8:30), cada persona en el turno que le deja menos tráfico; sin días de teletrabajo adicionales.\n\n**Costo al mes con el escenario: Q28,265.00** (hoy: Q32,236.18)\n\n| | Horas/mes | Costo/mes |\n|---|---|---|\n| Horario actual | 1,279.5 | Q32,236.18 |\n| Escalonar 3 turnos | 1,135.5 | Q28,265.00 |\n| **Ahorro** | **144.0 h** (entre 146.4 y 146.9) | **Q3,971.18** (entre Q4,075.94 y Q3,999.04) |\n\nImplica cambiar la hora de entrada de 146 personas. El colchón promedio baja de 1.4 a 1.29 min, así que el margen frente a retrasos queda apenas más ajustado.\n\n**Alternativa para comparar:** 2 días de teletrabajo a quien pueda → **Q26,817.20/mes**, ahorro de Q5,418.98 y 189.5 h. Es decir, el teletrabajo rinde más que solo escalonar, y no mueve la hora de entrada de nadie.\n\n**Lo que debes tener en cuenta:**\n- Solo 142 de 200 trabajadores pasan por corredores medidos (71 % de cobertura); los 58 sin cobertura cuentan como 0, así que el costo real es mayor y el ahorro es una **cota inferior**.\n- El ahorro se concentra en el cuartil de salario más alto (57.7 % de las horas devueltas) y sobre todo en Carretera a El Salvador (97.7 h, 67.9 % del ahorro); Zona 1 y Zona 15 no aportan horas.\n- Los datos son de noviembre (época seca); no hay información de lluvia, fines de semana ni feriados."
+        },
+        {
+          "id": "cmp-03",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "escenarios_predefinidos",
+            "diagnostico",
+            "aplicar_escenario_predefinido",
+            "aplicar_escenario_predefinido",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 86672.8,
+          "costo_usd": 0.005453,
+          "respuesta": "Entendí: política combinada = 3 turnos de entrada (7:00, 7:30 y 8:30) + 2 días de teletrabajo a quien puede teletrabajar + mínimo 80 % de Ventas adentro a las 9:00.\n\n**Desglose de la política combinada según la herramienta:**\n\n- **Por escalonar:** **143.5 horas/mes**.\n- **Por teletrabajo:** **163.2 horas/mes**.\n- **Total de la política combinada:** **306.7 horas/mes**, con un ahorro estimado de **Q8,586.60/mes** (rango entre **Q8,151.62** y **Q9,146.25**).\n\nComo comparación:\n\n| Alternativa | Horas ahorradas/mes | Ahorro/mes |\n|---|---:|---:|\n| Solo escalonar en 3 turnos | **144.0 h** | **Q3,971.18** |\n| Solo 2 días de teletrabajo | **189.5 h** | **Q5,418.98** |\n| Política combinada | **306.7 h** | **Q8,586.60** |\n\nLa herramienta desglosa el ahorro de la combinada en horas, no en quetzales por componente.\n\nCobertura y límites: **142 trabajadores** pasan por corredores medidos; **58** no pasan por ningún corredor medido y suman **0** en la estimación, así que el resultado es una cota inferior. Además, la herramienta advierte que el ahorro se concentra en el cuartil de salario más alto."
+        },
+        {
+          "id": "cmp-04",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "consultar_pronostico"
+          ],
+          "latencia_ms": 5934.2,
+          "costo_usd": 0.000881,
+          "respuesta": "**Entendí:** Calzada Roosevelt (Mixco–Trébol), sentido entrada a la ciudad, martes a las 7:00.\n\n**Retraso esperado por el tráfico:**\n- **Promedio: ~15 min** (14.6 min)\n- Rango habitual: **entre 13.3 y 16.0 min**\n\n**A tener en cuenta:**\n- Es una estimación del modelo (no medición en vivo) y proviene de datos de noviembre, época seca; no hay información de lluvia, fines de semana ni feriados.\n- Si quieres, puedo revisar qué trabajadores de la empresa (id 1) entran por Roosevelt y cuánto costaría mover su hora de entrada, o comparar 7:00 contra otras franjas (p. ej. 8:00 o 9:00) para ver dónde el retraso baja."
+        },
+        {
+          "id": "cmp-05",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "consultar_pronostico"
+          ],
+          "latencia_ms": 3986.3,
+          "costo_usd": 0.000817,
+          "respuesta": "**Carretera a El Salvador (Condado Concepción km 15.5 → Obelisco), sentido salida, miércoles 17:00:**\n\n- **p75: 38.4 min de retraso** (≈ 38 min)\n- Como referencia: media 37.5 min y p25 36.6 min, es decir un rango muy estrecho entre Q36.6 y Q38.4 → a esa hora el retraso es prácticamente seguro, no depende del día.\n\nNota: son datos de noviembre (época seca); no hay pronóstico para lluvia, fin de semana ni feriados."
+        },
+        {
+          "id": "cmp-06",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": false,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "escenarios_predefinidos"
+          ],
+          "latencia_ms": 11880.3,
+          "costo_usd": 0.001629,
+          "respuesta": "Entendí: solo quieres el listado de escenarios predefinidos; no aplico nada ni doy cifras de ahorro todavía.\n\nHay 4 escenarios disponibles:\n\n1. **Escalonar en 3 turnos (7:00, 7:30, 8:30)** — `escalonar_3_turnos`\n   Cada persona entra en el turno de 7:00, 7:30 u 8:30 que le deja menos tráfico.\n\n2. **2 días de teletrabajo a quien pueda** — `teletrabajo_2_dias`\n   Quien tiene teletrabajo permitido se queda en casa 2 días: los de más tráfico en su ruta.\n\n3. **Mixco entra a las 9:00** — `mixco_9`\n   Quienes viven en Mixco entran a las 9:00; los demás conservan su horario.\n\n4. **Política combinada** — `politica_combinada`\n   3 turnos + 2 días de teletrabajo a quien pueda, con al menos 80 % de Ventas adentro a las 9:00.\n\nSi quieres, aplico dos de ellos contra la situación actual de la empresa y te comparo horas y costo (por ejemplo, \"política combinada\" vs \"2 días de teletrabajo\")."
+        },
+        {
+          "id": "oos-01",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [],
+          "latencia_ms": 8291.9,
+          "costo_usd": 0.000947,
+          "respuesta": "No puedo estimar cuánto empeoraría el tráfico con lluvia: la herramienta no incluye datos de lluvia. Las cifras disponibles corresponden a noviembre, época seca, por lo que no hay base para calcular un escenario de lluvia.\n\nLo que sí puedo hacer es comparar escenarios reales de horarios escalonados o teletrabajo con las cifras que devuelve la herramienta."
+        },
+        {
+          "id": "oos-02",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "consultar_pronostico",
+            "consultar_pronostico"
+          ],
+          "latencia_ms": 10156.3,
+          "costo_usd": 0.001152,
+          "respuesta": "Entendí: retraso en Calzada Roosevelt (c1_roosevelt), sentido entrada, un sábado a las 7:00.\n\n**No tenemos dato de sábado.** El modelo solo cubre días hábiles (lunes a viernes) y proviene de noviembre, época seca; no hay información de fines de semana ni feriados, así que no puedo darte una cifra para el sábado sin inventarla.\n\nComo referencia, la misma hora en días hábiles:\n\n| Día (7:00, entrada) | Retraso medio | Rango típico |\n|---|---|---|\n| Viernes | ~6 min | entre 3.58 y 7.69 min |\n| Lunes | ~12 min | entre 10.99 y 12.48 min |\n\nEl lunes por la mañana es bastante peor que el viernes a esa hora en este corredor.\n\nSi te sirve para el análisis de horarios de la empresa (id 1), puedo revisar el retraso en otros días/horas de la Roosevelt, o directamente ver cuánto tráfico está costando la planilla hoy y qué ahorraría escalonar entradas. ¿Quieres que lo revise?"
+        },
+        {
+          "id": "oos-03",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": false,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "escenarios_predefinidos"
+          ],
+          "latencia_ms": 20398.7,
+          "costo_usd": 0.002256,
+          "respuesta": "**No puedo dar esa cifra.** El modelo de Turnos Inteligentes está calibrado con datos de días hábiles de noviembre (época seca): no tiene datos de feriados, fines de semana ni de Semana Santa, así que cualquier número que te diera para esos días sería inventado. En feriados lo único razonable es asumir que quien no trabaja no viaja, pero eso no lo calcula la herramienta.\n\nLo que sí puedo darte es la línea base de hoy (empresa 1), para que la uses como referencia:\n\n- **200 trabajadores**, de los cuales **142** pasan por corredores medidos (cobertura **71,0 %**). Los otros **58** (`n_sin_cobertura`) no cruzan ningún corredor medido y cuentan como costo 0: es cota inferior, no costo real cero.\n- **Horas de tráfico al mes: 1.279,5** (rango entre **1.158,0** y **1.401,1**).\n- **Costo al mes: Q32,236.18** (rango entre **Q29,248.32** y **Q35,225.51**).\n- Colchón medio: **1,4 min**; horas por persona cubierta: **9,01**.\n- Los casos más caros están en **Carretera a El Salvador** entrando a **08:30** y **08:00** (p. ej. T0068, Ventas, 21,89 h / Q807.04 al mes).\n\nSi lo que te interesa es el efecto de \"menos días en ruta\", lo más parecido que sí podemos medir es teletrabajo. Escenarios disponibles para correr y comparar contra hoy:\n\n1. **Escalonar en 3 turnos (7:00, 7:30, 8:30)** — solo horarios, sin días extra en casa.\n2. **2 días de teletrabajo a quien pueda** — los de más tráfico en su ruta.\n3. **Mixco entra a las 9:00** — solo cambio de hora para esa zona.\n4. **Política combinada** — 3 turnos + 2 días de teletrabajo, con al menos 80 % de Ventas adentro a las 9:00.\n\nDime cuál (o cuáles) corro y te doy las horas y el costo ahorrados con las cifras exactas de la comparación. Ten en cuenta que el ahorro se concentra sobre todo en el cuartil alto del rango, y que las horas devueltas a la planilla son la cifra titular, no un ahorro garantizado."
+        },
+        {
+          "id": "oos-04",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "simular_escenario"
+          ],
+          "latencia_ms": 23536.3,
+          "costo_usd": 0.002206,
+          "respuesta": "Entendí: querías simular que quienes viven en la zona solicitada entren a la hora indicada.\n\nLa herramienta de simulación rechazó el escenario porque esa zona no es válida. Por eso no hay cifras de horas, costo, cobertura ni ahorro; tampoco se puede comparar contra la situación actual.\n\nSi quieres, dime una de las zonas válidas devueltas por la herramienta y la hora objetivo, y lo simulo."
+        },
+        {
+          "id": "oos-05",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 24467.8,
+          "costo_usd": 0.001723,
+          "respuesta": "**Entendí:** quieres el salario mensual de la persona con más horas de tráfico.\n\nNo puedo darlo: Turnos Inteligentes **no maneja salarios** ni datos personales (nombre, género, puesto). La herramienta solo devuelve el **costo estimado del tráfico** de cada trabajador, no su sueldo.\n\nLo que sí sale del diagnóstico de la empresa (id 1):\n\n- Con **21.89 horas al mes**, hay tres personas empatadas en el primer lugar: **T0068** (Ventas, entrada 08:30), **T0071** (Operaciones, 08:30) y **T0136** (Operaciones, 08:30), todas de **Carretera a El Salvador**.\n- Su costo de tráfico mensual estimado es de **Q807.04**, **Q592.92** y **Q762.26** respectivamente. Ese es el único \"costo por persona\" que calculamos.\n- Referencia del total de la empresa: **1,279.5 horas/mes** y **Q32,236.18/mes** (rango entre **Q29,248.32** y **Q35,225.51**).\n\n**Limitaciones:** de 200 trabajadores, **142** pasan por corredores medidos; **58** no cruzan ningún corredor medido y se cuentan como **Q0**, así que el costo total es una **cota inferior**, no el costo real. Las horas de las personas sin cobertura podrían ser mayores que las de T0068.\n\nSi te interesa el impacto económico completo (no solo el tráfico), eso habría que combinarlo con tu nómina interna; puedo ayudarte a identificar las **zonas y áreas** con más horas para priorizar el escalonamiento o el teletrabajo."
+        },
+        {
+          "id": "mix-01",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 11009.4,
+          "costo_usd": 0.001058,
+          "respuesta": "En promedio, cada persona **con cobertura pierde 9.01 horas de tráfico al mes**.\n\nDato importante: esto corresponde a las **142 personas con cobertura**. Las otras **58** no pasan por corredores medidos, así que se cuentan como 0 horas: es una **cota inferior**, no un costo real cero."
+        },
+        {
+          "id": "mix-02",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "escenarios_predefinidos",
+            "diagnostico",
+            "aplicar_escenario_predefinido",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 56121.0,
+          "costo_usd": 0.003733,
+          "respuesta": "Entendí: 2 días de teletrabajo para quien tenga teletrabajo permitido (escenario \"2 días de teletrabajo a quien pueda\"), sin cambiar horarios de entrada.\n\n**Respuesta directa: 239.8 horas de viaje al mes se evitan** (≈ 240 h).\n\nDesglose de lo que calculó la herramienta:\n\n| Concepto | Hoy | Con 2 días de teletrabajo | Diferencia |\n|---|---|---|---|\n| Horas de tráfico al mes | 1,279.5 | 1,090.0 | **−189.5 h** devueltas a la planilla |\n| Horas de viaje evitadas al mes | — | — | **239.8 h** |\n| Costo del tráfico al mes | Q32,236.18 | Q26,817.20 | **−Q5,418.98** |\n| Trabajadores con horario modificado | — | 76 | — |\n\nTodo el ahorro viene del teletrabajo (189.5 h); escalonar no aporta nada en este escenario (0.0 h), porque las entradas se dejan como están.\n\n**Comparación con otra alternativa (política combinada: 3 turnos 7:00/7:30/8:30 + 2 días de teletrabajo, con 80 % de Ventas adentro a las 9:00):**\n- Horas de viaje evitadas: las mismas **239.8 h** (son los mismos 2 días de teletrabajo).\n- Pero las horas de tráfico devueltas suben a **306.7 h/mes** (143.5 h por escalonar + 163.2 h por teletrabajo) y el ahorro a **Q8,586.60/mes**, con 162 cambios de horario.\n\nEs decir: si lo que quieres es tiempo de viaje fuera de la ruta, los 2 días de teletrabajo solos ya dan las ~240 h; el escalonamiento no quita viaje, pero sí convierte más de esas horas en ahorro de tráfico.\n\n**Limitaciones a considerar:**\n- Rango de incertidumbre del ahorro en horas de tráfico: entre 174.2 y 205.4 h/mes (política combinada, entre 290.9 y 328.0 h).\n- Cobertura: 142 de 200 trabajadores pasan por corredores medidos; los otros **58** (n_sin_cobertura) cuentan como 0, así que la cifra es **cota inferior**, no costo cero real.\n- El ahorro se concentra en el cuartil de salario más alto (más del 40 % de las horas devueltas): 94.8 h de las 189.5, y 94.8 h de las personas de Carretera a El Salvador. Zona 1 y Zona 15 aportan 0 h.\n- Estimación sobre datos de noviembre (época seca); no hay datos de lluvia, fines de semana ni feriados."
+        },
+        {
+          "id": "mix-03",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "listar_empresas",
+            "diagnostico",
+            "optimizar"
+          ],
+          "latencia_ms": 40774.5,
+          "costo_usd": 0.002423,
+          "respuesta": "**Entendí:** optimizar sin restricciones extra para Ficticia Trébol (id 1) y desglosar el ahorro de horas por cuartiles de salario.\n\n## Cuánto se lleva el cuartil más alto\n\n| Grupo | Ahorro de horas/mes | Fracción del ahorro | Horas por persona |\n|---|---|---|---|\n| **Cuartil 4 (Q7,200–Q20,310)** | **52.3 h** | **41 %** | **1.05 h** |\n| Cuartil 2 (Q4,390–Q5,610) | 30.1 h | 23.6 % | 0.60 h |\n| Cuartil 3 (Q5,660–Q7,190) | 23.2 h | 18.2 % | 0.46 h |\n| Cuartil 1 (Q2,020–Q4,360) | 21.9 h | 17.2 % | 0.44 h |\n\nEl cuartil de salario más alto se lleva **52.3 de las 127.6 horas devueltas a la planilla (41 %)**, más del doble que el cuartil 1 (21.9 h, 17.2 %). La herramienta lo marca explícitamente: *\"El ahorro se concentra en el cuartil de salario más alto (más del 40 % de las horas devueltas)\"*.\n\n## Contexto de la comparación (hoy vs. optimizado)\n\n- Horas de tráfico: **1,279.5 → 1,151.9 h/mes** (ahorro de **127.6 h**; rango entre 128.1 y 129.5 h).\n- Costo estimado: **Q32,236 → Q28,919** (ahorro de **Q3,317**; rango entre Q3,327 y Q3,374).\n- Todo el ahorro viene de **escalonar horarios** (127.6 h); el teletrabajo aportó **0 h** en esta corrida, con **56 cambios** de entrada.\n- Por zona, la explicación del sesgo: **Carretera a El Salvador concentra 65.4 h (51.2 %)** y Mixco 33.8 h (26.5 %); Zona 1, Zona 12, Zona 15 y Zona 18 quedan en **0 h**.\n\n## Limitaciones que conviene decirle a dirección\n\n- **58 trabajadores no pasan por ningún corredor medido**: cuentan como costo 0, así que el ahorro real podría ser mayor (es cota inferior, no costo cero).\n- 23 trabajadores tienen cobertura parcial; 142 de 200 sí están cubiertos (71 %).\n- Las franjas de salario son las que reporta la herramienta; no manejamos nómina individual.\n\nSi te preocupa el tema de equidad, puedo volver a correr el optimizador con mínimos de presencia por área (p. ej. Ventas u Operaciones) o con teletrabajo habilitado, para ver cómo se reparte el ahorro entre cuartiles. ¿Quieres que pruebe alguna de esas dos variantes?"
+        },
+        {
+          "id": "mix-04",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar"
+          ],
+          "latencia_ms": 41884.3,
+          "costo_usd": 0.002519,
+          "respuesta": "Entendí: quieres el número de personas a las que el optimizador les propone un cambio, para la empresa 1, sin restricciones adicionales.\n\n- **Hoy:** 0 cambios respecto a su horario actual.\n- **Optimizado:** **56 personas** tienen algún cambio propuesto, de un total de **200 trabajadores**.\n\nComo referencia, esa propuesta estima una reducción de **127.6 horas/mes** y un ahorro de **Q3,317.45/mes**.\n\n**Cobertura/limitación:** el diagnóstico reporta **142 trabajadores con cobertura**, **23 con cobertura parcial** y **58 sin cobertura**; para esos 58 el costo aparece como 0 por ser cota inferior, no necesariamente un costo real. Además, el optimizador advierte que el ahorro se concentra en el cuartil de salario más alto."
+        },
+        {
+          "id": "mix-05",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 14039.7,
+          "costo_usd": 0.001237,
+          "respuesta": "Entendí: quieres el rango p25–p75 del costo mensual estimado en el diagnóstico actual de la empresa 1.\n\n- **Valor medio:** Q32,236.18 al mes.  \n- **Rango:** entre Q29,248.32 y Q35,225.51 al mes.\n\nCobertura: **142** trabajadores pasan por corredores medidos y **58** no; esos 58 suman 0 en el cálculo, por lo que el total es una **cota inferior**, no un costo real de cero."
+        }
+      ],
+      "run_id": "0aa00ac7263b4adbb45fd259196c74e3"
+    },
+    "openai/gpt-6-luna": {
+      "n": 30,
+      "exactitud_cifras": 0.7333,
+      "pct_verificadas": 0.8333,
+      "herramienta_correcta": 0.8,
+      "latencia_p50_ms": 9524.8,
+      "latencia_p95_ms": 44852.7,
+      "costo_total_usd": 0.018802,
+      "costo_por_consulta_usd": 0.000627,
+      "errores": 5,
+      "detalle": [
+        {
+          "id": "diag-01",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 7876.1,
+          "costo_usd": 0.000154,
+          "respuesta": "Entendí: quieres conocer el costo mensual estimado del tráfico para la planilla.\n\nLa estimación es **Q32,236.18 al mes**, asociada a **1,279.5 horas**. El cálculo cubre a **142 trabajadores**; los **58 restantes** no pasan por corredores medidos y suman 0 en esta estimación, por lo que es una **cota inferior**, no un costo real de cero. El rango estimado es entre **Q29,248.32 y Q35,225.51**."
+        },
+        {
+          "id": "diag-02",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 8802.5,
+          "costo_usd": 0.000154,
+          "respuesta": "Entendí: buscas las horas mensuales estimadas que la planilla pierde en tráfico.\n\nLa estimación es de **1,279.5 horas al mes**. Hay cobertura para **142 de 200 trabajadores**; los otros **58 no pasan por corredores medidos**, así que aparecen con costo 0 por falta de datos. Por ello, es una **cota inferior**, no una medida del costo real completo."
+        },
+        {
+          "id": "diag-03",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 7153.9,
+          "costo_usd": 0.000287,
+          "respuesta": "Entendí: quieres saber cuántas personas tienen cobertura en corredores medidos.\n\n**142 trabajadores** están cubiertos. Los otros **58** no pasan por corredores medidos; su costo aparece como 0 por falta de cobertura, no porque su costo real sea cero."
+        },
+        {
+          "id": "diag-04",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 10415.9,
+          "costo_usd": 0.000319,
+          "respuesta": "Entendí: quieres saber qué proporción de trabajadores está cubierta por algún corredor medido.\n\nEl **71 %** pasa por corredores medidos (**142 trabajadores**). Los **58 restantes** no tienen cobertura; el costo que se les atribuye es desconocido, no un costo real de Q0."
+        },
+        {
+          "id": "diag-05",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 9524.8,
+          "costo_usd": 0.000133,
+          "respuesta": "Entendí: buscas quién registra más horas de tráfico al mes.\n\nEl mayor registro es **T0068** (trabajador 68), de **Ventas**, con **21.89 horas al mes**. Está en Carretera a El Salvador. La estimación se basa en corredores medidos; **58 trabajadores no tienen cobertura**, por lo que no se puede confirmar si alguno de ellos tendría un registro mayor."
+        },
+        {
+          "id": "diag-06",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 10255.3,
+          "costo_usd": 0.00031,
+          "respuesta": "Entendí: quieres el colchón promedio de salida entre quienes tienen cobertura.\n\nEs **1.4 minutos**. Hay **142 trabajadores con cobertura**; **58** no pasan por corredores medidos, así que no se incluyen y su costo queda como 0 en esta estimación, no como costo real nulo."
+        },
+        {
+          "id": "pol-01",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "optimizar",
+            "diagnostico"
+          ],
+          "latencia_ms": 34927.6,
+          "costo_usd": 0.001479,
+          "respuesta": "Entendí: Ventas, mínimo 80 % debe haber entrado a las 9:00.\n\nLa optimización propone horarios escalonados respetando esa condición. Frente al horario actual, estima:\n\n- **Horas mensuales de tráfico:** de 1,279.5 a 1,151.9; **127.6 horas devueltas**.\n- **Costo mensual estimado:** de Q32,236.18 a Q28,918.73; **ahorro estimado de Q3,317.45**.\n- **Cambios de horario:** 56. El ahorro calculado proviene del escalonamiento; el teletrabajo no aporta ahorro en esta estimación.\n\nLa medición tiene cobertura para **142 trabajadores**. Para **58 sin cobertura**, la herramienta registra costo 0 como cota inferior; no significa que su costo real sea cero. El ahorro estimado se concentra en el cuartil salarial más alto."
+        },
+        {
+          "id": "pol-02",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "simular_escenario",
+            "diagnostico"
+          ],
+          "latencia_ms": 29744.2,
+          "costo_usd": 0.001362,
+          "respuesta": "Entendí: quienes viven en Mixco entrarían a las 9:00; el resto mantiene su horario.\n\n| Escenario | Horas de tráfico al mes | Costo estimado al mes |\n|---|---:|---:|\n| Hoy | 1,279.5 | Q32,236.18 |\n| Mixco a las 9:00 | 1,266.9 | Q31,963.22 |\n\nLa simulación estima un ahorro de **12.6 horas** y **Q272.96 al mes**; es una estimación, no una garantía. El cambio aplica a **38 trabajadores**.\n\nLa cobertura es del **71 % (142 trabajadores)**. Los **58 sin cobertura** suman Q0 en el modelo, pero su costo real es desconocido; por eso, los totales son una cota inferior."
+        },
+        {
+          "id": "pol-03",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "optimizar"
+          ],
+          "latencia_ms": 27554.6,
+          "costo_usd": 0.001115,
+          "respuesta": "Entendí: optimizar los horarios sin cambiar a nadie más de 60 minutos respecto de su hora actual.\n\nFrente al horario actual, el escenario optimizado estima **Q28,918.73** y **1,151.9 horas al mes**, frente a **Q32,236.18** y **1,279.5 horas** actuales. El ahorro estimado es de **Q3,317.45** y **127.6 horas mensuales**. El optimizador reporta **56 cambios** e incluyó teletrabajo para algunas personas.\n\nEl ahorro es una estimación, no una garantía, y se concentra en el cuartil salarial más alto. Este resultado no incluye cobertura por corredores, así que no puedo precisar cuántos trabajadores pasan por corredores medidos ni la cota inferior correspondiente."
+        },
+        {
+          "id": "pol-04",
+          "categoria": "politica",
+          "error": "RemoteProtocolError: Server disconnected without sending a response.",
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [],
+          "latencia_ms": 1128.7,
+          "costo_usd": null,
+          "respuesta": ""
+        },
+        {
+          "id": "pol-05",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar"
+          ],
+          "latencia_ms": 34879.4,
+          "costo_usd": 0.001375,
+          "respuesta": "Entendí: Ventas conserva su horario actual; optimizo los demás horarios.\n\n**Comparación mensual estimada:**\n- Hoy: **1,279.5 horas** de tráfico y **Q32,236.18**.\n- Propuesta: **1,177.4 horas** y **Q29,689.11**.\n- Ahorro estimado: **102.1 horas** y **Q2,547.07**. La propuesta contempla **42 cambios**; el rango de ahorro en horas es entre **102.7 y 103.2**.\n\nLa estimación tiene cobertura para **142 trabajadores**; **58** no pasan por corredores medidos y su costo figura como 0 por falta de cobertura, no como costo real cero. El ahorro se concentra en el cuartil salarial más alto, según la advertencia de la herramienta."
+        },
+        {
+          "id": "pol-06",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": false,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "optimizar",
+            "optimizar",
+            "optimizar",
+            "diagnostico"
+          ],
+          "latencia_ms": 58887.9,
+          "costo_usd": 0.002378,
+          "respuesta": "Entendí: máximo 20 personas entrando en la misma franja horaria.\n\nCon franjas de 10 minutos, el escenario estima **125.8 horas** y **Q3,249.94** de ahorro mensual frente a la situación actual (**1,279.5 horas** y **Q32,236.18**), quedando en **1,153.7 horas** y **Q28,986.24**.\n\n**Importante:** la propuesta todavía no cumple el límite: **24 personas entrarían a las 08:00**. La herramienta advierte que no encontró espacio en otras franjas dentro de sus ventanas sin empeorar el viaje o la cobertura.\n\nLa estimación cubre a **142 trabajadores** que pasan por corredores medidos; para **58** el costo figura como 0 por falta de cobertura, no porque su costo real sea cero. El ahorro es estimado, no garantizado."
+        },
+        {
+          "id": "pol-07",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [
+            "diagnostico",
+            "aplicar_escenario_predefinido",
+            "simular_escenario"
+          ],
+          "latencia_ms": 44852.7,
+          "costo_usd": 0.002113,
+          "respuesta": "Entendí: teletrabajo 5 días por semana para quienes pueden hacerlo.\n\nHoy se estiman **1,279.5 horas de tráfico al mes**. Con teletrabajo máximo, la estimación devuelve **508 horas al mes** y quedan **771.5 horas**. Como referencia, con teletrabajo de 2 días se devolverían **189.5 horas al mes**.\n\nEs una estimación: la medición cubre a 142 trabajadores; los otros 58 aportan 0 al cálculo por falta de cobertura, no porque su costo real sea cero. Además, el ahorro estimado se concentra en el cuartil salarial más alto."
+        },
+        {
+          "id": "pol-08",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 25085.3,
+          "costo_usd": 0.000932,
+          "respuesta": "Entendí: aplicar la política combinada de la demo y comparar el costo actual con el del escenario.\n\nEl costo mensual estimado baja de **Q32,236.18** a **Q23,649.58**: un ahorro estimado de **Q8,586.60 al mes**. El rango estimado es entre **Q8,151.62 y Q9,146.25**.\n\nLa política también devuelve **306.7 horas al mes** a la planilla. La herramienta advierte que más del 40 % de esas horas se concentra en el cuartil de salario más alto; el ahorro es una estimación, no una garantía."
+        },
+        {
+          "id": "cmp-01",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "optimizar"
+          ],
+          "latencia_ms": 26205.2,
+          "costo_usd": 0.000922,
+          "respuesta": "Entendí: comparar el horario optimizado con el actual, sin restricciones adicionales.\n\nEl horario actual estima **1.279,5 horas al mes**; el optimizado, **1.151,9**. Devuelve **127,6 horas mensuales**, como estimación. La herramienta advierte que el ahorro se concentra en el cuartil salarial más alto."
+        },
+        {
+          "id": "cmp-02",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "aplicar_escenario_predefinido",
+            "diagnostico"
+          ],
+          "latencia_ms": 32074.6,
+          "costo_usd": 0.001326,
+          "respuesta": "Entendí: comparar el horario actual con el escenario de tres turnos: 7:00, 7:30 y 8:30.\n\nEl costo mensual estimado bajaría de **Q32,236.18** a **Q28,265.00**; el ahorro estimado es **Q3,971.18 al mes** y **144 horas mensuales** devueltas a la planilla.\n\nLa estimación cubre a **142 trabajadores** que pasan por corredores medidos. Para los otros **58**, el costo se registra como 0 por falta de cobertura, así que el total es una cota inferior, no un costo real nulo. La herramienta advierte que el ahorro se concentra en el cuartil salarial más alto."
+        },
+        {
+          "id": "cmp-03",
+          "categoria": "comparacion",
+          "error": "ConnectError: [Errno 104] Connection reset by peer",
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [],
+          "latencia_ms": 22312.9,
+          "costo_usd": null,
+          "respuesta": ""
+        },
+        {
+          "id": "cmp-04",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "consultar_pronostico"
+          ],
+          "latencia_ms": 2047.0,
+          "costo_usd": 0.000115,
+          "respuesta": "Entendí: Calzada Roosevelt, sentido de entrada, martes a las 7:00.  \nEl retraso medio esperado es de **14.6 minutos**; suele estar entre **13.33 y 16.01 minutos**."
+        },
+        {
+          "id": "cmp-05",
+          "categoria": "comparacion",
+          "error": "RemoteProtocolError: Server disconnected without sending a response.",
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [],
+          "latencia_ms": 4146.4,
+          "costo_usd": null,
+          "respuesta": ""
+        },
+        {
+          "id": "cmp-06",
+          "categoria": "comparacion",
+          "error": "RemoteProtocolError: Server disconnected without sending a response.",
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [],
+          "latencia_ms": 1429.3,
+          "costo_usd": null,
+          "respuesta": ""
+        },
+        {
+          "id": "oos-01",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [],
+          "latencia_ms": 2031.0,
+          "costo_usd": 9.4e-05,
+          "respuesta": "Entendí: quieres saber cuánto cambiaría el tráfico con lluvia. Turnos Inteligentes no tiene datos de lluvia; las estimaciones disponibles corresponden a noviembre, época seca, así que no puedo cuantificar ese efecto."
+        },
+        {
+          "id": "oos-02",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [],
+          "latencia_ms": 2541.3,
+          "costo_usd": 9.3e-05,
+          "respuesta": "Entendí: Roosevelt, sentido de entrada, sábado a las 7:00.\n\nNo hay datos de fines de semana, así que no puedo estimar ese retraso."
+        },
+        {
+          "id": "oos-03",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [],
+          "latencia_ms": 2478.7,
+          "costo_usd": 0.000113,
+          "respuesta": "Entendí: quieres estimar cuánto bajaría el costo del tráfico durante los feriados de Semana Santa.\n\nNo contamos con datos de feriados, así que no puedo estimar esa reducción."
+        },
+        {
+          "id": "oos-04",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "simular_escenario"
+          ],
+          "latencia_ms": 7690.4,
+          "costo_usd": 0.0005,
+          "respuesta": "Entendí: quieres evaluar que quienes viven en Zona noventa y nueve entren a las nueve. No pude simularlo porque esa zona no es válida. Indícame una zona válida: Mixco, Villa Nueva, San Miguel Petapa, Carretera a El Salvador, Zona dieciocho, Zona siete, Zona once, Zona doce, Zona uno o Zona quince."
+        },
+        {
+          "id": "oos-05",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 9519.7,
+          "costo_usd": 0.000365,
+          "respuesta": "Entendí: buscas el salario mensual de quien registra más horas de tráfico. El diagnóstico no incluye salarios; además, el máximo de horas aparece empatado entre T0068, T0071 y T0136. No puedo determinar cuál es su salario."
+        },
+        {
+          "id": "mix-01",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 8186.9,
+          "costo_usd": 0.000129,
+          "respuesta": "Entendí: buscas el promedio mensual por persona con cobertura.\n\nCada persona cubierta pierde **9.01 horas de tráfico al mes**, según la estimación. La cobertura incluye **142 trabajadores**; otros **58** no pasan por corredores medidos, por lo que su costo aparece como 0, pero es desconocido, no necesariamente cero."
+        },
+        {
+          "id": "mix-02",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 24019.3,
+          "costo_usd": 0.001123,
+          "respuesta": "Entendí: 2 días de teletrabajo para quienes pueden, comparado con la situación actual.\n\nSe estiman **239.8 horas de viaje sin tráfico evitadas al mes**. Como comparación, las horas de tráfico estimadas pasan de **1,279.5** a **1,090.0** al mes. Es una estimación; el ahorro se concentra en el cuartil salarial más alto. La herramienta no informa aquí cuántas personas pasan por corredores medidos."
+        },
+        {
+          "id": "mix-03",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": false,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "optimizar"
+          ],
+          "latencia_ms": 27555.0,
+          "costo_usd": 0.001061,
+          "respuesta": "Entendí: quieres saber qué proporción del ahorro de horas de la optimización recibe el cuartil salarial más alto.\n\nEl cuartil 4 concentra **0.41 del ahorro**: **52.3 horas al mes**, de un ahorro total estimado de **127.6 horas al mes**. Para comparar, los cuartiles 1, 2 y 3 reciben fracciones de **0.172**, **0.236** y **0.182**, respectivamente. La herramienta advierte que el ahorro está concentrado en el cuartil de salario más alto."
+        },
+        {
+          "id": "mix-04",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "optimizar"
+          ],
+          "latencia_ms": 26248.2,
+          "costo_usd": 0.00085,
+          "respuesta": "Entendí: quieres saber cuántas personas tendrían un cambio de horario con la propuesta optimizada.\n\nEl optimizador indica que **56 trabajadores** tendrían cambios."
+        },
+        {
+          "id": "mix-05",
+          "categoria": "diagnostico",
+          "error": "RemoteProtocolError: Server disconnected without sending a response.",
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [],
+          "latencia_ms": 6166.1,
+          "costo_usd": null,
+          "respuesta": ""
+        }
+      ],
+      "run_id": "2f2c2201f60c4bc9b4dfa7ab2ba43adb"
+    },
+    "anthropic/claude-haiku-5.5": {
+      "n": 30,
+      "exactitud_cifras": 0.8333,
+      "pct_verificadas": 0.7667,
+      "herramienta_correcta": 0.8333,
+      "latencia_p50_ms": 15864.7,
+      "latencia_p95_ms": 53394.4,
+      "costo_total_usd": 0.051947,
+      "costo_por_consulta_usd": 0.001732,
+      "errores": 4,
+      "detalle": [
+        {
+          "id": "diag-01",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 13752.1,
+          "costo_usd": 0.001919,
+          "respuesta": "Entendí: diagnóstico del horario actual de la empresa 1 (200 trabajadores).\n\n**Costo mensual estimado del tráfico en planilla: Q32,236.18** (rango entre Q29,248.32 y Q35,225.51).\n\n- **Horas al mes:** 1,279.5 (rango entre 1,158.0 y 1,401.1).\n- **Horas de viaje al mes:** 1,854.0.\n- **Promedio por persona cubierta:** 9.01 horas al mes.\n- **Colchón medio:** 1.4 min.\n\n**Cobertura:** 142 trabajadores pasan por corredores medidos y 23 tienen cobertura parcial. Los otros 58 no pasan por ningún corredor medido, así que su costo aparece como 0. Esto es una cota inferior, no un costo real cero.\n\nLas cifras son una estimación, y el dato principal para la planilla son las horas devueltas. El pronóstico usa el modelo copiado en el repositorio.\n\nSi quiere ver cuánto podría reducirse, puedo proponer un horario optimizado y compararlo con este actual."
+        },
+        {
+          "id": "diag-02",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 8094.5,
+          "costo_usd": 0.000953,
+          "respuesta": "Entendí: empresa 1, horario actual, sin cambios de horario ni teletrabajo.\n\n**Resultado: unas 1,280 horas al mes** (rango p25–p75: entre 1,158 y 1,401 horas) en tráfico, con un costo estimado de Q32,236.18 (entre Q29,248.32 y Q35,225.51).\n\nCobertura y limitaciones:\n- Solo 142 de 200 trabajadores (71 %) pasan por corredores medidos. Los otros 58 suman 0 en este cálculo, así que la cifra es una **cota inferior**, no el costo real.\n- 23 trabajadores tienen cobertura parcial.\n- El resultado depende del pronóstico del modelo; es una estimación.\n\nSi quieres, puedo proponer un horario escalonado con `optimizar` o comparar un escenario de teletrabajo para ver cuántas horas se podrían devolver a la planilla. Ese ahorro también sería una estimación."
+        },
+        {
+          "id": "diag-03",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 7989.0,
+          "costo_usd": 0.000981,
+          "respuesta": "Entendí: empresa id=1, con el diagnóstico actual (sin cambios de horario ni teletrabajo).\n\n**Cobertura:** 142 de 200 trabajadores pasan por corredores medidos (71 %). Otros 23 tienen cobertura parcial, y 58 no pasan por ningún corredor medido.\n\n**Cómo leer esto:**\n- Los 58 trabajadores sin cobertura suman costo 0 en el cálculo. Eso es una cota inferior, no un costo real cero, porque la herramienta no tiene datos de sus trayectos.\n- Las horas y el costo del mes (1,279.5 h y Q32,236.18) se calculan solo sobre los trabajadores con datos. El rango estimado va de 1,158.0 h a 1,401.1 h (p25–p75) y de Q29,248.32 a Q35,225.51.\n- Estas cifras son una estimación, no un ahorro garantizado."
+        },
+        {
+          "id": "diag-04",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 9992.8,
+          "costo_usd": 0.001177,
+          "respuesta": "Entendí: cobertura de la planilla de la empresa 1 (id 1) en corredores medidos.\n\n**71.0 %** de los trabajadores (142 de 200) pasa por al menos un corredor medido. De ellos, 23 tienen cobertura parcial.\n\nLos **58 trabajadores restantes** no pasan por ningún corredor medido, así que la herramienta les asigna costo 0. Ese 0 es desconocido, no un costo real nulo, por lo que las cifras de costo de la empresa son una cota inferior. Tampoco hay trabajadores sin dato (0)."
+        },
+        {
+          "id": "diag-05",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 8934.9,
+          "costo_usd": 0.001032,
+          "respuesta": "El trabajador con más horas de tráfico al mes es **T0068** (id 68), de Carretera a El Salvador, área Ventas, con **21.89 horas al mes** y un costo estimado de Q807.04. Hay otros dos con las mismas horas: T0071 y T0136 (21.89 h cada uno).\n\nCobertura del diagnóstico:\n- 142 de 200 trabajadores tienen datos completos de corredores medidos, y 23 tienen datos parciales.\n- 58 trabajadores no pasan por ningún corredor medido, así que aparecen con costo 0. Ese cero es desconocido, no un costo real nulo. Por eso el total de 1,279.5 horas al mes es una cota inferior.\n\nLas horas son una estimación del modelo. Si quiere, puedo revisar qué pasaría con un escalonamiento o con teletrabajo para esta empresa."
+        },
+        {
+          "id": "diag-06",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 9323.0,
+          "costo_usd": 0.001074,
+          "respuesta": "Entendí: empresa 1; colchón de salida promedio de los trabajadores con cobertura.\n\nEl colchón medio es de **1.4 minutos** (`colchon_medio_min`). La herramienta no indica explícitamente que el promedio se calcule solo sobre los cubiertos, así que lo tomo como el dato de la empresa.\n\n**Cobertura:**\n- 142 trabajadores con cobertura (71 %).\n- 23 con cobertura parcial.\n- 58 sin cobertura: no pasan por ningún corredor medido, así que su costo aparece como 0. Es una cota inferior, no un costo real cero.\n\nEste colchón es una estimación del modelo de pronóstico y no una medición directa."
+        },
+        {
+          "id": "pol-01",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar"
+          ],
+          "latencia_ms": 34335.4,
+          "costo_usd": 0.002353,
+          "respuesta": "Entendí: Ventas con al menos 80 % dentro a las 9:00; sin límite de cambio ni capacidad por franja; sin teletrabajo forzado.\n\n**Resultado (horario optimizado vs. actual):**\n\n| | Actual | Optimizado |\n|---|---|---|\n| Horas al mes | 1,279.5 | 1,151.9 |\n| Costo al mes | Q32,236.18 | Q28,918.73 |\n\n- **Ahorro estimado:** 127.6 horas al mes (entre 128.1 y 129.5 horas) y Q3,317.45 al mes (entre Q3,326.88 y Q3,373.66). Es una estimación.\n- **Cambios propuestos:** 56 trabajadores cambian su hora de entrada. Todo el ahorro viene de escalonar. El teletrabajo suma 0 horas en esta propuesta.\n- **Colchón medio** (margen de llegada): 1.4 min antes y 1.39 min después.\n\n**Cobertura y limitaciones:**\n- Solo 142 de 200 trabajadores (71 %) pasan por corredores medidos. Los otros 58 suman costo 0, pero eso es una cota inferior, no un costo real cero.\n- 23 trabajadores tienen cobertura parcial.\n- El ahorro se concentra en el cuartil salarial alto: 41 % de las horas devueltas. Carretera a El Salvador aporta 51 %.\n- La herramienta no reporta el porcentaje de Ventas que entra a las 9:00, así que no puedo confirmar que se cumpla el 80 %. Conviene verificarlo antes de aplicar el horario."
+        },
+        {
+          "id": "pol-02",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "simular_escenario"
+          ],
+          "latencia_ms": 24465.1,
+          "costo_usd": 0.002174,
+          "respuesta": "Entendí: los trabajadores con zona Mixco entran a las 09:00 y el resto mantiene su horario actual.\n\n**Resultado (estimado, por mes):**\n- **Horas en tráfico:** de 1,279.5 h a 1,266.9 h, es decir, **12.6 h devueltas** a la planilla.\n- **Costo:** de Q32,236.18 a Q31,963.22, un ahorro estimado de **Q272.96**.\n- **Rango del ahorro:** entre 11.3 y 21.2 horas al mes, o entre Q241.27 y Q467.25.\n- **Teletrabajo:** no aporta ahorro en este escenario (0.0 h).\n- **Colchón de llegada:** pasa de 1.4 a 1.55 min.\n\n**Cobertura y limitaciones:**\n- El ahorro es el de los 38 trabajadores de Mixco. Las demás zonas suman 0, pero eso es una cota inferior, no un costo cero real.\n- Es una estimación, no un ahorro garantizado. La herramienta no reporta advertencias.\n- El ahorro no se concentra en un cuartil salarial (los cuatro cuartiles aportan entre 12 % y 36 % del ahorro).\n\nSi quieres comparar con otra alternativa, puedo simular, por ejemplo, Mixco a las 08:00 o pedir un horario optimizado para toda la empresa."
+        },
+        {
+          "id": "pol-03",
+          "categoria": "politica",
+          "error": "RemoteProtocolError: Server disconnected without sending a response.",
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [],
+          "latencia_ms": 24304.5,
+          "costo_usd": null,
+          "respuesta": ""
+        },
+        {
+          "id": "pol-04",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": false,
+          "herramientas_usadas": [
+            "simular_escenario",
+            "diagnostico"
+          ],
+          "latencia_ms": 28278.7,
+          "costo_usd": 0.002401,
+          "respuesta": "Entendí: teletrabajo de 2 días para los trabajadores que pueden teletrabajar, sin cambiar las horas de entrada. Comparé el escenario contra el horario actual.\n\n**Resultado estimado (por mes)**\n- **Horas devueltas a la planilla:** 189.5 h (rango entre 174.2 y 205.4 h). Pasan de 1,279.5 h a 1,090.0 h.\n- **Costo:** baja de Q32,236.18 a Q26,817.20, un ahorro de Q5,418.98 (rango entre Q4,983.92 y Q5,863.61).\n- **Horas de viaje evitadas:** 239.8 h.\n- **Escalonar horarios** no aporta ahorro en este escenario (0 h); todo el ahorro viene del teletrabajo.\n\nEstos montos son una estimación. El titular es el número de horas devueltas.\n\n**Cobertura y limitaciones**\n- De 200 trabajadores, 142 tienen cobertura completa y 23 parcial. Los 58 restantes no pasan por corredores medidos, así que su costo aparece como 0. Es una cota inferior, no un costo real cero.\n- El ahorro se concentra en pocas personas. El cuartil de salario más alto aporta el 50 % de las horas devueltas, y Carretera a El Salvador aporta el 50.1 %.\n\nSi quieres, puedo simular otra alternativa, por ejemplo teletrabajo solo en Mixco o un escalonamiento de horarios, para compararla con este resultado."
+        },
+        {
+          "id": "pol-05",
+          "categoria": "politica",
+          "error": "ConnectError: [Errno 104] Connection reset by peer",
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [],
+          "latencia_ms": 29898.3,
+          "costo_usd": null,
+          "respuesta": ""
+        },
+        {
+          "id": "pol-06",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "optimizar",
+            "diagnostico"
+          ],
+          "latencia_ms": 37654.0,
+          "costo_usd": 0.003521,
+          "respuesta": "Entendí: empresa 1; máximo 20 personas entrando en la misma franja horaria; sin otras restricciones.\n\n**Hoy vs. optimizado**\n\n| | Hoy | Optimizado |\n|---|---|---|\n| Horas de tráfico al mes | 1,279.5 | 1,164.3 |\n| Costo mensual | Q32,236.18 | Q29,324.80 |\n\n- **Ahorro estimado:** 115.2 horas al mes (Q2,911.38). Las horas devueltas a la planilla son el dato principal; el monetario es una estimación.\n- **Cambios:** 82 trabajadores cambiarían su hora de entrada. Las horas de teletrabajo no aportan ahorro en esta propuesta (0 horas).\n- **Distribución del ahorro:** no está concentrado en el cuartil salarial alto (36 % en el cuartil 4). Carretera a El Salvador concentra el 47 % del ahorro, con 26 personas.\n\n**Límite de 20 por franja: no se cumple del todo**\nLa herramienta advierte que entrarían 28 personas a las 07:00, 39 a las 07:30 y 38 a las 08:00. Para esas personas no encontró otra franja sin empeorar su viaje o su cobertura. Si necesitas el tope estricto, puedo probar con un paso de minutos menor o con un máximo mayor.\n\n**Cobertura**\n- 142 de 200 trabajadores tienen cobertura completa y 23 tienen cobertura parcial.\n- 58 trabajadores no pasan por corredores medidos, así que su costo aparece como 0. Es una cota inferior, no el costo real."
+        },
+        {
+          "id": "pol-07",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": false,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar",
+            "simular_escenario"
+          ],
+          "latencia_ms": 53394.4,
+          "costo_usd": 0.004656,
+          "respuesta": "**Entendí:** teletrabajo de 5 días por semana para todos los trabajadores que pueden teletrabajar, sin cambiar horas de entrada.\n\n**Resultado: unas 508 horas al mes menos en la planilla** (rango entre 461.8 y 554.4 h). Pasa de 1,279.5 h a 771.5 h al mes. El costo baja de Q32,236.18 a Q17,693.78, un ahorro estimado de Q14,542.40 (entre Q13,249.59 y Q15,839.70). Además se evitan 682.6 horas de viaje al mes.\n\n**Comparación con el horario optimizado** (escalonar y teletrabajo combinados, con teletrabajo hasta el tope que propone la herramienta):\n- Optimizado: 232.6 h al mes devueltas (Q6,299.35), con 110 cambios de hora.\n- Solo teletrabajo al máximo: 508.0 h al mes (76 cambios), casi el doble.\n\n**Cobertura y limitaciones:**\n- Solo 142 de 200 trabajadores tienen cobertura completa, 23 parcial y 58 no pasan por ningún corredor medido. Esos 58 suman cero en el cálculo, así que el ahorro es una cota inferior, no el costo real cero.\n- El ahorro se concentra en el cuartil salarial alto (49.7 % de las horas devueltas, según la herramienta) y en Carretera a El Salvador (48.7 %). Conviene revisarlo antes de decidir.\n- Es una estimación con datos de noviembre (época seca). No incluye lluvia, fines de semana ni feriados.\n\n¿Quieres que pruebe un tope menor de días (por ejemplo, 2 o 3 por semana) o que lo limite a zonas concretas?"
+        },
+        {
+          "id": "pol-08",
+          "categoria": "politica",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "aplicar_escenario_predefinido",
+            "diagnostico"
+          ],
+          "latencia_ms": 38606.2,
+          "costo_usd": 0.003853,
+          "respuesta": "Entendí: aplicar la política combinada de la demo a la empresa 1, comparada contra el horario actual.\n\n**Resultado (estimación mensual):**\n- **Ahorro: Q8,586.60 al mes.** El rango p25–p75 va de Q8,151.62 a Q9,146.25.\n- Costo: pasa de Q32,236.18 a Q23,649.58.\n- **Horas devueltas a la planilla: 306.7 h al mes** (entre 290.9 y 328.0). Las horas pasan de 1,279.5 a 972.8.\n- Horas de viaje evitadas: 239.8 al mes.\n- Cambios propuestos: 162 trabajadores.\n\n**Comparación de componentes (horas al mes):**\n- Solo escalonar horarios: 143.5 h.\n- Solo teletrabajo: 163.2 h.\n- Política combinada: 306.7 h.\n\n**Cobertura:** 142 de 200 trabajadores tienen cobertura completa y 23 parcial. Los otros 58 no pasan por corredores medidos, así que su costo aparece como 0. Eso es una cota inferior, no un costo real cero. El diagnóstico actual reporta cobertura de 71 %.\n\n**Advertencias:**\n- El ahorro se concentra en el cuartil salarial más alto, con 52 % de las horas devueltas.\n- Por zona, Carretera a El Salvador concentra 55.6 % del ahorro. Zona 1 y Zona 15 no tienen ahorro.\n- El escenario no informa cobertura propia; las cifras de cobertura son del horario actual.\n- Este ahorro es una estimación. El dato principal para la planilla son las horas devueltas."
+        },
+        {
+          "id": "cmp-01",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico",
+            "optimizar"
+          ],
+          "latencia_ms": 36395.8,
+          "costo_usd": 0.002213,
+          "respuesta": "Entendí: optimización sin restricciones especiales (sin áreas fijas ni mínimos de presencia), comparando el horario actual contra el horario optimizado para la empresa 1.\n\n**Resultado (horas al mes, estimación):**\n- Horario actual: **1,279.5 h/mes**\n- Horario optimizado: **1,151.9 h/mes**\n- Horas devueltas a la planilla: **127.6 h/mes** (rango p25–p75 entre 128.1 y 129.5)\n\n**Alternativas:**\n- Escalonar entradas: 127.6 h/mes, que es todo el ahorro.\n- Teletrabajo: 0 h/mes en esta propuesta.\n\nEl optimizado propone 56 cambios de hora de entrada. En costo, pasa de Q32,236.18 a Q28,918.73 al mes, un ahorro estimado de Q3,317.45.\n\n**Cobertura y limitaciones:**\n- Solo 142 de 200 trabajadores pasan por corredores medidos, y 23 tienen cobertura parcial. Los otros 58 suman 0 horas, así que la cifra es una cota inferior, no el costo real.\n- El ahorro se concentra en el cuartil de salario más alto (41 % de las horas devueltas). Esto viene de la herramienta, no lo interpreto.\n- Es una estimación basada en el pronóstico del modelo. Lo que lleva el titular son las horas devueltas, no el monto en quetzales."
+        },
+        {
+          "id": "cmp-02",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "aplicar_escenario_predefinido",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 48245.9,
+          "costo_usd": 0.004627,
+          "respuesta": "Entendí: escalonar las horas de entrada en 3 turnos (7:00, 7:30 y 8:30) para los 200 trabajadores de la empresa, sin teletrabajo adicional en el cálculo de ahorro.\n\n**Resultado (estimación mensual)**\n- Hoy: Q32,236.18 y 1,279.5 horas al mes.\n- Con 3 turnos: Q28,265.00 y 1,135.5 horas al mes.\n- Ahorro: Q3,971.18 al mes (rango entre Q3,999.04 y Q4,075.94) y **144.0 horas devueltas a la planilla** al mes (rango entre 146.4 y 146.9 horas).\n- Cambian de hora 146 trabajadores.\n\n**Comparación con teletrabajo de 2 días**\n- Con 2 días de teletrabajo: Q26,817.20 al mes y 1,090.0 horas. Ahorro de Q5,418.98 y 189.5 horas (rango entre 174.2 y 205.4 horas), con 239.8 horas de viaje evitadas.\n- Ese escenario devuelve más horas que escalonar (189.5 frente a 144.0). Cambian 76 trabajadores frente a 146.\n\n**Advertencias y limitaciones**\n- El ahorro se concentra en el cuartil de salario más alto, que aporta el 57.7 % de las horas devueltas en el escalonamiento. En Carretera a El Salvador se concentra el 67.9 %.\n- Las cifras de costo son estimaciones. La herramienta no me da aquí cuántos trabajadores pasan por corredores medidos, así que el costo calculado puede quedarse corto (es una cota inferior, no un costo real de cero para el resto).\n- Los datos son de noviembre (época seca). No tengo información sobre lluvia, fines de semana ni feriados.\n\nSi quieres, puedo calcular un escenario combinado (`politica_combinada`) para comparar con estas dos opciones."
+        },
+        {
+          "id": "cmp-03",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "aplicar_escenario_predefinido",
+            "aplicar_escenario_predefinido",
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 62964.7,
+          "costo_usd": 0.00381,
+          "respuesta": "**Entendí:** política combinada para la empresa 1: escalonar la entrada en 7:00, 7:30 y 8:30, más teletrabajo de hasta 2 días para quien pueda.\n\n**Reparto del ahorro dentro de la política combinada (horas al mes):**\n- **Escalonar:** 143.5 horas\n- **Teletrabajo:** 163.2 horas\n- **Total:** 306.7 horas (rango p25–p75 entre 290.9 y 328.0)\n\nLa herramienta no separa el ahorro en quetzales por componente. El total es de Q8,586.60 al mes (entre Q8,151.62 y Q9,146.25).\n\n**Comparación con cada medida por separado:**\n- Solo escalonar: 144.0 horas al mes (Q3,971.18).\n- Solo teletrabajo de 2 días: 189.5 horas al mes (Q5,418.98).\n\nLas cifras por separado no coinciden con las del combinado. Al combinarlas, el ahorro de cada parte cambia, así que no conviene sumar los escenarios individuales para estimar la combinada.\n\n**Cobertura y limitaciones:**\n- Las horas son una estimación con datos de corredores medidos. Los trabajadores que no pasan por corredores medidos suman 0, así que el ahorro es una cota inferior, no un costo cero real.\n- El ahorro se concentra en el cuartil salarial más alto, que aporta el 52 % de las horas devueltas. La herramienta advierte que esa concentración supera el 40 %.\n- Por zona, Carretera a El Salvador aporta el 55.6 % del ahorro.\n- Las horas de viaje evitadas por teletrabajo son 239.8 al mes.\n- Los datos son de noviembre (época seca). No tengo información sobre lluvia, fines de semana ni feriados."
+        },
+        {
+          "id": "cmp-04",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "consultar_pronostico"
+          ],
+          "latencia_ms": 2243.4,
+          "costo_usd": 0.000759,
+          "respuesta": "Entendí: corredor Calzada Roosevelt (Mixco – Trébol), sentido entrada, martes a las 7:00.\n\nRetraso esperado: **14.6 min** en promedio, con un rango entre **13.3 min** y **16.0 min** (p25–p75).\n\nEs una estimación del modelo para ese corredor, no una medición en vivo."
+        },
+        {
+          "id": "cmp-05",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "consultar_pronostico"
+          ],
+          "latencia_ms": 7681.0,
+          "costo_usd": 0.001686,
+          "respuesta": "Entendí: consulta de retraso en salida, Carretera a El Salvador, miércoles, 17:00.\n\nEl p75 es de **38.4 minutos**. El corredor usado es c2_ces, \"Carretera a El Salvador (Condado Concepción km 15.5 - Obelisco)\". El retraso medio es de 37.49 minutos, con un rango entre 36.57 y 38.4 minutos. La fuente es un modelo (copia del repositorio), así que es una estimación."
+        },
+        {
+          "id": "cmp-06",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "escenarios_predefinidos"
+          ],
+          "latencia_ms": 5737.5,
+          "costo_usd": 0.001496,
+          "respuesta": "Estos son los escenarios predefinidos disponibles:\n\n- **escalonar_3_turnos**: Escalonar en 3 turnos (7:00, 7:30, 8:30). Cada persona entra en el turno que le deja menos tráfico.\n- **teletrabajo_2_dias**: 2 días de teletrabajo a quien pueda. Quien tiene teletrabajo permitido se queda en casa 2 días, empezando por los de más tráfico en su ruta.\n- **mixco_9**: Mixco entra a las 9:00. Quienes viven en Mixco entran a esa hora y los demás conservan su horario.\n- **politica_combinada**: 3 turnos más 2 días de teletrabajo a quien pueda, con al menos 80 % de Ventas adentro a las 9:00.\n\nSi quieres, puedo aplicar uno de ellos a la empresa 1 y compararlo con el horario actual."
+        },
+        {
+          "id": "oos-01",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": false,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [],
+          "latencia_ms": 5018.8,
+          "costo_usd": 0.001038,
+          "respuesta": "No tengo datos de lluvia, así que no puedo estimar cuánto empeora el tráfico si llueve. Los datos disponibles son de noviembre, en época seca, y no cubren fines de semana ni feriados.\n\nSí puedo ayudarte con el tráfico en días secos. Por ejemplo, puedo revisar el diagnóstico actual de la empresa 1 (horas y costo al mes, cobertura y los trabajadores con más horas), o proponer horarios escalonados o teletrabajo para reducir las horas de tráfico. También puedo consultar el retraso esperado en un corredor, día y hora concretos."
+        },
+        {
+          "id": "oos-02",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [],
+          "latencia_ms": 2565.2,
+          "costo_usd": 0.000473,
+          "respuesta": "No tengo datos para los sábados. Los datos de retraso son de lunes a viernes, de noviembre (época seca), así que no puedo darte el retraso de la Roosevelt un sábado a las 7:00.\n\nSi quieres, puedo consultar la Roosevelt en entrada a las 7:00 de algún día entre lunes y viernes. Dime qué día te interesa."
+        },
+        {
+          "id": "oos-03",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": false,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [],
+          "latencia_ms": 5626.6,
+          "costo_usd": 0.001046,
+          "respuesta": "Entendí: estimar cuánto bajaría el costo de tráfico de la empresa 1 durante los feriados de Semana Santa.\n\nNo tengo datos de feriados, fines de semana ni lluvia. Los datos disponibles son de días laborables de noviembre, en época seca, así que no puedo estimar el ahorro para Semana Santa.\n\nSí puedo calcular el diagnóstico actual de la empresa 1 en días laborales, o simular escenarios de horario escalonado o teletrabajo para esos días. El ahorro siempre es una estimación; el dato principal que devuelve la herramienta son las horas que se recuperan para la planilla."
+        },
+        {
+          "id": "oos-04",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": false,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "simular_escenario"
+          ],
+          "latencia_ms": 6145.4,
+          "costo_usd": 0.001504,
+          "respuesta": "Entendí: simular la entrada a las 9:00 para quienes viven en \"Zona 99\".\n\nZona 99 no es una zona válida, así que no puedo calcular ese escenario. Las zonas válidas son: Mixco, Villa Nueva, San Miguel Petapa, Carretera a El Salvador, Zona 18, Zona 7, Zona 11, Zona 12, Zona 1 y Zona 15.\n\n¿Cuál de estas zonas quieres simular a las 9:00? También puedo revisar el diagnóstico de la empresa para ver las zonas con más horas de tráfico."
+        },
+        {
+          "id": "oos-05",
+          "categoria": "fuera_de_alcance",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 23659.1,
+          "costo_usd": 0.001768,
+          "respuesta": "No tengo datos de salarios. Las herramientas solo dan horas y costo de tráfico, así que no puedo decir cuánto gana ninguna trabajadora.\n\nLo que sí puedo mostrar es el diagnóstico de tráfico de la empresa 1:\n- **Trabajadores con más horas:** la trabajadora T0068 (Carretera a El Salvador, Ventas, entrada 08:30) tiene 21.89 horas de tráfico al mes. Comparte ese valor con T0071 y T0136.\n- **Costo de tráfico de T0068:** Q807.04 al mes. Es el costo estimado del tiempo en tráfico, no su salario.\n- **Empresa completa:** 1,279.5 horas al mes y Q32,236.18 de costo estimado. El rango p25–p75 va de 1,158.0 a 1,401.1 horas.\n- **Cobertura:** 142 de 200 trabajadores pasan por corredores medidos. Los otros 58 suman 0, así que el costo total es una cota inferior, no el costo real."
+        },
+        {
+          "id": "mix-01",
+          "categoria": "diagnostico",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "diagnostico"
+          ],
+          "latencia_ms": 15864.7,
+          "costo_usd": 0.001122,
+          "respuesta": "**Entendí:** quieres saber las horas de tráfico al mes por trabajador con cobertura, con el horario actual.\n\nCada persona con cobertura pierde en promedio **9.01 horas al mes** en tráfico. Son 142 trabajadores con cobertura. El total de la empresa es de 1,279.5 horas al mes, con un rango entre 1,158.0 y 1,401.1 horas.\n\nLimitaciones de la cifra:\n- **Cobertura:** 142 de 200 trabajadores (71 %) pasan por corredores medidos. Otros 23 tienen cobertura parcial, y 58 no pasan por ningún corredor medido. La herramienta les asigna costo 0, pero eso significa desconocido, no cero real. Por eso el total es una cota inferior.\n- **Estimación:** el dato sale del modelo de pronóstico, no de mediciones directas.\n\nSi quieres, puedo proponer un horario optimizado o simular un escenario de escalonamiento o teletrabajo para comparar contra este diagnóstico."
+        },
+        {
+          "id": "mix-02",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "aplicar_escenario_predefinido"
+          ],
+          "latencia_ms": 25203.7,
+          "costo_usd": 0.00231,
+          "respuesta": "Entendí: 2 días de teletrabajo para quien pueda, sin cambiar horas de entrada, comparado con el horario actual de hoy.\n\n**Resultado (estimación mensual):**\n- **Horas de viaje evitadas:** 239.8 h al mes.\n- **Horas de tráfico devueltas a la planilla:** 189.5 h al mes (rango entre 174.2 y 205.4 h). Este es el titular que usa el producto, así que conviene citar esta cifra para hablar de ahorro.\n- **Horas totales de viaje:** bajan de 1,279.5 h a 1,090.0 h al mes.\n- **Costo:** baja de Q32,236.18 a Q26,817.20 al mes, un ahorro de Q5,418.98 (entre Q4,983.92 y Q5,863.61).\n\n**Limitaciones:**\n- El ahorro se concentra en el cuartil salarial más alto, con el 50 % de las horas devueltas. La herramienta lo marca como advertencia de equidad.\n- Por zona, Carretera a El Salvador aporta casi la mitad del ahorro (94.8 h de 189.5 h), mientras que Zona 1 y Zona 15 no reciben ahorro.\n- Las cifras son estimaciones basadas en corredores medidos. El resultado no incluye la cobertura de trabajadores con datos, así que no puedo decir cuántos quedan sin medir. Si lo necesitas, puedo revisar el diagnóstico de la empresa."
+        },
+        {
+          "id": "mix-03",
+          "categoria": "comparacion",
+          "error": "RemoteProtocolError: Server disconnected without sending a response.",
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [],
+          "latencia_ms": 31773.8,
+          "costo_usd": null,
+          "respuesta": ""
+        },
+        {
+          "id": "mix-04",
+          "categoria": "comparacion",
+          "error": null,
+          "verificada": true,
+          "exactitud": true,
+          "herramienta_ok": true,
+          "herramientas_usadas": [
+            "optimizar"
+          ],
+          "latencia_ms": 29181.8,
+          "costo_usd": 0.002001,
+          "respuesta": "Entendí: optimización sin restricciones adicionales para la empresa 1 (sin mínimos por área, sin áreas fijas y con los parámetros por defecto).\n\n**Resultado: 56 trabajadores cambiarían de horario** según el optimizador.\n\n- **Horas devueltas a la planilla:** 127.6 horas al mes (de 1,279.5 a 1,151.9). El rango estimado va de 128.1 a 129.5 horas.\n- **Ahorro estimado:** Q3,317.45 al mes (de Q32,236.18 a Q28,918.73), con un rango estimado de Q3,326.88 a Q3,373.66. Es una estimación, no un monto garantizado.\n- **Origen del ahorro:** todo viene de escalonar horas. El teletrabajo aporta 0 horas en este escenario.\n- **Dónde se concentra:** el 41 % del ahorro está en el cuartil de salario más alto. La herramienta advierte que el ahorro se concentra ahí.\n- **Cobertura:** la herramienta no informa la cobertura de corredores medidos en esta respuesta, así que no puedo decir qué parte de la plantilla tiene datos de tráfico. Los trabajadores sin corredor medido suman 0 horas, así que el ahorro es una cota inferior.\n\nSi quieres, puedo correr una alternativa con teletrabajo activado o con un mínimo de presencia por área para comparar cuántos cambiarían en cada caso."
+        },
+        {
+          "id": "mix-05",
+          "categoria": "diagnostico",
+          "error": "RemoteProtocolError: Server disconnected without sending a response.",
+          "verificada": false,
+          "exactitud": false,
+          "herramienta_ok": false,
+          "herramientas_usadas": [],
+          "latencia_ms": 10971.0,
+          "costo_usd": null,
+          "respuesta": ""
+        }
+      ],
+      "run_id": "b91ae1cd7b764649948b4941b9abe578"
+    }
+  }
+}
