@@ -16,3 +16,5 @@ data/**/*.csv
 node_modules/
 .next/
 .claude/settings.local.json
+# Mapa local con la llave de CARTO: nunca se sube (ver scripts/mapa_corredores.py)
+docs/corredores_mapa_local.html

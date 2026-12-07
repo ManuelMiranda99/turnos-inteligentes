@@ -5,6 +5,9 @@ cercano de la ruta. Un punto del corredor está "cubierto" si la ruta pasa a men
 - fraccion = puntos cubiertos / puntos del corredor (supone retraso uniforme a lo largo del tramo).
 - sentido  = "entrada" si la ruta recorre los puntos cubiertos en el mismo orden que el corredor;
              "salida" si los recorre al revés.
+- idx_inicio = índice del primer punto de la ruta que cae en el corredor.
+- offset_libre_s = tiempo libre acumulado hasta ese punto (F1): la hora a la que el trabajador
+  llega al corredor, no la hora en que sale de casa.
 """
 
 from __future__ import annotations
@@ -16,7 +19,8 @@ from functools import lru_cache
 import numpy as np
 
 from app.config import CONFIG_DIR, cargar_yaml
-from app.dominio.geo import Punto, densificar
+from app.dominio.geo import Punto, densificar, haversine_m
+from app.dominio.rutas import VELOCIDAD_APROX_KMH, Ruta
 
 UMBRAL_M = 120.0
 FRACCION_MINIMA = 0.15   # menos que esto se considera que solo cruza el corredor
@@ -33,6 +37,8 @@ class Corredor:
 class Tramo:
     route_id: str          # p. ej. "c1_roosevelt_entrada"
     fraccion: float
+    idx_inicio: int = 0    # primer punto de la ruta dentro del corredor
+    offset_libre_s: float = 0.0   # tiempo libre hasta ese punto
 
 
 @lru_cache
@@ -59,8 +65,24 @@ def _distancias_m(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.hypot(ay[:, None] - by[None, :], ax[:, None] - bx[None, :])
 
 
-def tramos_en_ruta(ruta: list[Punto] | tuple[Punto, ...], umbral_m: float = UMBRAL_M) -> list[Tramo]:
-    r = np.asarray(ruta, dtype=float)
+def _offset_libre_s(ruta: Ruta | list[Punto] | tuple[Punto, ...], idx: int) -> float:
+    if isinstance(ruta, Ruta):
+        return ruta.offset_libre_s(idx)
+    # Lista de puntos (pruebas): estima el tiempo libre a 30 km/h sobre los segmentos recorridos.
+    puntos = list(ruta)[:max(0, idx) + 1]
+    return sum(haversine_m(p, q) for p, q in zip(puntos, puntos[1:])) / (VELOCIDAD_APROX_KMH / 3.6)
+
+
+def _sentido(idx_corredor: np.ndarray, idx_ruta: np.ndarray) -> str:
+    """Pendiente de la posición en la ruta al avanzar por el corredor: positiva = entrada."""
+    if len(idx_ruta) < 2 or np.ptp(idx_corredor) == 0:
+        return "entrada"
+    return "entrada" if np.polyfit(idx_corredor, idx_ruta, 1)[0] >= 0 else "salida"
+
+
+def tramos_en_ruta(ruta: Ruta | list[Punto] | tuple[Punto, ...], umbral_m: float = UMBRAL_M) -> list[Tramo]:
+    puntos = ruta.puntos if isinstance(ruta, Ruta) else ruta
+    r = np.asarray(puntos, dtype=float)
     tramos: list[Tramo] = []
     for c in corredores():
         d = _distancias_m(c.puntos, r)                 # (puntos corredor, puntos ruta)
@@ -69,6 +91,8 @@ def tramos_en_ruta(ruta: list[Punto] | tuple[Punto, ...], umbral_m: float = UMBR
         if fraccion < FRACCION_MINIMA:
             continue
         idx_ruta = d.argmin(axis=1)[cerca]             # posición en la ruta de cada punto cubierto
-        sentido = "entrada" if np.diff(idx_ruta).sum() >= 0 else "salida"
-        tramos.append(Tramo(f"{c.id}_{sentido}", round(fraccion, 3)))
+        idx_corredor = np.flatnonzero(cerca)
+        idx_inicio = int(idx_ruta.min())
+        sentido = _sentido(idx_corredor, idx_ruta)
+        tramos.append(Tramo(f"{c.id}_{sentido}", round(fraccion, 3), idx_inicio, _offset_libre_s(ruta, idx_inicio)))
     return tramos

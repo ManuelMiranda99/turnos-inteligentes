@@ -50,12 +50,14 @@ Abreviatura: `H` = `docker compose --profile herramientas run --rm herramientas`
 
 Descomentar y completar los servicios en `docker-compose.yml`:
 
-- `osm-descarga` (imagen `curlimages/curl`): si `data/osm/guatemala-metro.osm.pbf` no existe, lo baja de
-  `${DATOS_URL_PUBLICA}` (URL pública de R2) y, si no hay URL, del extracto completo de Geofabrik.
-  Así el profesor no necesita osmium ni DVC.
+- `osm-descarga` (imagen `curlimages/curl`): si ya existe un extracto descargado, no baja nada.
+  Si no, lo baja de `${DATOS_URL_PUBLICA}` (URL pública de R2; el objeto de DVC se pide por su md5:
+  `dvc/files/md5/<2 letras>/<resto>`, leído del `.dvc` montado) y, si no hay URL, del extracto
+  completo de Geofabrik. Así el profesor no necesita osmium ni DVC.
 - `osrm-prep` (imagen `ghcr.io/project-osrm/osrm-backend:v5.27.1`): corre una vez
   `osrm-extract -p /opt/car.lua`, `osrm-partition` y `osrm-customize` sobre un volumen `osrm-datos`.
-  Si los archivos `.osrm*` ya existen, termina sin hacer nada.
+  Si ya existe `/data/guatemala-metro.osrm.cell_metrics` (marcador del preproceso MLD en OSRM 5.27,
+  que no deja el archivo base `.osrm`), termina sin hacer nada.
 - `osrm`: `osrm-routed --algorithm mld /data/guatemala-metro.osrm`, puerto interno 5000, con
   `depends_on: osrm-prep: condition: service_completed_successfully`.
 - `api`: `OSRM_URL=http://osrm:5000` en el `environment` y `depends_on: osrm: condition: service_started`.
@@ -100,7 +102,9 @@ prueba (semilla 42) y calcular:
 - % del costo que viene de cada corredor.
 
 Escribir la tabla en `docs/cobertura.md`. Con ella:
-- **Elegir la sede de la demo**: la de mayor cobertura (probablemente Trébol: recibe Mixco, Villa Nueva y Petapa).
+- **Elegir la sede de la demo**: la de mayor costo total mensual entre las sedes con ≥40% de
+  trabajadores cubiertos (criterio fijado en la revisión del PR #8; el de "mayor cobertura" a
+  secas elegía Villa Nueva por distancia, pero Trébol aporta ~5× más costo y pasa por los 5 corredores).
 - Elegir una segunda sede **con poca cobertura** para mostrar la limitación de cobertura.
 - Si ninguna sede supera 40 % de cobertura, mover sedes de prueba o agregar una nueva donde converjan
   más corredores. Es válido: las sedes son ficticias (instrucción del 3-dic).
@@ -146,22 +150,22 @@ Recomendación: mostrar las dos, con la extrapolada en gris y explicada en limit
 Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
-- [ ] 1. Extracto de OpenStreetMap recortado (día 4)
-- [ ] 2. OSRM en el compose (día 4)
-- [ ] 3. Geometría real de los corredores (día 5)
-- [ ] 4. Hora de llegada a cada corredor (día 5, reemplaza D-13)
-- [ ] 5. Cobertura por coordenadas (día 5–6)
-- [ ] 6. Calibrar umbral y sentido (día 6)
-- [ ] 7. Caché de rutas para la demo (día 6)
-- [ ] 8. D-04 · tramos fuera de corredores (decidir el 5-dic)
+- [x] 1. Extracto de OpenStreetMap recortado (día 4)
+- [x] 2. OSRM en el compose (día 4) (verificado en Linux x86_64 y Mac arm64, confirmado por Manuel en la revisión del PR #8: la imagen trae arm64 y el preproceso tarda ~20 s; falta confirmar Windows)
+- [ ] 3. Geometría real de los corredores (día 5) (en curso: `scripts/construir_geometria.py` + `config/corredores_geometria.json` generados con OSRM; loops finales recortados (c1 635 m, c2 914 m, c3 523 m); mapa con los 10 tramos (ida/vuelta) en `docs/corredores_mapa.html`, regenerable con `scripts/mapa_corredores.py`, revisado a ojo y confirmado. Falta comparar longitudes con las del proyecto de tráfico y ajustar semillas si difiere >10%)
+- [x] 4. Hora de llegada a cada corredor (día 5, reemplaza D-13) (en producción vía `preparar_viaje`, que ya pasa la `Ruta` completa y no solo sus puntos; prueba `test_preparar_viaje_usa_duraciones_de_osrm`)
+- [x] 5. Cobertura por coordenadas (día 5–6) (tabla completa regenerada en la revisión del PR #8; sede demo = mayor costo entre las de ≥40% de cobertura → Trébol, Q33,532/mes)
+- [x] 6. Calibrar umbral y sentido (día 6) (probados 60/90/120 m sobre las 400 rutas reales de la demo con `scripts/validar_umbral.py`; se mantiene 120 m. Sentido ida/vuelta consistente en 117/117 pares con corredor común y revisión a ojo del mapa confirmada: se marcan los corredores correctos)
+- [x] 7. Caché de rutas para la demo (día 6)
+- [x] 8. D-04 · tramos fuera de corredores (decidir el 5-dic)
 
 ## Terminado cuando
 
-- [ ] OSRM en el compose y la API lo usa (sin advertencia de línea recta).
-- [ ] `docs/cobertura.md` con tabla por sede y la sede de la demo elegida.
-- [ ] Hora de llegada a cada corredor implementada y probada.
-- [ ] D-04 escrita; D-13 marcada como reemplazada.
-- [ ] Caché de rutas de la demo.
+- [x] OSRM en el compose y la API lo usa (sin advertencia de línea recta). (verificado en Linux x86_64 y Mac arm64; falta confirmar Windows)
+- [x] `docs/cobertura.md` con tabla por sede y la sede de la demo elegida.
+- [x] Hora de llegada a cada corredor implementada y probada.
+- [x] D-04 escrita; D-13 marcada como reemplazada.
+- [x] Caché de rutas de la demo.
 
 ## Riesgos y plan B
 
@@ -174,5 +178,5 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 ## Preguntas de la defensa sobre esta fase
 
 - ¿Por qué no usar Google para las rutas? → Términos de uso y costo; OSM es abierto y reproducible.
-- ¿Cómo saben que un trabajador pasa por Roosevelt? → Distancia de la ruta al corredor < umbral, calibrado con 5 rutas revisadas a mano.
+- ¿Cómo saben que un trabajador pasa por Roosevelt? → Distancia de la ruta al corredor < umbral, calibrado con las 400 rutas reales de la demo y revisión a ojo del mapa (T6).
 - ¿Qué pasa con quien no pasa por ningún corredor? → El sistema lo dice y no inventa el costo (D-04).

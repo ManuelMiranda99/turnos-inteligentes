@@ -1,0 +1,5 @@
+outs:
+- md5: 72534155250021c532b47e5a04ea31bd
+  size: 9640778
+  hash: md5
+  path: guatemala-metro.osm.pbf
