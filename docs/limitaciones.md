@@ -50,5 +50,5 @@
     geometría del producto (OSRM) sigue la carretera y mide 10.7 km, 25 % menos. El retraso medido se
     aplica completo a quien recorre la carretera (`fraccion` se calcula sobre la geometría de OSRM), y
     no sabemos si el desvío tenía más o menos tráfico que la carretera. Importa porque c2 es ~45 % del
-    costo de la sede demo (Trébol). Los otros cuatro corredores coinciden dentro de ±7 %
-    (`docs/cobertura.md`, T3).
+    costo de la sede demo (Trébol). Los otros cuatro corredores coinciden dentro de ±7 % en
+    entrada; en salida, c1 y c5 miden 11–13 % más por los retornos de los extremos (`docs/cobertura.md`, T3).
