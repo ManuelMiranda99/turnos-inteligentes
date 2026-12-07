@@ -9,6 +9,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY services/api/app ./app
 COPY services/api/seed ./seed
 COPY config ./config
+# Caché de ejemplos del agente (F4, tarea 7)
+COPY evaluacion/cache_ejemplos.json ./evaluacion/cache_ejemplos.json
 
 ENV CONFIG_DIR=/srv/config DATA_DIR=/srv/data
 EXPOSE 8000

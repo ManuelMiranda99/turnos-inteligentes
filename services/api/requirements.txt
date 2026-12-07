@@ -1,5 +1,5 @@
 fastapi==0.115.*
-uvicorn[standard]==0.32.*
+uvicorn[standard]==0.35.*   # 0.35+: lo exige fastmcp 4.2 (F4)
 pydantic==2.*
 sqlalchemy==2.0.*
 psycopg[binary]==3.2.*
@@ -10,3 +10,4 @@ pyyaml==6.*
 httpx==0.28.*
 python-multipart==0.0.*
 alembic==1.20.*
+fastmcp==3.2.0   # compatible con fastapi 0.115/starlette<0.47 de F3; 3.3+/4.x exigen starlette>=1
