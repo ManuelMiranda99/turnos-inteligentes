@@ -10,3 +10,19 @@ os.environ["DATABASE_URL"] = "sqlite:///./test_turnos.db"
 Path("test_turnos.db").unlink(missing_ok=True)
 os.environ["OSRM_URL"] = ""
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import pytest
+
+
+@pytest.fixture(scope="session")
+def cliente():
+    """Un solo TestClient para todo el proceso de pruebas (F4): el lifespan de MCP
+    (StreamableHTTPSessionManager) solo puede correr una vez por instancia; crear un
+    segundo cliente al entrar la app otra vez falla al arrancar. La base es la misma
+    SQLite de archivo, así que compartir cliente no cambia lo que prueban los tests."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    with TestClient(app) as c:
+        yield c

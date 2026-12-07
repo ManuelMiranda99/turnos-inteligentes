@@ -1,13 +1,9 @@
 import pytest
-from fastapi.testclient import TestClient
 
 from app.main import app
 
-
-@pytest.fixture(scope="module")
-def cliente():
-    with TestClient(app) as c:
-        yield c
+# El fixture `cliente` vive en conftest.py (alcance de sesión): la app solo puede
+# arrancar una vez por proceso por el lifespan de MCP (F4).
 
 
 def test_flujo_completo(cliente):
