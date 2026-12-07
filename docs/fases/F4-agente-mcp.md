@@ -135,13 +135,13 @@ Reglas:
 Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
-- [ ] 1. Herramientas en un solo lugar (día 6–7)
-- [ ] 2. FastMCP montado en `/mcp` (día 7)
-- [ ] 3. Usuarios y MCP (coordinar con C, F8)
-- [ ] 4. Agente en `/chat` (día 7–8)
-- [ ] 5. Validador de cifras (día 8)
-- [ ] 6. Set de evaluación y elección de LLM (día 8)
-- [ ] 7. Robustez para la demo (día 8)
+- [x] 1. Herramientas en un solo lugar (día 6–7) (`app/herramientas.py`: las 6 de la tabla + `aplicar_escenario_predefinido`; zonas/áreas validadas contra `zonas.yaml` y la empresa, cantidades ya calculadas en la salida)
+- [x] 2. FastMCP montado en `/mcp` (día 7) (`fastmcp==3.2.0` fijado — 3.3+/4.x exigen starlette≥1 y obligarían a subir FastAPI fuera de F4 —; montado con `combine_lifespans`; instrucciones en `services/mcp/README.md`)
+- [x] 3. Usuarios y MCP (coordinar con C, F8) (se lee el `Authorization: Bearer` en cada llamada MCP y el token se resuelve en `herramientas.usuario_id_desde_token`; como F8 aún no existe —sin `Empresa.publica` ni `app/seguridad.py`—, la visibilidad es hoy permisiva igual que el REST y se activa sola cuando F8 agregue esas columnas)
+- [x] 4. Agente en `/chat` (día 7–8) (cliente OpenRouter por `httpx` con *tool calling* y prompt en `app/agente/prompt.md`; ejecuta `herramientas.py` directo —Plan B de esta fase, D-27—)
+- [x] 5. Validador de cifras (día 8) (`app/agente/validador.py` + reintento único y `verificada=false` si persiste)
+- [ ] 6. Set de evaluación y elección de LLM (día 8) (en curso: set de 30 y `scripts/evaluar_agente.py` listos; corrida de 4 modelos en MLflow y D-21 al terminar)
+- [x] 7. Robustez para la demo (día 8) (`evaluacion/cache_ejemplos.json` con 4 respuestas verificadas de la demo; sin llave, `/chat` responde 503 salvo esas preguntas)
 
 ## Terminado cuando
 

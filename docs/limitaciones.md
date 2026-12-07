@@ -52,3 +52,9 @@
     no sabemos si el desvío tenía más o menos tráfico que la carretera. Importa porque c2 es ~45 % del
     costo de la sede demo (Trébol). Los otros cuatro corredores coinciden dentro de ±7 % en
     entrada; en salida, c1 y c5 miden 11–13 % más por los retornos de los extremos (`docs/cobertura.md`, T3).
+15. **El agente redacta, no calcula, pero puede fallar.** El LLM elige qué herramientas llamar y
+    cómo redactar; el validador comprueba cada cifra contra las salidas y, si alguna no tiene
+    fuente tras un reintento, la respuesta sale con `verificada=false` (la interfaz debe
+    marcarla). La exactitud depende del modelo elegido (D-21) y se midió con el set de
+    `evaluacion/preguntas.json`; fuera de ese set no hay garantía. Sin llave de OpenRouter,
+    `/chat` responde 503 (salvo las preguntas de ejemplo en caché).
