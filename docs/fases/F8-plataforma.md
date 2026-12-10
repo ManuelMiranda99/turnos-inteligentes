@@ -169,15 +169,15 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 - [x] 3. Carga de planilla pensada para RRHH (FastAPI, día 5)
 - [x] 4. Proyecto Next.js (día 4–5)
 - [x] 5. Páginas de cuenta y alta (día 5–7)
-- [ ] 6. Calidad (día 7)
+- [x] 6. Calidad (día 7)
 
 ## Terminado cuando
 
 - [x] Cuentas, aislamiento y CSV por zona en la API, con pruebas.
-- [ ] Servicio `web` en el compose (http://localhost:3000) con registro, inicio de sesión, mis empresas y asistente de alta.
+- [x] Servicio `web` en el compose (http://localhost:3000) con registro, inicio de sesión, mis empresas y asistente de alta.
 - [x] Tipos generados desde el `openapi.json`; `npm run build` sin errores.
 - [x] Empresa demo pública visible sin sesión.
-- [ ] D-07 y D-19 actualizadas.
+- [x] D-07 y D-19 actualizadas.
 
 ## Riesgos y plan B
 
