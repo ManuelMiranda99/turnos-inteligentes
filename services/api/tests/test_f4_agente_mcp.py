@@ -28,12 +28,18 @@ def _empresa(cliente, semilla: int, n: int = 40) -> int:
     return emp["id"]
 
 
+def _usuario_id(cliente) -> int:
+    """Dueño de las empresas que crea `cliente` (F8: sin él, las herramientas no ven una empresa privada)."""
+    return cliente.get("/auth/yo").json()["id"]
+
+
 def test_herramientas_equivalen_al_rest(cliente):
     if not cliente.get("/salud").json()["pronostico_disponible"]:
         pytest.skip("sin pronóstico")
     eid = _empresa(cliente, semilla=101)
+    uid = _usuario_id(cliente)
     with SessionLocal() as db:
-        diag = H.diagnostico(db, eid)
+        diag = H.diagnostico(db, eid, uid)
         assert diag.resumen.model_dump() == cliente.get(f"/empresas/{eid}/diagnostico").json()["resumen"]
         assert len(diag.top_trabajadores) == 10
         assert diag.top_trabajadores[0].horas_mes >= diag.top_trabajadores[-1].horas_mes
@@ -43,18 +49,19 @@ def test_herramientas_equivalen_al_rest(cliente):
         cuerpo = {"restricciones": [{"area": "Ventas", "hora": "09:00", "minimo": 0.8}],
                   "cambio_max_min": 120}
         opt_h = H.optimizar(db, eid, restricciones=[E.RestriccionCobertura(**cuerpo["restricciones"][0])],
-                            cambio_max_min=120)
+                            cambio_max_min=120, usuario_id=uid)
         opt_r = cliente.post(f"/empresas/{eid}/optimizar", json=cuerpo).json()
         assert opt_h.model_dump(mode="json") == {**opt_r, "asignacion": opt_r["asignacion"]} or \
             opt_h.ahorro_mes_q == opt_r["ahorro_mes_q"]
 
-        esc_h = H.simular_escenario(db, eid, cambios=[E.CambioEscenario(zona="Mixco", hora_entrada="09:00")])
+        esc_h = H.simular_escenario(db, eid, cambios=[E.CambioEscenario(zona="Mixco", hora_entrada="09:00")],
+                                    usuario_id=uid)
         esc_r = cliente.post(f"/empresas/{eid}/escenarios",
                              json={"nombre": "Escenario simulado",
                                    "cambios": [{"zona": "Mixco", "hora_entrada": "09:00"}]}).json()
         assert esc_h.escenario_costo_mes_q == esc_r["escenario_costo_mes_q"]
 
-        pre_h = H.aplicar_escenario_predefinido(db, eid, "mixco_9")
+        pre_h = H.aplicar_escenario_predefinido(db, eid, "mixco_9", uid)
         pre_r = cliente.post(f"/empresas/{eid}/escenarios/mixco_9").json()
         assert pre_h.model_dump(mode="json") == pre_r
 
@@ -66,16 +73,22 @@ def test_herramientas_equivalen_al_rest(cliente):
 
         assert {e.nombre for e in H.escenarios_predefinidos()} == \
             {e["nombre"] for e in cliente.get("/escenarios-predefinidos").json()}
-        assert eid in [e.id for e in H.listar_empresas(db)]
+        assert eid in [e.id for e in H.listar_empresas(db, uid)]
+        # D-19: sin cuenta, la empresa privada no existe para las herramientas
+        assert eid not in [e.id for e in H.listar_empresas(db)]
+        with pytest.raises(ValueError, match="No existe"):
+            H.diagnostico(db, eid)
 
 
 def test_herramientas_validan_zonas_y_areas(cliente):
     eid = _empresa(cliente, semilla=102, n=10)
+    uid = _usuario_id(cliente)
     with SessionLocal() as db:
         with pytest.raises(ValueError, match="inválido"):
-            H.simular_escenario(db, eid, cambios=[E.CambioEscenario(zona="Zona 99", hora_entrada="09:00")])
+            H.simular_escenario(db, eid, cambios=[E.CambioEscenario(zona="Zona 99", hora_entrada="09:00")],
+                                usuario_id=uid)
         with pytest.raises(ValueError, match="inválido"):
-            H.optimizar(db, eid, areas_fijas=["Área Inventada"])
+            H.optimizar(db, eid, areas_fijas=["Área Inventada"], usuario_id=uid)
         with pytest.raises(ValueError, match="inválido"):
             H.consultar_pronostico("c9_inventado", "entrada", 1, "07:00")
         with pytest.raises(ValueError, match="No existe"):
@@ -85,7 +98,10 @@ def test_herramientas_validan_zonas_y_areas(cliente):
 def test_mcp_en_memoria(cliente):
     if not cliente.get("/salud").json()["pronostico_disponible"]:
         pytest.skip("sin pronóstico")
-    eid = _empresa(cliente, semilla=103)
+    # Client(mcp) en memoria no manda token: solo ve la empresa demo pública (F8, D-19)
+    with SessionLocal() as db:
+        eid = next(e.id for e in H.listar_empresas(db) if e.publica)
+    privada = _empresa(cliente, semilla=103, n=5)
 
     async def correr():
         from fastmcp import Client
@@ -94,7 +110,8 @@ def test_mcp_en_memoria(cliente):
             nombres = {t.name for t in await c.list_tools()}
             assert HERRAMIENTAS_F4 <= nombres
             empresas = (await c.call_tool("listar_empresas", {})).data
-            assert eid in [e["id"] if isinstance(e, dict) else e.id for e in empresas]
+            ids = [e["id"] if isinstance(e, dict) else e.id for e in empresas]
+            assert eid in ids and privada not in ids
             diag = (await c.call_tool("diagnostico", {"empresa_id": eid})).data
             costo = diag["resumen"]["costo_mes_total_q"] if isinstance(diag, dict) else diag.resumen.costo_mes_total_q
             assert costo > 0
@@ -190,8 +207,9 @@ def test_agente_con_llm_simulado_verificado(cliente):
     if not cliente.get("/salud").json()["pronostico_disponible"]:
         pytest.skip("sin pronóstico")
     eid = _empresa(cliente, semilla=104)
+    uid = _usuario_id(cliente)
     with SessionLocal() as db:
-        diag = H.diagnostico(db, eid)
+        diag = H.diagnostico(db, eid, uid)
         costo, horas = diag.resumen.costo_mes_total_q, diag.resumen.horas_mes_total
 
     def paso1(payload):
@@ -206,7 +224,7 @@ def test_agente_con_llm_simulado_verificado(cliente):
 
     with SessionLocal() as db:
         salida = agente.responder(
-            db, E.ChatIn(empresa_id=eid, mensaje="¿Cuánto cuesta el tráfico?"),
+            db, E.ChatIn(empresa_id=eid, mensaje="¿Cuánto cuesta el tráfico?"), uid,
             cliente_http=_cliente_falso([paso1, paso2]))
     assert salida.verificada
     assert salida.herramientas_usadas == ["diagnostico"]
@@ -255,7 +273,7 @@ def test_agente_marca_no_verificado_si_inventa(cliente):
 
     with SessionLocal() as db:
         salida = agente.responder(
-            db, E.ChatIn(empresa_id=eid, mensaje="¿Cuánto cuesta?"),
+            db, E.ChatIn(empresa_id=eid, mensaje="¿Cuánto cuesta?"), _usuario_id(cliente),
             cliente_http=_cliente_falso([paso_diag, inventa, inventa]))
     assert not salida.verificada          # ni el reintento corrigió la cifra inventada
 

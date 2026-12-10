@@ -3,7 +3,8 @@ import pytest
 from app.main import app
 
 # El fixture `cliente` vive en conftest.py (alcance de sesión): la app solo puede
-# arrancar una vez por proceso por el lifespan de MCP (F4).
+# arrancar una vez por proceso por el lifespan de MCP (F4). Desde F8 se registra
+# primero y manda su token en cada petición.
 
 
 def test_flujo_completo(cliente):

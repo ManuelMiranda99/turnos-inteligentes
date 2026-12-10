@@ -9,25 +9,33 @@ from app.db import get_session
 from app.dominio import pronostico
 from app.dominio.cobertura import corredores
 from app.dominio.tiempo import a_min
+from app.modelos import Usuario
+from app.seguridad import usuario_opcional
 
 router = APIRouter(tags=["análisis"])
 
 
 @router.get("/empresas/{empresa_id}/diagnostico", response_model=E.Diagnostico)
-def diagnostico(empresa_id: int, db: Session = Depends(get_session)):
+def diagnostico(empresa_id: int, usuario: Usuario | None = Depends(usuario_opcional),
+                db: Session = Depends(get_session)):
     """Horas perdidas y costo mensual por trabajador con su horario actual."""
+    servicio.empresa_visible(db, empresa_id, usuario)
     return servicio.diagnostico(db, empresa_id)
 
 
 @router.post("/empresas/{empresa_id}/optimizar", response_model=E.Comparacion)
-def optimizar(empresa_id: int, datos: E.OptimizarIn, db: Session = Depends(get_session)):
+def optimizar(empresa_id: int, datos: E.OptimizarIn, usuario: Usuario | None = Depends(usuario_opcional),
+              db: Session = Depends(get_session)):
     """Propone una hora de entrada por trabajador (dentro de su ventana) que minimiza el costo."""
+    servicio.empresa_visible(db, empresa_id, usuario)
     return servicio.optimizar_empresa(db, empresa_id, datos)
 
 
 @router.post("/empresas/{empresa_id}/escenarios", response_model=E.Comparacion)
-def escenario(empresa_id: int, datos: E.EscenarioIn, db: Session = Depends(get_session)):
+def escenario(empresa_id: int, datos: E.EscenarioIn, usuario: Usuario | None = Depends(usuario_opcional),
+              db: Session = Depends(get_session)):
     """"¿Qué pasa si…?": aplica cambios por zona o área y compara contra la situación actual."""
+    servicio.empresa_visible(db, empresa_id, usuario)
     return servicio.escenario(db, empresa_id, datos)
 
 
@@ -38,8 +46,10 @@ def escenarios_predefinidos():
 
 
 @router.post("/empresas/{empresa_id}/escenarios/{nombre}", response_model=E.Comparacion)
-def escenario_predefinido(empresa_id: int, nombre: str, db: Session = Depends(get_session)):
+def escenario_predefinido(empresa_id: int, nombre: str, usuario: Usuario | None = Depends(usuario_opcional),
+                          db: Session = Depends(get_session)):
     """Aplica un escenario predefinido por su `nombre` y lo compara contra la situación actual."""
+    servicio.empresa_visible(db, empresa_id, usuario)
     return servicio.escenario_predefinido(db, empresa_id, nombre)
 
 

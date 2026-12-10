@@ -34,7 +34,7 @@ en [`docs/fases/`](fases/). Cómo se entrenan y corren los modelos sin acceso a 
 | F0 | Arranque | [F0](fases/F0-arranque.md) | — | jue 4 | todos | todos | 🟡 |
 | F1 | Ruteo real (OSRM) y cobertura por coordenadas | [F1](fases/F1-ruteo-cobertura.md) | F0 | 4–6 | A | Rodolfo | ✅ |
 | F2 | Perfil de retraso y ahorro fuera de muestra | [F2](fases/F2-perfil-retraso.md) | F0 | 4–6 | B | Manuel | ✅ |
-| F8 | Plataforma web para empresas (Next.js) | [F8](fases/F8-plataforma.md) | F0 | 4–7 | C | | ⚪ |
+| F8 | Plataforma web para empresas (Next.js) | [F8](fases/F8-plataforma.md) | F0 | 4–7 | C | Cris | 🔍 |
 | F3 | Métricas, optimizador y escenarios | [F3](fases/F3-metricas-optimizador.md) | F1, F2 | 6–7 | B | Manuel | ✅ |
 | F4 | Servidor MCP y agente | [F4](fases/F4-agente-mcp.md) | F3 | 7–8 | A | Rodolfo | 🔍 |
 | F5 | Airflow, DVC y recarga del modelo | [F5](fases/F5-airflow-dvc.md) | F2 | 7–8 | B | Manuel | ✅ |

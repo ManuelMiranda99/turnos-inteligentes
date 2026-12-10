@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
 
@@ -17,6 +19,8 @@ class EmpresaOut(EmpresaIn):
     model_config = ConfigDict(from_attributes=True)
     id: int
     n_trabajadores: int = 0
+    publica: bool = False            # F8: empresa de demo, legible sin cuenta y no modificable
+    creado_en: datetime | None = None
 
 
 class TrabajadorIn(BaseModel):
@@ -50,6 +54,7 @@ class TrabajadorOut(TrabajadorIn):
     empresa_id: int
     ventana_inicio: str
     ventana_fin: str
+    ubicacion_aproximada: bool = False   # F8: la planilla no traía lat/lon (punto dentro del radio de la zona)
 
 
 class TramoOut(BaseModel):
@@ -268,3 +273,46 @@ class PronosticoHerramienta(BaseModel):
     p25_s: float
     p75_s: float
     fuente: str
+
+
+# --- Cuentas (F8, D-19) ---
+
+class RegistroIn(BaseModel):
+    correo: EmailStr
+    contrasena: str = Field(min_length=10, max_length=72)   # 72: límite de bcrypt (en bytes)
+    nombre_organizacion: str = Field(min_length=1, max_length=120)
+
+    @field_validator("correo")
+    @classmethod
+    def _minusculas(cls, v: str) -> str:
+        return v.strip().lower()
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class UsuarioOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    correo: str
+    nombre_organizacion: str
+    creado_en: datetime
+
+
+class RegistroOut(TokenOut):
+    usuario: UsuarioOut
+
+
+# --- Planilla por CSV (F8, tarea 3) ---
+
+class ErrorFila(BaseModel):
+    fila: int            # número de línea del CSV (1 = encabezados, 2 = primer trabajador)
+    campo: str
+    mensaje: str
+
+
+class ResultadoCSV(BaseModel):
+    importados: int
+    errores: list[ErrorFila] = []

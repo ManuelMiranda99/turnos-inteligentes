@@ -28,6 +28,7 @@ services:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
       MLFLOW_TRACKING_URI: http://mlflow:5000
+      JWT_SECRET: ${JWT_SECRET:-}   # F8: sin él la API no arranca (ver .env.example)
     volumes:
       - ./data:/srv/data:ro
     ports:
@@ -46,6 +47,19 @@ services:
       API_URL: http://api:8000
     ports:
       - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # F8: plataforma web (Next.js). El navegador solo habla con web; web llama a la API desde el servidor (D-07).
+  # Streamlit (ui) se queda hasta que la web tenga las mismas funciones (final de F6).
+  web:
+    build:
+      context: ./services/web
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "3000:3000"
     depends_on:
       api:
         condition: service_healthy

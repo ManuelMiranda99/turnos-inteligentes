@@ -16,6 +16,15 @@ PESOS_AREA = [0.4, 0.25, 0.2, 0.15]
 SIGMA_SALARIO = 0.35
 
 
+def punto_en_zona(z: dict, u_radio: float, u_angulo: float) -> tuple[float, float]:
+    """Punto uniforme dentro del círculo de `radio_km` alrededor del centroide de la zona (u_* en [0, 1))."""
+    r = z["radio_km"] * math.sqrt(u_radio)
+    ang = u_angulo * 2 * math.pi
+    lat = z["lat"] + (r / 111.0) * math.sin(ang)
+    lon = z["lon"] + (r / (111.0 * math.cos(math.radians(z["lat"])))) * math.cos(ang)
+    return lat, lon
+
+
 def generar_trabajadores(n: int, semilla: int = 42) -> list[dict]:
     rng = np.random.default_rng(semilla)
     zonas = cargar_yaml("zonas.yaml")["zonas"]
@@ -24,11 +33,7 @@ def generar_trabajadores(n: int, semilla: int = 42) -> list[dict]:
     trabajadores = []
     for i in range(n):
         z = zonas[rng.choice(len(zonas), p=pesos)]
-        # punto uniforme dentro de un círculo de radio_km alrededor del centroide
-        r = z["radio_km"] * math.sqrt(rng.random())
-        ang = rng.random() * 2 * math.pi
-        lat = z["lat"] + (r / 111.0) * math.sin(ang)
-        lon = z["lon"] + (r / (111.0 * math.cos(math.radians(z["lat"])))) * math.cos(ang)
+        lat, lon = punto_en_zona(z, rng.random(), rng.random())
         entrada = str(rng.choice(HORAS_ENTRADA, p=PESOS_HORA))
         flexible = rng.random() < 0.6
         ini, fin = (a_hhmm(a_min(entrada) - 60), a_hhmm(a_min(entrada) + 60)) if flexible else (entrada, entrada)
