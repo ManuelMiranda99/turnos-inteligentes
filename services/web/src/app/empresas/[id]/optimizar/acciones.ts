@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { api, mensajeApi } from "@/lib/api";
+import { comparar } from "@/lib/cache-demo";
 import type { components } from "@/lib/api-tipos";
 
 export type Comparacion = components["schemas"]["Comparacion"];
@@ -50,14 +51,13 @@ function leer(datos: FormData) {
 
 export async function compararPolitica(empresaId: number, _: EstadoPolitica, datos: FormData): Promise<EstadoPolitica> {
   const f = leer(datos);
-  const cliente = await api();
-  const ruta = { empresa_id: empresaId };
+  // Sin acceso, 404 (D-19). `publica` decide si la respuesta puede salir de la caché de la demo
+  const { data: empresa } = await (await api()).GET("/empresas/{empresa_id}", { params: { path: { empresa_id: empresaId } } });
+  if (!empresa) return { error: "Empresa no encontrada." };
 
   if (f.modo === "predefinido") {
     if (!f.escenario) return { error: "Elige un escenario." };
-    const { data, error, response } = await cliente.POST("/empresas/{empresa_id}/escenarios/{nombre}", {
-      params: { path: { ...ruta, nombre: f.escenario } },
-    });
+    const { data, error, response } = await comparar(empresa, { tipo: "escenario", nombre: f.escenario });
     return data ? { comparacion: data } : { error: mensajeApi(response, error, "No se pudo evaluar el escenario.") };
   }
 
@@ -71,9 +71,9 @@ export async function compararPolitica(empresaId: number, _: EstadoPolitica, dat
     return { error: "Revisa los campos marcados.", campos };
   }
   const p = r.data;
-  const { data, error, response } = await cliente.POST("/empresas/{empresa_id}/optimizar", {
-    params: { path: ruta },
-    body: {
+  const { data, error, response } = await comparar(empresa, {
+    tipo: "optimizar",
+    cuerpo: {
       paso_min: p.paso_min,
       usar_teletrabajo: p.usar_teletrabajo,
       ahorro_minimo_min: 30, // D-23

@@ -7,8 +7,9 @@ import { BarrasHoras, type FilaBarras } from "@/components/graficas/barras-horas
 import { Mapa, type CorredorMapa, type PuntoMapa } from "@/components/mapa";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { api, apiPublica, mensajeApi } from "@/lib/api";
+import { api, mensajeApi } from "@/lib/api";
 import type { components } from "@/lib/api-tipos";
+import { corredores, diagnostico } from "@/lib/cache-demo";
 import { AZUL_SECUENCIAL, GRIS_SIN_DATO, NARANJA_CORREDOR } from "@/lib/colores";
 import { horas, minutos, porcentaje, quetzales, rango } from "@/lib/formato";
 
@@ -66,12 +67,15 @@ async function Diagnostico({ params }: { params: Promise<{ id: string }> }) {
   if (!Number.isInteger(id)) notFound();
   const cliente = await api();
   const ruta = { params: { path: { empresa_id: id } } };
-  const [empresa, diag, trabajadores, corredores] = await Promise.all([
+  const [empresa, trabajadores, geometria] = await Promise.all([
     cliente.GET("/empresas/{empresa_id}", ruta).then((r) => r.data),
-    cliente.GET("/empresas/{empresa_id}/diagnostico", ruta),
     cliente.GET("/empresas/{empresa_id}/trabajadores", ruta),
-    apiPublica().GET("/corredores"),
+    corredores().catch(() => []),
   ]);
+  // Sin acceso, la API responde 404 igual que si no existiera (D-19)
+  if (!empresa) notFound();
+  // Solo la demo pública sale de la caché (lib/cache-demo.ts)
+  const diag = await diagnostico(empresa);
   if (diag.response.status === 404) notFound();
   if (!diag.data) return <Aviso tipo="error">{mensajeApi(diag.response, diag.error, "No se pudo calcular el diagnóstico.")}</Aviso>;
 
@@ -96,7 +100,7 @@ async function Diagnostico({ params }: { params: Promise<{ id: string }> }) {
     }];
   });
   // /corredores no tiene esquema en el contrato: [{id, nombre, puntos: [[lat, lon], …]}] (app/routers/analisis.py)
-  const lineas = (corredores.data ?? []) as CorredorMapa[];
+  const lineas = geometria as CorredorMapa[];
   const masHoras = [...filas].sort((a, b) => (b.horas_mes ?? -1) - (a.horas_mes ?? -1));
 
   return (
