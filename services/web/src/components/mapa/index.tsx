@@ -14,4 +14,4 @@ export function Mapa(props: PropsMapa) {
   return <MapaLeaflet {...props} />;
 }
 
-export type { PropsMapa };
+export type { CorredorMapa, PropsMapa, PuntoMapa } from "./mapa-leaflet";

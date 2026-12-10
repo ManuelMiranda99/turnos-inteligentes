@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Dueño** | C |
+| **Dueño** | C (Cris) |
 | **Fechas** | lunes 8 – martes 9 |
 | **Depende de** | F8 (base web y cuentas), F3 (contrato congelado), F4 (`/chat`) |
 | **Desbloquea** | Integración final |
@@ -57,7 +57,7 @@ agente, dentro de la aplicación Next.js de F8. Un gerente de RRHH debe entender
 Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
-- [ ] 1. Diagnóstico — `/empresas/[id]` (día 8)
+- [x] 1. Diagnóstico — `/empresas/[id]` (día 8)
 - [ ] 2. Antes / después — `/empresas/[id]/optimizar` (día 8)
 - [ ] 3. Agente — `/empresas/[id]/agente` (día 9)
 - [ ] 4. Pulido y retiro de Streamlit (día 9)
