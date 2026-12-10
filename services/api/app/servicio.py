@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from fastapi import HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import esquemas as E
@@ -10,16 +11,57 @@ from app.config import cargar_yaml
 from app.dominio import pronostico
 from app.dominio.costo import ParametrosCosto
 from app.dominio.diagnostico import Viaje, evaluar, preparar_viaje
+from app.dominio.generador import generar_trabajadores
 from app.dominio.optimizador import TrabajadorOpt, optimizar
 from app.dominio.tiempo import a_min
-from app.modelos import Empresa, Trabajador
+from app.modelos import Empresa, Trabajador, Usuario
 
 
 def obtener_empresa(db: Session, empresa_id: int) -> Empresa:
+    """Sin control de acceso: los endpoints llaman antes a `empresa_visible` (F8)."""
     empresa = db.get(Empresa, empresa_id)
     if empresa is None:
         raise HTTPException(404, f"No existe la empresa {empresa_id}")
     return empresa
+
+
+def empresa_visible(db: Session, empresa_id: int, usuario: Usuario | None, escribir: bool = False) -> Empresa:
+    """Única regla de acceso a una empresa (F8, D-19). La usan todos los endpoints con `empresa_id`.
+
+    - Pública (demo): cualquiera la lee; nadie la modifica (401 sin cuenta, 403 con cuenta).
+    - Privada: solo su dueño. Sin acceso → 404, igual que si no existiera (no revela que existe)."""
+    empresa = db.get(Empresa, empresa_id)
+    if empresa is not None and empresa.publica:
+        if not escribir:
+            return empresa
+        if usuario is None:
+            raise HTTPException(401, "Inicia sesión para modificar empresas", headers={"WWW-Authenticate": "Bearer"})
+        raise HTTPException(403, "La empresa de demostración no se puede modificar")
+    if empresa is None or usuario is None or empresa.usuario_id != usuario.id:
+        if escribir and usuario is None:
+            raise HTTPException(401, "Inicia sesión para modificar empresas", headers={"WWW-Authenticate": "Bearer"})
+        raise HTTPException(404, f"No existe la empresa {empresa_id}")
+    return empresa
+
+
+# Empresa demo pública (F8): la sede elegida en F1 (mayor costo con ≥40 % de cobertura, docs/cobertura.md) y
+# la misma plantilla que config/rutas_demo.json (200 trabajadores, semilla 42), así usa las rutas en caché.
+SEDE_DEMO = "Ficticia Trébol"
+N_DEMO = 200
+SEMILLA_DEMO = 42
+
+
+def asegurar_empresa_demo(db: Session) -> Empresa:
+    """Crea la empresa demo pública (sin dueño) si no existe. La llama la API al arrancar."""
+    existente = db.scalar(select(Empresa).where(Empresa.publica.is_(True)).order_by(Empresa.id).limit(1))
+    if existente is not None:
+        return existente
+    sede = next(s for s in cargar_yaml("empresas_prueba.yaml")["empresas"] if s["nombre"] == SEDE_DEMO)
+    demo = Empresa(nombre=f"{SEDE_DEMO} (demo)", lat=sede["lat"], lon=sede["lon"], publica=True, usuario_id=None)
+    demo.trabajadores = [Trabajador(**d) for d in generar_trabajadores(N_DEMO, SEMILLA_DEMO)]
+    db.add(demo)
+    db.commit()
+    return demo
 
 
 def _exigir_pronostico() -> None:

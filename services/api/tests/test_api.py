@@ -6,7 +6,12 @@ from app.main import app
 
 @pytest.fixture(scope="module")
 def cliente():
+    """F8: crear empresas pide cuenta. El cliente se registra primero y manda su token en cada petición."""
     with TestClient(app) as c:
+        r = c.post("/auth/registro", json={"correo": "pruebas-api@ejemplo.com", "contrasena": "contrasena-segura",
+                                           "nombre_organizacion": "Pruebas API"})
+        assert r.status_code == 201, r.text
+        c.headers["Authorization"] = f"Bearer {r.json()['access_token']}"
         yield c
 
 

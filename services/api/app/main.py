@@ -6,7 +6,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.db import migrar
+from app import servicio
+from app.db import SessionLocal, migrar
 from app.dominio import pronostico
 from app.routers import analisis, auth, chat, empresas
 from app.seguridad import exigir_secreto
@@ -16,6 +17,8 @@ from app.seguridad import exigir_secreto
 async def lifespan(_: FastAPI):
     exigir_secreto()                       # F8: sin JWT_SECRET no arranca (y dice cómo generarlo)
     migrar()
+    with SessionLocal() as db:
+        servicio.asegurar_empresa_demo(db)  # F8: empresa demo pública, legible sin cuenta
     yield
 
 
