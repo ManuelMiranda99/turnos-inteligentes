@@ -58,3 +58,7 @@
     marcarla). La exactitud depende del modelo elegido (D-21) y se midió con el set de
     `evaluacion/preguntas.json`; fuera de ese set no hay garantía. Sin llave de OpenRouter,
     `/chat` responde 503 (salvo las preguntas de ejemplo en caché).
+16. **Las empresas creadas antes de F8 quedan sin dueño.** La migración `0003` deja las empresas que
+    ya existían privadas y sin usuario: nadie las ve ni las puede borrar desde la API. Solo afecta a
+    bases locales de antes del 9-dic; la empresa demo pública se crea sola al arrancar. Para
+    recuperar una planilla vieja hay que volver a subirla desde una cuenta.

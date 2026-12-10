@@ -98,6 +98,9 @@ Mac con Apple Silicon, Docker con 10 CPU y 8 GB; imágenes base ya descargadas.
 | RAM en reposo (`docker stats`) | **≈ 2.05 GB**: Airflow 1.24 GB, MLflow 0.59 GB, API 0.16 GB, UI 0.04 GB, Postgres 0.02 GB |
 | Imágenes propias | airflow 2.2 GB, api 0.54 GB, ui 0.60 GB |
 
+Esta medición es de F5, con Streamlit (`ui`) todavía en el compose; F6 lo reemplazó por la web
+Next.js (`web`), que no está medida aquí. Hay que repetir `docker stats` con el compose actual.
+
 Queda lejos del límite de 6 GB, así que Airflow arranca con el resto (no hace falta un perfil `completo`).
 OSRM (F1) y la web Next.js (F8, F6) ya están en el compose; Streamlit se retiró en F6.
 
@@ -162,6 +165,14 @@ Flujo de cálculo por trabajador:
 
 [`docs/openapi.json`](docs/openapi.json) es el contrato que usan el agente (F4) y la web (F6/F8). Desde F3
 solo cambia con acuerdo de los tres; la prueba `test_contrato_congelado` falla si la API ya no coincide.
+
+Cambios al contrato desde F3:
+
+- **F4:** `POST /chat` acepta `historial` y devuelve `ChatOut` (respuesta, cifras con su fuente, `verificada`).
+- **F8:** crear, modificar y borrar empresas pide `Authorization: Bearer …` (401 sin cuenta; 404 si la
+  empresa es de otro usuario, D-19), y `POST /empresas/{id}/trabajadores/csv` devuelve
+  `{importados, errores}` en lugar de la empresa. Rutas nuevas: `/auth/registro`, `/auth/token`,
+  `/auth/yo` y `/plantilla.csv`.
 Para regenerarlo después de un cambio acordado:
 
 ```bash

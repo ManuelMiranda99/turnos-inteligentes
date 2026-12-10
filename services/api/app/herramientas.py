@@ -7,12 +7,9 @@ promedios y diferencias calculados: el LLM no hace aritmética, solo redacta.
 Zonas y áreas se validan contra el catálogo (`config/zonas.yaml`) y contra los datos de la
 empresa, aceptando la grafía sin mayúsculas ni tildes: el LLM no puede inventar "Zona 99".
 
-Visibilidad (tarea 3 de F4, coordinada con F8): sin token solo se ven empresas públicas y con
-token, además las del usuario. F8 aún no agregó `Empresa.publica`/`usuario_id` ni
-`app/seguridad.py`, así que hoy la regla es: si el modelo no tiene esas columnas, todas las
-empresas son visibles (igual que el REST actual, que tampoco aísla todavía); en cuanto F8 las
-agregue, esta misma función `visible` empieza a filtrar sin tocar a quienes llaman.
-`usuario_id_desde_token` es el único punto a conectar con `app.seguridad` de F8.
+Visibilidad (tarea 3 de F4, coordinada con F8, D-19): sin token solo se ven empresas públicas y
+con token, además las del usuario; una empresa ajena responde "No existe", como el REST.
+`usuario_id_desde_token` lee el Bearer con `app.seguridad.usuario_desde_token` de F8.
 """
 
 from __future__ import annotations

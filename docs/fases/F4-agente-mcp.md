@@ -145,7 +145,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 ## Terminado cuando
 
-- [x] `/mcp` responde en el compose; probado con MCP Inspector y Claude Desktop; instrucciones en `services/mcp/README.md`. (Probado en el compose con el cliente MCP —el mismo transporte que usa el Inspector— y con curl; las instrucciones de Claude Desktop con `mcp-remote` quedaron escritas pero **no se ejecutaron aquí**: en esta máquina no hay Claude Desktop instalado, eso lo confirma quien tenga la app)
+- [ ] `/mcp` responde en el compose; probado con MCP Inspector y Claude Desktop; instrucciones en `services/mcp/README.md`. (Probado en el compose con el cliente MCP —el mismo transporte que usa el Inspector— y con curl; las instrucciones de Claude Desktop con `mcp-remote` quedaron escritas pero **no se ejecutaron aquí**: en esta máquina no hay Claude Desktop instalado, eso lo confirma quien tenga la app. **Pendiente tras integrar (10-dic):** probarlo en Claude Desktop y marcar esta casilla)
 - [x] `/chat` responde las preguntas de ejemplo con cifras verificadas. (4/4 desde la caché en el compose, verificadas=true; en vivo, según la evaluación de D-21)
 - [x] Comparación de LLMs en MLflow y D-21 escrita. (Experimento `agente`, 4 modelos × 30 preguntas; corrida final $0.17)
 - [x] Caché de las preguntas de ejemplo y respuesta clara sin llave. (503 con mensaje si falta `OPENROUTER_API_KEY`, salvo las preguntas en caché; probado en `test_chat_sin_llave_503_y_cache`)

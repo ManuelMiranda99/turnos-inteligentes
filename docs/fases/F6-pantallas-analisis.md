@@ -64,7 +64,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 ## Terminado cuando
 
-- [ ] Diagnóstico, antes/después y agente funcionando sobre la empresa demo y sobre una empresa propia. (Diagnóstico y antes/después: ✅ en ambas. Agente: ✅ demo con respuestas guardadas; en empresa propia espera a que F4 entre a main.)
+- [ ] Diagnóstico, antes/después y agente funcionando sobre la empresa demo y sobre una empresa propia. (Diagnóstico y antes/después: ✅ en ambas. Agente: ✅ demo con respuestas guardadas; F4 ya está en main (10-dic): falta probarlo en vivo, con llave de OpenRouter, sobre una empresa propia.)
 - [x] `npm run build` sin errores con los tipos del contrato congelado.
 - [x] Streamlit retirado; README actualizado.
 

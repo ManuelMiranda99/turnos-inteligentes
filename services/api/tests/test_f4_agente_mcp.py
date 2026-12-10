@@ -290,17 +290,24 @@ def test_chat_sin_llave_503_y_cache(cliente, monkeypatch):
     if not cache.exists():
         pytest.skip("sin caché de ejemplos generada")
     ejemplos = json.loads(cache.read_text(encoding="utf-8"))
-    # empresa demo exacta de la caché (sede Trébol, 200 trabajadores, semilla 42)
+    # la caché es de la empresa demo pública que crea la API al arrancar (F8: Trébol, 200, semilla 42)
     condicion = ejemplos[0]["condicion"]
-    empre = cliente.post("/empresas", json={"nombre": condicion["nombre_empresa"],
-                                            "lat": 14.61, "lon": -90.53}).json()
-    cliente.post(f"/empresas/{empre['id']}/datos-prueba",
-                 params={"n": condicion["n_trabajadores"], "semilla": 42})
-    r = cliente.post("/chat", json={"empresa_id": empre["id"], "mensaje": ejemplos[0]["pregunta"]})
+    demo = next(e for e in cliente.get("/empresas").json() if e["publica"])
+    assert demo["nombre"].startswith(condicion["nombre_empresa"])
+    assert demo["n_trabajadores"] == condicion["n_trabajadores"]
+    r = cliente.post("/chat", json={"empresa_id": demo["id"], "mensaje": ejemplos[0]["pregunta"]})
     assert r.status_code == 200, r.text
     cuerpo = r.json()
     assert cuerpo["verificada"] and cuerpo["modelo"].startswith("cache-ejemplos")
     assert cuerpo["costo_usd"] == 0 and cuerpo["cifras"]
+
+    # una copia privada con el mismo nombre y planilla no usa la caché (las cifras no son suyas)
+    copia = cliente.post("/empresas", json={"nombre": condicion["nombre_empresa"],
+                                            "lat": 14.61, "lon": -90.53}).json()
+    cliente.post(f"/empresas/{copia['id']}/datos-prueba",
+                 params={"n": condicion["n_trabajadores"], "semilla": 42})
+    r = cliente.post("/chat", json={"empresa_id": copia["id"], "mensaje": ejemplos[0]["pregunta"]})
+    assert r.status_code == 503
 
 
 def test_chat_con_agente_simulado(cliente, monkeypatch):
@@ -317,3 +324,13 @@ def test_chat_con_agente_simulado(cliente, monkeypatch):
     r = cliente.post("/chat", json={"empresa_id": eid, "mensaje": "hola"})
     assert r.status_code == 200 and r.json()["respuesta"] == "Respuesta de prueba"
     assert re.search(r"verificada", r.text)
+
+
+def test_copia_cache_web_igual():
+    """La web (F6) sirve una copia de la caché de F4: si se regenera una, hay que copiar la otra."""
+    original = RAIZ / "evaluacion" / "cache_ejemplos.json"
+    copia = RAIZ / "services" / "web" / "src" / "lib" / "agente" / "ejemplos-f4.json"
+    if not (original.exists() and copia.exists()):
+        pytest.skip("sin caché de ejemplos o sin la web en este checkout")
+    assert json.loads(copia.read_text(encoding="utf-8")) == json.loads(original.read_text(encoding="utf-8")), \
+        "ejemplos-f4.json desfasado: cp evaluacion/cache_ejemplos.json services/web/src/lib/agente/ejemplos-f4.json"

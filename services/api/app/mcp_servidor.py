@@ -2,8 +2,8 @@
 
 Las herramientas son las de `app/herramientas.py` (las mismas que usa el agente); ninguna
 escribe en la base. Sin token solo se ven las empresas públicas porque en cada llamada se lee
-el encabezado `Authorization: Bearer …` de la petición HTTP (participación 3 de F4; hoy F8 aún
-no existe y la visibilidad es permisiva, ver el docstring de herramientas.py).
+el encabezado `Authorization: Bearer …` de la petición HTTP (participación 3 de F4; con el token
+de una cuenta de F8 también se ven las empresas de ese usuario, ver herramientas.py).
 
 Versión fijada: fastmcp 3.2.0 (ver requirements.txt: 3.3+/4.x exigen starlette>=1, que
 obligaría a subir FastAPI fuera del alcance de F4). Verificado contra esa versión:
