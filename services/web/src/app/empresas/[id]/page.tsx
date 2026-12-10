@@ -47,7 +47,8 @@ function colorHoras(h: number | null | undefined, c: [number, number, number] | 
 
 function Cifra({ titulo, valor, detalle, ayuda }: { titulo: string; valor: string; detalle?: string | null; ayuda?: string }) {
   return (
-    <Card>
+    // overflow-visible: que el tooltip de la ayuda no se recorte
+    <Card className="overflow-visible">
       <CardHeader>
         <CardDescription className="flex items-center gap-1">
           {titulo}

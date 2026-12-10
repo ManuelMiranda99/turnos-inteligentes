@@ -100,6 +100,11 @@ def test_restricciones_y_equidad(cliente):
     assert len(eq["por_cuartil_salario"]) == 4 and sum(g["n"] for g in eq["por_cuartil_salario"]) == 40
     assert sum(g["n"] for g in eq["por_zona"]) == 40
     assert isinstance(eq["concentrado_en_cuartil_alto"], bool)
+    # F6: ahorro por persona en la asignación; suma el ahorro total y nadie empeora
+    ahorros = [a["ahorro_horas_mes"] for a in c["asignacion"].values()]
+    assert all(x >= -0.01 for x in ahorros)
+    assert abs(sum(ahorros) - c["ahorro_horas_mes"]) <= 0.5
+    assert abs(sum(g["ahorro_horas_mes"] for g in eq["por_cuartil_salario"]) - sum(ahorros)) <= 0.5
 
 
 def _min(hhmm: str) -> int:

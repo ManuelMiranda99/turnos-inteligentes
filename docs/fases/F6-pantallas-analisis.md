@@ -58,7 +58,7 @@ Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [x] 1. Diagnóstico — `/empresas/[id]` (día 8)
-- [ ] 2. Antes / después — `/empresas/[id]/optimizar` (día 8)
+- [x] 2. Antes / después — `/empresas/[id]/optimizar` (día 8)
 - [ ] 3. Agente — `/empresas/[id]/agente` (día 9)
 - [ ] 4. Pulido y retiro de Streamlit (día 9)
 
