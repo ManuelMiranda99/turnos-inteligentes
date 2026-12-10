@@ -48,6 +48,12 @@ def crear_token(usuario_id: int) -> str:
                       exigir_secreto(), algorithm=ALGORITMO)
 
 
+def usuario_desde_token(token: str) -> int:
+    """ID de usuario de un token válido (lo usan el agente y MCP de F4 vía `herramientas.usuario_id_desde_token`).
+    Lanza `jwt.PyJWTError`, `KeyError` o `ValueError` si el token no sirve."""
+    return int(jwt.decode(token, exigir_secreto(), algorithms=[ALGORITMO])["sub"])
+
+
 def _no_autenticado() -> HTTPException:
     return HTTPException(401, "Sesión inválida o vencida", headers={"WWW-Authenticate": "Bearer"})
 

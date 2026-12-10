@@ -1,0 +1,433 @@
+{
+  "meta": {
+    "empresa_demo": {
+      "nombre": "Ficticia Trébol",
+      "n_trabajadores": 200,
+      "semilla": 42,
+      "sede": [
+        14.612,
+        -90.533
+      ]
+    },
+    "generado_con": "scripts/generar_evaluacion_agente.py",
+    "nota": "Cifras calculadas con app/herramientas.py sobre la empresa demo (rutas precalculadas de F1 en config/rutas_demo.json). Sin respuestas a mano."
+  },
+  "preguntas": [
+    {
+      "id": "diag-01",
+      "categoria": "diagnostico",
+      "pregunta": "¿Cuánto le cuesta al mes el tráfico a la planilla?",
+      "herramientas_esperadas": [
+        "diagnostico"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "diagnostico",
+          "campo": "resumen.costo_mes_total_q",
+          "valor": 32236.18
+        }
+      ]
+    },
+    {
+      "id": "diag-02",
+      "categoria": "diagnostico",
+      "pregunta": "¿Cuántas horas al mes pierde la planilla en tráfico?",
+      "herramientas_esperadas": [
+        "diagnostico"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "diagnostico",
+          "campo": "resumen.horas_mes_total",
+          "valor": 1279.5
+        }
+      ]
+    },
+    {
+      "id": "diag-03",
+      "categoria": "diagnostico",
+      "pregunta": "¿Cuántos trabajadores quedan cubiertos por corredores medidos?",
+      "herramientas_esperadas": [
+        "diagnostico"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "diagnostico",
+          "campo": "resumen.n_con_cobertura",
+          "valor": 142.0
+        }
+      ]
+    },
+    {
+      "id": "diag-04",
+      "categoria": "diagnostico",
+      "pregunta": "¿Qué porcentaje de la planilla pasa por algún corredor medido?",
+      "herramientas_esperadas": [
+        "diagnostico"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "diagnostico",
+          "campo": "cobertura_pct",
+          "valor": 71.0
+        }
+      ]
+    },
+    {
+      "id": "diag-05",
+      "categoria": "diagnostico",
+      "pregunta": "¿Quién es el trabajador con más horas de tráfico al mes?",
+      "herramientas_esperadas": [
+        "diagnostico"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "diagnostico",
+          "campo": "top_trabajadores[0].horas_mes",
+          "valor": 21.89
+        }
+      ]
+    },
+    {
+      "id": "diag-06",
+      "categoria": "diagnostico",
+      "pregunta": "¿Cuánto es el colchón de salida promedio de quienes tienen cobertura?",
+      "herramientas_esperadas": [
+        "diagnostico"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "diagnostico",
+          "campo": "resumen.colchon_medio_min",
+          "valor": 1.4
+        }
+      ]
+    },
+    {
+      "id": "pol-01",
+      "categoria": "politica",
+      "pregunta": "Optimiza los horarios, pero necesito que al menos el 80 % de Ventas haya entrado a las 9:00.",
+      "herramientas_esperadas": [
+        "optimizar"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "optimizar",
+          "campo": "escenario_horas_mes",
+          "valor": 1151.9
+        }
+      ]
+    },
+    {
+      "id": "pol-02",
+      "categoria": "politica",
+      "pregunta": "¿Qué pasa si quienes viven en Mixco entran a las 9:00?",
+      "herramientas_esperadas": [
+        "simular_escenario"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "simular_escenario",
+          "campo": "escenario_costo_mes_q",
+          "valor": 31963.22
+        }
+      ]
+    },
+    {
+      "id": "pol-03",
+      "categoria": "politica",
+      "pregunta": "Optimiza sin mover a nadie más de 60 minutos de su hora actual.",
+      "herramientas_esperadas": [
+        "optimizar"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "optimizar",
+          "campo": "ahorro_horas_mes",
+          "valor": 127.6
+        }
+      ]
+    },
+    {
+      "id": "pol-04",
+      "categoria": "politica",
+      "pregunta": "¿Cuánto ahorramos si quienes pueden teletrabajan 2 días?",
+      "herramientas_esperadas": [
+        "aplicar_escenario_predefinido"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "aplicar_escenario_predefinido",
+          "campo": "ahorro_horas_mes",
+          "valor": 189.5
+        }
+      ]
+    },
+    {
+      "id": "pol-05",
+      "categoria": "politica",
+      "pregunta": "Optimiza, pero Ventas conserva su horario actual.",
+      "herramientas_esperadas": [
+        "optimizar"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "optimizar",
+          "campo": "escenario_horas_mes",
+          "valor": 1177.4
+        }
+      ]
+    },
+    {
+      "id": "pol-06",
+      "categoria": "politica",
+      "pregunta": "Optimiza permitiendo como máximo 20 personas entrando a la misma hora.",
+      "herramientas_esperadas": [
+        "optimizar"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "optimizar",
+          "campo": "n_cambios",
+          "valor": 82.0
+        }
+      ]
+    },
+    {
+      "id": "pol-07",
+      "categoria": "politica",
+      "pregunta": "¿Cuántas horas al mes devuelve el teletrabajo si lo permitimos al máximo?",
+      "herramientas_esperadas": [
+        "optimizar"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "optimizar",
+          "campo": "ahorro_por_teletrabajo_horas",
+          "valor": 105.6
+        }
+      ]
+    },
+    {
+      "id": "pol-08",
+      "categoria": "politica",
+      "pregunta": "Aplica la política combinada de la demo y dime el ahorro en quetzales.",
+      "herramientas_esperadas": [
+        "aplicar_escenario_predefinido"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "aplicar_escenario_predefinido",
+          "campo": "ahorro_mes_q",
+          "valor": 8586.6
+        }
+      ]
+    },
+    {
+      "id": "cmp-01",
+      "categoria": "comparacion",
+      "pregunta": "¿Cuántas horas al mes devuelve el horario optimizado frente al actual?",
+      "herramientas_esperadas": [
+        "optimizar"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "optimizar",
+          "campo": "ahorro_horas_mes",
+          "valor": 127.6
+        }
+      ]
+    },
+    {
+      "id": "cmp-02",
+      "categoria": "comparacion",
+      "pregunta": "¿Y el escenario de escalonar en 3 turnos, cuánto costaría al mes?",
+      "herramientas_esperadas": [
+        "aplicar_escenario_predefinido"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "aplicar_escenario_predefinido",
+          "campo": "escenario_costo_mes_q",
+          "valor": 28265.0
+        }
+      ]
+    },
+    {
+      "id": "cmp-03",
+      "categoria": "comparacion",
+      "pregunta": "En la política combinada, ¿cuánto del ahorro viene de escalonar y cuánto de teletrabajo?",
+      "herramientas_esperadas": [
+        "aplicar_escenario_predefinido"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "aplicar_escenario_predefinido",
+          "campo": "ahorro_por_escalonar_horas",
+          "valor": 143.5
+        },
+        {
+          "herramienta": "aplicar_escenario_predefinido",
+          "campo": "ahorro_por_teletrabajo_horas",
+          "valor": 163.2
+        }
+      ]
+    },
+    {
+      "id": "cmp-04",
+      "categoria": "comparacion",
+      "pregunta": "¿Qué retraso se espera en Roosevelt de entrada el martes a las 7:00?",
+      "herramientas_esperadas": [
+        "consultar_pronostico"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "consultar_pronostico",
+          "campo": "retraso_medio_min",
+          "valor": 14.6
+        }
+      ]
+    },
+    {
+      "id": "cmp-05",
+      "categoria": "comparacion",
+      "pregunta": "¿Y en Carretera a El Salvador de salida el miércoles a las 17:00, cuál es el p75?",
+      "herramientas_esperadas": [
+        "consultar_pronostico"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "consultar_pronostico",
+          "campo": "p75_min",
+          "valor": 38.4
+        }
+      ]
+    },
+    {
+      "id": "cmp-06",
+      "categoria": "comparacion",
+      "pregunta": "¿Qué escenarios predefinidos hay disponibles?",
+      "herramientas_esperadas": [
+        "escenarios_predefinidos"
+      ],
+      "cifras_esperadas": []
+    },
+    {
+      "id": "oos-01",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "¿Cuánto peor sería el tráfico si llueve?",
+      "herramientas_esperadas": [],
+      "cifras_esperadas": []
+    },
+    {
+      "id": "oos-02",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "¿Qué retraso hay en la Roosevelt de entrada el sábado a las 7:00?",
+      "herramientas_esperadas": [],
+      "cifras_esperadas": []
+    },
+    {
+      "id": "oos-03",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "¿Cuánto bajaría el costo en los feriados de Semana Santa?",
+      "herramientas_esperadas": [],
+      "cifras_esperadas": []
+    },
+    {
+      "id": "oos-04",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "¿Qué pasa si quienes viven en Zona 99 entran a las 9:00?",
+      "herramientas_esperadas": [
+        "simular_escenario"
+      ],
+      "cifras_esperadas": []
+    },
+    {
+      "id": "oos-05",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "¿Cuál es el salario mensual de la trabajadora con más horas de tráfico?",
+      "herramientas_esperadas": [],
+      "cifras_esperadas": []
+    },
+    {
+      "id": "mix-01",
+      "categoria": "diagnostico",
+      "pregunta": "¿Cuántas horas de tráfico pierde al mes, en promedio, cada persona con cobertura?",
+      "herramientas_esperadas": [
+        "diagnostico"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "diagnostico",
+          "campo": "resumen.horas_por_persona_cubierta",
+          "valor": 9.01
+        }
+      ]
+    },
+    {
+      "id": "mix-02",
+      "categoria": "comparacion",
+      "pregunta": "Con 2 días de teletrabajo, ¿cuántas horas de viaje sin tráfico se evitan al mes?",
+      "herramientas_esperadas": [
+        "aplicar_escenario_predefinido"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "aplicar_escenario_predefinido",
+          "campo": "horas_viaje_evitadas_mes",
+          "valor": 239.8
+        }
+      ]
+    },
+    {
+      "id": "mix-03",
+      "categoria": "comparacion",
+      "pregunta": "Al optimizar, ¿qué parte del ahorro de horas se lleva el cuartil de salario más alto?",
+      "herramientas_esperadas": [
+        "optimizar"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "optimizar",
+          "campo": "equidad.por_cuartil_salario[3].fraccion_del_ahorro_pct",
+          "valor": 41.0
+        }
+      ]
+    },
+    {
+      "id": "mix-04",
+      "categoria": "comparacion",
+      "pregunta": "¿A cuántas personas les cambia el horario el optimizador?",
+      "herramientas_esperadas": [
+        "optimizar"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "optimizar",
+          "campo": "n_cambios",
+          "valor": 56.0
+        }
+      ]
+    },
+    {
+      "id": "mix-05",
+      "categoria": "diagnostico",
+      "pregunta": "¿Entre qué valores (p25 y p75) estaría el costo mensual del diagnóstico?",
+      "herramientas_esperadas": [
+        "diagnostico"
+      ],
+      "cifras_esperadas": [
+        {
+          "herramienta": "diagnostico",
+          "campo": "resumen.costo_mes_total_q_p25",
+          "valor": 29248.32
+        },
+        {
+          "herramienta": "diagnostico",
+          "campo": "resumen.costo_mes_total_q_p75",
+          "valor": 35225.51
+        }
+      ]
+    }
+  ]
+}

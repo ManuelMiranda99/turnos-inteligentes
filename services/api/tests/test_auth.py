@@ -5,17 +5,19 @@ import io
 import uuid
 
 import pytest
-from fastapi.testclient import TestClient
 
-from app.main import app
 
 SEDE = {"nombre": "Sede de prueba", "lat": 14.612, "lon": -90.533}
 
 
 @pytest.fixture(scope="module")
-def cliente():
-    with TestClient(app) as c:
-        yield c
+def cliente(cliente):
+    """El TestClient de conftest.py (uno por proceso, por MCP de F4), sin su token por defecto:
+    aquí cada petición manda la cuenta que le toca."""
+    token = cliente.headers.pop("Authorization", None)
+    yield cliente
+    if token:
+        cliente.headers["Authorization"] = token
 
 
 def _correo() -> str:

@@ -931,7 +931,7 @@
           "agente"
         ],
         "summary": "Chat",
-        "description": "Agente con herramientas (diagnóstico, optimizar, escenarios) vía OpenRouter. Se implementa en F4.",
+        "description": "Convierte la política de RRHH en restricciones, corre herramientas y redacta sin inventar cifras.",
         "operationId": "chat_chat_post",
         "requestBody": {
           "content": {
@@ -948,7 +948,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOut"
+                }
               }
             }
           },
@@ -1127,6 +1129,14 @@
           "mensaje": {
             "type": "string",
             "title": "Mensaje"
+          },
+          "historial": {
+            "items": {
+              "$ref": "#/components/schemas/TurnoChat"
+            },
+            "type": "array",
+            "title": "Historial",
+            "default": []
           }
         },
         "type": "object",
@@ -1135,6 +1145,90 @@
           "mensaje"
         ],
         "title": "ChatIn"
+      },
+      "ChatOut": {
+        "properties": {
+          "respuesta": {
+            "type": "string",
+            "title": "Respuesta"
+          },
+          "restricciones_interpretadas": {
+            "type": "string",
+            "title": "Restricciones Interpretadas",
+            "default": ""
+          },
+          "cifras": {
+            "items": {
+              "$ref": "#/components/schemas/Cifra"
+            },
+            "type": "array",
+            "title": "Cifras",
+            "default": []
+          },
+          "verificada": {
+            "type": "boolean",
+            "title": "Verificada"
+          },
+          "modelo": {
+            "type": "string",
+            "title": "Modelo"
+          },
+          "latencia_ms": {
+            "type": "number",
+            "title": "Latencia Ms"
+          },
+          "costo_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costo Usd"
+          },
+          "herramientas_usadas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Herramientas Usadas",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "respuesta",
+          "verificada",
+          "modelo",
+          "latencia_ms"
+        ],
+        "title": "ChatOut"
+      },
+      "Cifra": {
+        "properties": {
+          "valor": {
+            "type": "number",
+            "title": "Valor"
+          },
+          "herramienta": {
+            "type": "string",
+            "title": "Herramienta"
+          },
+          "campo": {
+            "type": "string",
+            "title": "Campo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor",
+          "herramienta",
+          "campo"
+        ],
+        "title": "Cifra",
+        "description": "Cifra de la respuesta con su fuente en la salida de una herramienta (validador, F4)."
       },
       "Comparacion": {
         "properties": {
@@ -2262,6 +2356,24 @@
           "fraccion"
         ],
         "title": "TramoOut"
+      },
+      "TurnoChat": {
+        "properties": {
+          "rol": {
+            "type": "string",
+            "title": "Rol"
+          },
+          "contenido": {
+            "type": "string",
+            "title": "Contenido"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rol",
+          "contenido"
+        ],
+        "title": "TurnoChat"
       },
       "UsuarioOut": {
         "properties": {

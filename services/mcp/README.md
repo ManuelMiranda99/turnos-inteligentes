@@ -1,13 +1,73 @@
-# Servidor MCP (fase F4)
+# Servidor MCP (F4)
 
-Vive **dentro de la API** (D-09): FastMCP montado en `http://localhost:8000/mcp` (transporte Streamable HTTP).
-No es un servicio aparte del compose; esta carpeta solo documenta cómo conectarse.
+Vive **dentro de la API** (D-09): FastMCP montado en `http://localhost:8000/mcp` (transporte
+*Streamable HTTP*), con el mismo `docker compose up --build`; no es un servicio aparte.
+Las herramientas están definidas una vez en `services/api/app/herramientas.py` y **ninguna
+escribe en la base**. El agente de `/chat` usa esas mismas funciones (Plan B de F4, D-27).
 
-Herramientas (definidas en `services/api/app/herramientas.py`): `listar_empresas`, `diagnostico`, `optimizar`,
-`simular_escenario`, `escenarios_predefinidos`, `consultar_pronostico`. Ninguna escribe en la base.
+| Herramienta | Entrada | Salida |
+|---|---|---|
+| `listar_empresas` | — | id, nombre, n.º de trabajadores |
+| `diagnostico` | `empresa_id` | resumen D-12 + 10 trabajadores con más horas + cobertura % |
+| `optimizar` | `empresa_id`, restricciones (áreas, mínimos, cambio máximo, teletrabajo) | `Comparacion` con equidad |
+| `simular_escenario` | `empresa_id`, cambios por zona/área | `Comparacion` |
+| `escenarios_predefinidos` | — | escenarios de la demo (nombre y descripción) |
+| `aplicar_escenario_predefinido` | `empresa_id`, `nombre` | `Comparacion` |
+| `consultar_pronostico` | corredor, sentido, día (0=lunes), hora | retraso medio, p25 y p75 en minutos |
 
-Sin token solo se ven las empresas públicas (la demo). Con `Authorization: Bearer <token>` (de `/auth/token`),
-también las del usuario.
+Acceso: sin token se ven las empresas públicas; con `Authorization: Bearer <token>` también
+las del usuario. F8 (cuentas) aún no está integrada: hasta que agregue `Empresa.publica` y
+`app/seguridad.py`, todas las empresas son visibles igual que en el REST (ver
+`app/herramientas.py`). Cuando F8 llegue, el filtro se activa solo.
 
-Cómo probar (se completa en F4): MCP Inspector (`npx @modelcontextprotocol/inspector`) y Claude Desktop con `mcp-remote`.
-Detalle en [docs/fases/F4-agente-mcp.md](../../docs/fases/F4-agente-mcp.md).
+## Probar con MCP Inspector
+
+```bash
+docker compose up --build          # API en http://localhost:8000
+npx @modelcontextprotocol/inspector
+```
+
+En el Inspector: *Transport type* = **Streamable HTTP**, *URL* =
+`http://localhost:8000/mcp`, *Connect*. Después *List Tools* y llama `diagnostico` con el
+`empresa_id` que devuelva `listar_empresas`. Si la API exige Sesión, el header lo pone el
+propio Inspector.
+
+## Claude Desktop (con `mcp-remote` como puente)
+
+Claude Desktop habla stdio; `mcp-remote` puentea a nuestro HTTP. En
+`claude_desktop_config.json` (Claude → Settings → Developer → Edit Config):
+
+```json
+{
+  "mcpServers": {
+    "turnos-inteligentes": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://localhost:8000/mcp"]
+    }
+  }
+}
+```
+
+Con token de usuario (cuando exista F8), agrega el encabezado:
+
+```json
+"args": ["-y", "mcp-remote", "http://localhost:8000/mcp",
+         "--header", "Authorization:${AUTH_HEADER}"],
+"env": { "AUTH_HEADER": "Bearer <tu-token>" }
+```
+
+Reinicia Claude Desktop y pide, p. ej.: «¿Cuánto le cuesta el tráfico a la empresa demo?
+Usa las herramientas de turnos-inteligentes.».
+
+## Verificación rápida sin clientes
+
+```bash
+curl -sL http://localhost:8000/mcp -X POST \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
+```
+
+Debe responder el `result` con `serverInfo.name = "Turnos Inteligentes"`. La prueba
+automatizada del endpoint montado está en `services/api/tests/test_f4_agente_mcp.py`
+(`test_mcp_montado_en_http`), y verifica initialize → `tools/list` → `tools/call`.

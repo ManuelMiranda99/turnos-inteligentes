@@ -201,9 +201,78 @@ class Comparacion(BaseModel):
     advertencias: list[str] = []     # restricciones que no se pudieron cumplir sin empeorar a nadie
 
 
+class TurnoChat(BaseModel):
+    rol: str                     # "usuario" | "asistente"
+    contenido: str
+
+
 class ChatIn(BaseModel):
     empresa_id: int
     mensaje: str
+    historial: list[TurnoChat] = []
+
+
+class Cifra(BaseModel):
+    """Cifra de la respuesta con su fuente en la salida de una herramienta (validador, F4)."""
+    valor: float
+    herramienta: str
+    campo: str
+
+
+class ChatOut(BaseModel):
+    respuesta: str
+    restricciones_interpretadas: str = ""
+    cifras: list[Cifra] = []
+    verificada: bool
+    modelo: str
+    latencia_ms: float
+    costo_usd: float | None = None
+    herramientas_usadas: list[str] = []   # para la evaluación del agente (F4, tarea 6)
+
+
+# --- Herramientas del agente y MCP (F4): salidas pensadas para que el LLM no haga aritmética ---
+
+class EmpresaResumen(BaseModel):
+    id: int
+    nombre: str
+    n_trabajadores: int
+    publica: bool | None = None      # None hasta que F8 agregue la columna (ver herramientas.py)
+
+
+class TopTrabajador(BaseModel):
+    trabajador_id: int
+    codigo: str
+    zona: str
+    area: str
+    hora_entrada: str
+    horas_mes: float | None
+    costo_mes_q: float | None
+    colchon_min: float | None = None
+    cobertura: str
+    porcentaje_horas_del_total: float | None = None
+    porcentaje_costo_del_total: float | None = None
+
+
+class DiagnosticoHerramienta(BaseModel):
+    resumen: ResumenDiagnostico
+    cobertura_pct: float                       # % de trabajadores con algún corredor medido
+    n_sin_cobertura: int                       # calculado aquí: el LLM no resta cubiertos del total
+    top_trabajadores: list[TopTrabajador] = []  # 10 con más horas de tráfico (D-12)
+
+
+class PronosticoHerramienta(BaseModel):
+    corredor_id: str
+    corredor_nombre: str
+    sentido: str                               # "entrada" | "salida"
+    dow: int                                   # 0 = lunes
+    hora: str
+    retraso_medio_min: float
+    p25_min: float
+    p75_min: float
+    retraso_medio_s: float
+    p25_s: float
+    p75_s: float
+    fuente: str
 
 
 # --- Cuentas (F8, D-19) ---
