@@ -6,12 +6,141 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/auth/registro": {
+      "post": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Registro",
+        "description": "Crea la cuenta (correo, contraseña de 10 caracteres o más, organización) y devuelve su token.",
+        "operationId": "registro_auth_registro_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistroIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistroOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/token": {
+      "post": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Token",
+        "description": "Inicio de sesión. Formulario OAuth2: `username` = correo, `password` = contraseña.",
+        "operationId": "token_auth_token_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_token_auth_token_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/yo": {
+      "get": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Yo",
+        "operationId": "yo_auth_yo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "cuentas"
+        ],
+        "summary": "Borrar Cuenta",
+        "description": "Borra la cuenta y todas sus empresas con sus trabajadores.",
+        "operationId": "borrar_cuenta_auth_yo_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/empresas": {
       "get": {
         "tags": [
           "empresas y trabajadores"
         ],
         "summary": "Listar",
+        "description": "Empresas públicas (demo) y, con sesión, las propias.",
         "operationId": "listar_empresas_get",
         "responses": {
           "200": {
@@ -28,7 +157,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -67,7 +201,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
       }
     },
     "/empresas/sedes-de-prueba": {
@@ -103,6 +242,11 @@
         ],
         "summary": "Obtener",
         "operationId": "obtener_empresas__empresa_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "empresa_id",
@@ -143,6 +287,11 @@
         ],
         "summary": "Eliminar",
         "operationId": "eliminar_empresas__empresa_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "empresa_id",
@@ -178,6 +327,11 @@
         ],
         "summary": "Listar Trabajadores",
         "operationId": "listar_trabajadores_empresas__empresa_id__trabajadores_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "empresa_id",
@@ -222,6 +376,11 @@
         ],
         "summary": "Crear Trabajador",
         "operationId": "crear_trabajador_empresas__empresa_id__trabajadores_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "empresa_id",
@@ -275,6 +434,11 @@
         "summary": "Datos Prueba",
         "description": "Genera `n` trabajadores sintéticos reproducibles (misma semilla = mismos datos).",
         "operationId": "datos_prueba_empresas__empresa_id__datos_prueba_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "empresa_id",
@@ -346,8 +510,13 @@
           "empresas y trabajadores"
         ],
         "summary": "Cargar Csv",
-        "description": "CSV con las columnas de TrabajadorIn (ver data/ejemplo_trabajadores.csv).",
+        "description": "Planilla en CSV (descargar `GET /plantilla.csv`). `lat`/`lon` son opcionales: si faltan, se usa un punto\ndentro de la zona (reproducible con `semilla`). Si alguna fila tiene errores no se importa nada.",
         "operationId": "cargar_csv_empresas__empresa_id__trabajadores_csv_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "empresa_id",
@@ -367,6 +536,16 @@
               "default": true,
               "title": "Reemplazar"
             }
+          },
+          {
+            "name": "semilla",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 42,
+              "title": "Semilla"
+            }
           }
         ],
         "requestBody": {
@@ -385,19 +564,37 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EmpresaOut"
+                  "$ref": "#/components/schemas/ResultadoCSV"
                 }
               }
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Errores por fila; no se importó nada",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ResultadoCSV"
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    "/plantilla.csv": {
+      "get": {
+        "tags": [
+          "empresas y trabajadores"
+        ],
+        "summary": "Plantilla",
+        "description": "Plantilla de la planilla para RRHH: encabezados y 3 filas de ejemplo (lat/lon opcionales).",
+        "operationId": "plantilla_plantilla_csv_get",
+        "responses": {
+          "200": {
+            "description": "Plantilla con 3 filas de ejemplo",
+            "content": {
+              "text/csv": {}
             }
           }
         }
@@ -411,6 +608,11 @@
         "summary": "Diagnostico",
         "description": "Horas perdidas y costo mensual por trabajador con su horario actual.",
         "operationId": "diagnostico_empresas__empresa_id__diagnostico_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "empresa_id",
@@ -454,6 +656,11 @@
         "summary": "Optimizar",
         "description": "Propone una hora de entrada por trabajador (dentro de su ventana) que minimiza el costo.",
         "operationId": "optimizar_empresas__empresa_id__optimizar_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "empresa_id",
@@ -507,6 +714,11 @@
         "summary": "Escenario",
         "description": "\"¿Qué pasa si…?\": aplica cambios por zona o área y compara contra la situación actual.",
         "operationId": "escenario_empresas__empresa_id__escenarios_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "empresa_id",
@@ -586,6 +798,11 @@
         "summary": "Escenario Predefinido",
         "description": "Aplica un escenario predefinido por su `nombre` y lo compara contra la situación actual.",
         "operationId": "escenario_predefinido_empresas__empresa_id__escenarios__nombre__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "empresa_id",
@@ -783,6 +1000,65 @@
           "archivo"
         ],
         "title": "Body_cargar_csv_empresas__empresa_id__trabajadores_csv_post"
+      },
+      "Body_token_auth_token_post": {
+        "properties": {
+          "grant_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^password$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Type"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope",
+            "default": ""
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "password",
+            "title": "Client Secret"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Body_token_auth_token_post"
       },
       "CambioEscenario": {
         "properties": {
@@ -1266,6 +1542,23 @@
             "type": "integer",
             "title": "N Trabajadores",
             "default": 0
+          },
+          "publica": {
+            "type": "boolean",
+            "title": "Publica",
+            "default": false
+          },
+          "creado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creado En"
           }
         },
         "type": "object",
@@ -1305,6 +1598,29 @@
           "concentrado_en_cuartil_alto"
         ],
         "title": "Equidad"
+      },
+      "ErrorFila": {
+        "properties": {
+          "fila": {
+            "type": "integer",
+            "title": "Fila"
+          },
+          "campo": {
+            "type": "string",
+            "title": "Campo"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fila",
+          "campo",
+          "mensaje"
+        ],
+        "title": "ErrorFila"
       },
       "EscenarioIn": {
         "properties": {
@@ -1492,6 +1808,56 @@
         "type": "object",
         "title": "OptimizarIn"
       },
+      "RegistroIn": {
+        "properties": {
+          "correo": {
+            "type": "string",
+            "format": "email",
+            "title": "Correo"
+          },
+          "contrasena": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 10,
+            "title": "Contrasena"
+          },
+          "nombre_organizacion": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nombre Organizacion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "correo",
+          "contrasena",
+          "nombre_organizacion"
+        ],
+        "title": "RegistroIn"
+      },
+      "RegistroOut": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/UsuarioOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "usuario"
+        ],
+        "title": "RegistroOut"
+      },
       "RestriccionCobertura": {
         "properties": {
           "area": {
@@ -1521,6 +1887,27 @@
         },
         "type": "object",
         "title": "RestriccionCobertura"
+      },
+      "ResultadoCSV": {
+        "properties": {
+          "importados": {
+            "type": "integer",
+            "title": "Importados"
+          },
+          "errores": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorFila"
+            },
+            "type": "array",
+            "title": "Errores",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "importados"
+        ],
+        "title": "ResultadoCSV"
       },
       "ResumenDiagnostico": {
         "properties": {
@@ -1654,6 +2041,24 @@
           "advertencias"
         ],
         "title": "ResumenDiagnostico"
+      },
+      "TokenOut": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token"
+        ],
+        "title": "TokenOut"
       },
       "TrabajadorIn": {
         "properties": {
@@ -1818,6 +2223,11 @@
           "empresa_id": {
             "type": "integer",
             "title": "Empresa Id"
+          },
+          "ubicacion_aproximada": {
+            "type": "boolean",
+            "title": "Ubicacion Aproximada",
+            "default": false
           }
         },
         "type": "object",
@@ -1853,6 +2263,35 @@
         ],
         "title": "TramoOut"
       },
+      "UsuarioOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "correo": {
+            "type": "string",
+            "title": "Correo"
+          },
+          "nombre_organizacion": {
+            "type": "string",
+            "title": "Nombre Organizacion"
+          },
+          "creado_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creado En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "correo",
+          "nombre_organizacion",
+          "creado_en"
+        ],
+        "title": "UsuarioOut"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -1885,6 +2324,17 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "type": "oauth2",
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "/auth/token"
+          }
+        }
       }
     }
   }

@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-import csv
-import io
-
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
-from pydantic import ValidationError
+from fastapi import APIRouter, Depends, UploadFile
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -17,6 +14,7 @@ from app.modelos import Empresa, Trabajador, Usuario
 from app.seguridad import usuario_opcional, usuario_requerido
 
 router = APIRouter(prefix="/empresas", tags=["empresas y trabajadores"])
+router_planilla = APIRouter(tags=["empresas y trabajadores"])
 
 
 def _out(e: Empresa) -> E.EmpresaOut:
@@ -88,18 +86,31 @@ def datos_prueba(empresa_id: int, n: int = 100, semilla: int = 42, reemplazar: b
     return _out(e)
 
 
-@router.post("/{empresa_id}/trabajadores/csv", response_model=E.EmpresaOut)
-async def cargar_csv(empresa_id: int, archivo: UploadFile, reemplazar: bool = True,
+@router.post("/{empresa_id}/trabajadores/csv", response_model=E.ResultadoCSV,
+             responses={422: {"model": E.ResultadoCSV, "description": "Errores por fila; no se importó nada"}})
+async def cargar_csv(empresa_id: int, archivo: UploadFile, reemplazar: bool = True, semilla: int = 42,
                      usuario: Usuario | None = Depends(usuario_opcional), db: Session = Depends(get_session)):
-    """CSV con las columnas de TrabajadorIn (ver data/ejemplo_trabajadores.csv)."""
+    """Planilla en CSV (descargar `GET /plantilla.csv`). `lat`/`lon` son opcionales: si faltan, se usa un punto
+    dentro de la zona (reproducible con `semilla`). Si alguna fila tiene errores no se importa nada."""
     e = servicio.empresa_visible(db, empresa_id, usuario, escribir=True)
-    filas = list(csv.DictReader(io.StringIO((await archivo.read()).decode("utf-8-sig"))))
     try:
-        nuevos = [servicio.trabajador_desde_entrada(empresa_id, E.TrabajadorIn(**f)) for f in filas]
-    except ValidationError as err:
-        raise HTTPException(422, f"CSV inválido: {err.errors()[:3]}") from err
+        texto = (await archivo.read()).decode("utf-8-sig")
+    except UnicodeDecodeError:
+        error = E.ErrorFila(fila=1, campo="", mensaje="El archivo debe estar en UTF-8 (en Excel: CSV UTF-8)")
+        return JSONResponse(E.ResultadoCSV(importados=0, errores=[error]).model_dump(), status_code=422)
+    nuevos, errores = servicio.importar_planilla(texto, empresa_id, semilla)
+    if errores:
+        return JSONResponse(E.ResultadoCSV(importados=0, errores=errores).model_dump(), status_code=422)
     if reemplazar:
         e.trabajadores.clear()
     e.trabajadores.extend(nuevos)
     db.commit()
-    return _out(e)
+    return E.ResultadoCSV(importados=len(nuevos))
+
+
+@router_planilla.get("/plantilla.csv", response_class=Response,
+                     responses={200: {"content": {"text/csv": {}}, "description": "Plantilla con 3 filas de ejemplo"}})
+def plantilla():
+    """Plantilla de la planilla para RRHH: encabezados y 3 filas de ejemplo (lat/lon opcionales)."""
+    return Response(servicio.plantilla_csv(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="plantilla_trabajadores.csv"'})

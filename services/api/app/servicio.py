@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
+import csv
+import io
+import random
+import unicodedata
+
 from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -11,7 +17,7 @@ from app.config import cargar_yaml
 from app.dominio import pronostico
 from app.dominio.costo import ParametrosCosto
 from app.dominio.diagnostico import Viaje, evaluar, preparar_viaje
-from app.dominio.generador import generar_trabajadores
+from app.dominio.generador import generar_trabajadores, punto_en_zona
 from app.dominio.optimizador import TrabajadorOpt, optimizar
 from app.dominio.tiempo import a_min
 from app.modelos import Empresa, Trabajador, Usuario
@@ -284,8 +290,98 @@ def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, t
     )
 
 
-def trabajador_desde_entrada(empresa_id: int, d: E.TrabajadorIn) -> Trabajador:
+def trabajador_desde_entrada(empresa_id: int, d: E.TrabajadorIn, ubicacion_aproximada: bool = False) -> Trabajador:
     datos = d.model_dump()
     datos["ventana_inicio"] = datos["ventana_inicio"] or d.hora_entrada
     datos["ventana_fin"] = datos["ventana_fin"] or d.hora_entrada
-    return Trabajador(empresa_id=empresa_id, **datos)
+    datos["lat"], datos["lon"] = round(d.lat, 3), round(d.lon, 3)     # F8: ~100 m, no la casa exacta
+    return Trabajador(empresa_id=empresa_id, ubicacion_aproximada=ubicacion_aproximada, **datos)
+
+
+# --- Planilla por CSV pensada para RRHH (F8, tarea 3) ---
+
+COLUMNAS_PLANILLA = ["codigo", "zona", "lat", "lon", "salario_mensual", "hora_entrada", "ventana_inicio",
+                     "ventana_fin", "puede_teletrabajar", "dias_teletrabajo_max", "dias_teletrabajo_actuales", "area"]
+OBLIGATORIAS = ["codigo", "zona", "salario_mensual", "hora_entrada"]
+EJEMPLO_PLANILLA = [
+    ["A-001", "Mixco", "14.633", "-90.606", "5500", "08:00", "07:00", "09:00", "sí", "2", "1", "Operaciones"],
+    ["A-002", "Villa Nueva", "", "", "4800", "07:30", "", "", "no", "0", "0", "Ventas"],
+    ["A-003", "zona 15", "", "", "9500", "08:30", "08:00", "09:00", "sí", "1", "0", "Administración"],
+]
+_SI_NO = {"si": "true", "sí": "true", "no": "false"}
+
+
+def plantilla_csv() -> str:
+    salida = io.StringIO()
+    w = csv.writer(salida, lineterminator="\n")
+    w.writerow(COLUMNAS_PLANILLA)
+    w.writerows(EJEMPLO_PLANILLA)
+    return salida.getvalue()
+
+
+def _clave_zona(texto: str) -> str:
+    """'Zona 15', 'zona 15' y 'ZONA  15' son la misma; 'Petapa' sin tilde también (sin distinguir tildes)."""
+    sin_tildes = "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c))
+    return " ".join(sin_tildes.casefold().split())
+
+
+def _zonas() -> dict[str, dict]:
+    return {_clave_zona(z["nombre"]): z for z in cargar_yaml("zonas.yaml")["zonas"]}
+
+
+def importar_planilla(texto: str, empresa_id: int, semilla: int = 42) -> tuple[list[Trabajador], list[E.ErrorFila]]:
+    """Valida todo el CSV. Devuelve los trabajadores solo si no hay ningún error (todo o nada).
+
+    Sin lat/lon: punto dentro del radio de la zona (config/zonas.yaml), reproducible con `semilla` y el código,
+    y ubicacion_aproximada=True. Solo se guarda el código del trabajador (nunca nombres)."""
+    lector = csv.DictReader(io.StringIO(texto))
+    columnas = [c.strip().lower() for c in (lector.fieldnames or [])]
+    faltan = [c for c in OBLIGATORIAS if c not in columnas]
+    if faltan:
+        return [], [E.ErrorFila(fila=1, campo=c, mensaje="Falta la columna (descarga la plantilla)") for c in faltan]
+    lector.fieldnames = columnas
+    zonas = _zonas()
+    nuevos: list[Trabajador] = []
+    errores: list[E.ErrorFila] = []
+    vistos: set[str] = set()
+    for i, crudo in enumerate(lector, start=2):
+        f = {k: (v or "").strip() for k, v in crudo.items() if k in COLUMNAS_PLANILLA}
+        if not any(f.values()):
+            continue                                       # fila vacía
+        errores_fila: list[E.ErrorFila] = []
+        if f["codigo"] in vistos:
+            errores_fila.append(E.ErrorFila(fila=i, campo="codigo", mensaje="Código repetido en el archivo"))
+        vistos.add(f["codigo"])
+        zona = zonas.get(_clave_zona(f.get("zona", "")))
+        if zona is None:
+            errores_fila.append(E.ErrorFila(fila=i, campo="zona", mensaje=(
+                f"Zona desconocida «{f.get('zona', '')}». Válidas: " + ", ".join(z["nombre"] for z in zonas.values()))))
+        else:
+            f["zona"] = zona["nombre"]
+        aproximada = not f.get("lat") and not f.get("lon")
+        if aproximada and zona is not None:
+            rng = random.Random(f"{semilla}:{f['codigo']}")
+            f["lat"], f["lon"] = punto_en_zona(zona, rng.random(), rng.random())
+        elif not aproximada and not (f.get("lat") and f.get("lon")):
+            campo = "lon" if f.get("lat") else "lat"
+            errores_fila.append(E.ErrorFila(fila=i, campo=campo, mensaje="Pon latitud y longitud, o deja las dos vacías"))
+        if "puede_teletrabajar" in f:                    # RRHH escribe "sí"/"no"; vacío = no
+            f["puede_teletrabajar"] = _SI_NO.get(f["puede_teletrabajar"].lower(), f["puede_teletrabajar"]) or "false"
+        if f.get("dias_teletrabajo_max") == "":
+            f["dias_teletrabajo_max"] = "0"
+        if f.get("area") == "":
+            del f["area"]                                  # usa el valor por defecto ("General")
+        try:
+            entrada = E.TrabajadorIn(**f)
+        except ValidationError as err:
+            ya = {x.campo for x in errores_fila} | ({"lat", "lon"} if aproximada else set())
+            errores_fila += [E.ErrorFila(fila=i, campo=str(e["loc"][0]) if e["loc"] else "", mensaje=e["msg"])
+                             for e in err.errors() if (str(e["loc"][0]) if e["loc"] else "") not in ya]
+            entrada = None
+        if errores_fila or entrada is None:
+            errores.extend(errores_fila)
+            continue
+        nuevos.append(trabajador_desde_entrada(empresa_id, entrada, ubicacion_aproximada=aproximada))
+    if not nuevos and not errores:
+        errores.append(E.ErrorFila(fila=1, campo="", mensaje="El archivo no tiene trabajadores"))
+    return ([] if errores else nuevos), errores
