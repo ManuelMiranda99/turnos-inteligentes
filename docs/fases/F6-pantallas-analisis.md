@@ -60,13 +60,13 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 - [x] 1. Diagnóstico — `/empresas/[id]` (día 8)
 - [x] 2. Antes / después — `/empresas/[id]/optimizar` (día 8)
 - [x] 3. Agente — `/empresas/[id]/agente` (día 9) — plan B: respuestas guardadas de F4 mientras `/chat` no esté en main
-- [ ] 4. Pulido y retiro de Streamlit (día 9)
+- [x] 4. Pulido y retiro de Streamlit (día 9) — la demo baja de 5 s desde la 2.ª visita (caché); la 1.ª tras arrancar tarda 12–21 s
 
 ## Terminado cuando
 
-- [ ] Diagnóstico, antes/después y agente funcionando sobre la empresa demo y sobre una empresa propia.
-- [ ] `npm run build` sin errores con los tipos del contrato congelado.
-- [ ] Streamlit retirado; README actualizado.
+- [ ] Diagnóstico, antes/después y agente funcionando sobre la empresa demo y sobre una empresa propia. (Diagnóstico y antes/después: ✅ en ambas. Agente: ✅ demo con respuestas guardadas; en empresa propia espera a que F4 entre a main.)
+- [x] `npm run build` sin errores con los tipos del contrato congelado.
+- [x] Streamlit retirado; README actualizado.
 
 ## Riesgos y plan B
 

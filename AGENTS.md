@@ -38,7 +38,7 @@ Product Development (Universidad Galileo), entrega el 11-dic-2026. Equipo de 3; 
 
 | Qué | Comando |
 |---|---|
-| Levantar todo | `docker compose up --build` (API :8000, UI :8501 → web :3000 en F8, MLflow :5000) |
+| Levantar todo | `docker compose up --build` (web :3000, API :8000, MLflow :5000) |
 | Pruebas de la API | `cd services/api` → `uv run python -m pytest -q` |
 | Web (F8/F6) | `cd services/web` → `npm run lint` y `npm run build` |
 | Bajar datos | `docker compose --profile herramientas run --rm herramientas dvc pull` |
