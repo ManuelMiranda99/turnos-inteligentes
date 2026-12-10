@@ -61,7 +61,7 @@ docker compose up --build
 Comprobar:
 - http://localhost:8000/docs abre la documentación de la API.
 - http://localhost:8000/salud responde `{"estado":"ok","pronostico_disponible":true}`.
-- http://localhost:8501 abre la interfaz provisional (Streamlit; F8 la reemplaza por Next.js en el puerto 3000).
+- http://localhost:8501 abre la interfaz provisional (Streamlit; F8 la reemplaza por Next.js en el puerto 3000). *(F6, 9-dic: Streamlit retirado; la interfaz está en http://localhost:3000.)*
 - http://localhost:5000 abre MLflow.
 
 Si algo falla, abrir un issue en GitHub con el error completo.

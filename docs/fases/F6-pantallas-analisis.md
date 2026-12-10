@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Dueño** | C |
+| **Dueño** | C (Cris) |
 | **Fechas** | lunes 8 – martes 9 |
 | **Depende de** | F8 (base web y cuentas), F3 (contrato congelado), F4 (`/chat`) |
 | **Desbloquea** | Integración final |
@@ -57,16 +57,16 @@ agente, dentro de la aplicación Next.js de F8. Un gerente de RRHH debe entender
 Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
-- [ ] 1. Diagnóstico — `/empresas/[id]` (día 8)
-- [ ] 2. Antes / después — `/empresas/[id]/optimizar` (día 8)
-- [ ] 3. Agente — `/empresas/[id]/agente` (día 9)
-- [ ] 4. Pulido y retiro de Streamlit (día 9)
+- [x] 1. Diagnóstico — `/empresas/[id]` (día 8)
+- [x] 2. Antes / después — `/empresas/[id]/optimizar` (día 8)
+- [x] 3. Agente — `/empresas/[id]/agente` (día 9) — plan B: respuestas guardadas de F4 mientras `/chat` no esté en main
+- [x] 4. Pulido y retiro de Streamlit (día 9) — la demo baja de 5 s desde la 2.ª visita (caché); la 1.ª tras arrancar tarda 12–21 s
 
 ## Terminado cuando
 
-- [ ] Diagnóstico, antes/después y agente funcionando sobre la empresa demo y sobre una empresa propia.
-- [ ] `npm run build` sin errores con los tipos del contrato congelado.
-- [ ] Streamlit retirado; README actualizado.
+- [ ] Diagnóstico, antes/después y agente funcionando sobre la empresa demo y sobre una empresa propia. (Diagnóstico y antes/después: ✅ en ambas. Agente: ✅ demo con respuestas guardadas; en empresa propia espera a que F4 entre a main.)
+- [x] `npm run build` sin errores con los tipos del contrato congelado.
+- [x] Streamlit retirado; README actualizado.
 
 ## Riesgos y plan B
 

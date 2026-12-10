@@ -129,3 +129,7 @@
     @apply font-sans;
   }
 }
+/* Teselas del mapa en gris para que resalten los datos (corredores y trabajadores) */
+.mosaico-gris {
+  filter: grayscale(1) contrast(0.9) brightness(1.05);
+}

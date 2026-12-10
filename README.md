@@ -22,7 +22,7 @@ docker compose up --build
 
 | Servicio | URL |
 |---|---|
-| Interfaz provisional (Streamlit; se reemplaza por la web Next.js en el puerto 3000, F8) | http://localhost:8501 |
+| Plataforma web (Next.js): cuentas, alta de empresa, diagnóstico, antes/después y agente. Demo sin cuenta en `/demo` | http://localhost:3000 |
 | API + documentación (FastAPI) | http://localhost:8000/docs |
 | MLflow | http://localhost:5000 |
 | Airflow (usuario `admin`, contraseña `AIRFLOW_ADMIN_PASSWORD` del `.env`) | http://localhost:8080 |
@@ -99,7 +99,7 @@ Mac con Apple Silicon, Docker con 10 CPU y 8 GB; imágenes base ya descargadas.
 | Imágenes propias | airflow 2.2 GB, api 0.54 GB, ui 0.60 GB |
 
 Queda lejos del límite de 6 GB, así que Airflow arranca con el resto (no hace falta un perfil `completo`).
-OSRM (F1) y la web Next.js (F8) se suman cuando entren al compose.
+OSRM (F1) y la web Next.js (F8, F6) ya están en el compose; Streamlit se retiró en F6.
 
 ## Agente y MCP (F4)
 
@@ -121,7 +121,7 @@ MLFLOW_TRACKING_URI=http://localhost:5000 uv run --with mlflow-skinny==2.22.* py
 ## Arquitectura
 
 ```
-Navegador ─► ui (Streamlit) ─► api (FastAPI, imagen propia) ─┬─► postgres (usuarios, empresas, trabajadores)
+Navegador ─► web (Next.js) ─► api (FastAPI, imagen propia) ──┬─► postgres (usuarios, empresas, trabajadores)
                                                              ├─► data/agregados (perfil / pronóstico)
                                                              ├─► osrm (ruteo OpenStreetMap)     [F1]
                                                              ├─► mlflow (modelos y LLMs)

@@ -32,3 +32,10 @@ export function mensajeError(error: unknown, porDefecto = "Algo salió mal. Inte
   }
   return porDefecto;
 }
+
+/** Mensaje para el usuario según el código HTTP: nunca trazas ni rutas internas. */
+export function mensajeApi(response: Response, error: unknown, porDefecto?: string): string {
+  if (response.status === 503) return "El pronóstico de tráfico no está disponible en este momento. Intenta de nuevo en unos minutos.";
+  if (response.status >= 500) return "El servidor de análisis tuvo un problema. Intenta de nuevo en un momento.";
+  return mensajeError(error, porDefecto);
+}

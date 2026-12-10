@@ -234,10 +234,14 @@ def _grupos_equidad(ahorros: dict[int, float], grupo_de: dict[int, str], orden: 
     return salida
 
 
-def _equidad(empresa: Empresa, base: E.Diagnostico, nuevo: E.Diagnostico) -> E.Equidad:
-    """Ahorro de horas por cuartil de salario y por zona: ¿el ahorro se va a quien más gana?"""
+def _ahorros(base: E.Diagnostico, nuevo: E.Diagnostico) -> dict[int, float]:
+    """Horas de tráfico al mes que se ahorra cada trabajador (base − escenario; sin dato cuenta 0)."""
     horas_base = {f.trabajador_id: f.horas_mes or 0.0 for f in base.trabajadores}
-    ahorros = {f.trabajador_id: horas_base.get(f.trabajador_id, 0.0) - (f.horas_mes or 0.0) for f in nuevo.trabajadores}
+    return {f.trabajador_id: horas_base.get(f.trabajador_id, 0.0) - (f.horas_mes or 0.0) for f in nuevo.trabajadores}
+
+
+def _equidad(empresa: Empresa, ahorros: dict[int, float]) -> E.Equidad:
+    """Ahorro de horas por cuartil de salario y por zona: ¿el ahorro se va a quien más gana?"""
     ordenados = sorted(empresa.trabajadores, key=lambda t: (t.salario_mensual, t.id))
     n = len(ordenados)
     cuartil = {t.id: min(4, i * 4 // n + 1) for i, t in enumerate(ordenados)} if n else {}
@@ -265,7 +269,8 @@ def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, t
     # horario nuevo con los días de casa de hoy: separa lo que da escalonar de lo que da el teletrabajo
     solo_hora = {tid: (hora, actual[tid][1]) for tid, (hora, _) in asignacion.items() if tid in actual}
     escalonado = diagnostico(db, empresa_id, solo_hora).resumen
-    equidad = _equidad(empresa, d_base, d_nuevo)
+    ahorros = _ahorros(d_base, d_nuevo)
+    equidad = _equidad(empresa, ahorros)
     advertencias = list(avisos or [])
     if equidad.concentrado_en_cuartil_alto:
         advertencias.append("El ahorro se concentra en el cuartil de salario más alto "
@@ -285,7 +290,9 @@ def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, t
         ahorro_por_teletrabajo_horas=round(escalonado.horas_mes_total - nuevo.horas_mes_total, 1),
         horas_viaje_evitadas_mes=round(base.horas_viaje_mes_total - nuevo.horas_viaje_mes_total, 1),
         n_cambios=sum(1 for tid, a in asignacion.items() if tid in actual and a != actual[tid]),
-        asignacion={tid: {"hora_entrada": h, "dias_teletrabajo": d} for tid, (h, d) in asignacion.items()},
+        # F6: ahorro por persona para la tabla "quién cambia" (asignacion es un dict libre: el contrato no cambia)
+        asignacion={tid: {"hora_entrada": h, "dias_teletrabajo": d, "ahorro_horas_mes": round(ahorros.get(tid, 0.0), 2)}
+                    for tid, (h, d) in asignacion.items()},
         equidad=equidad, advertencias=advertencias,
     )
 
