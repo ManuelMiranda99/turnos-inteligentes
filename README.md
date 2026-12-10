@@ -101,6 +101,23 @@ Mac con Apple Silicon, Docker con 10 CPU y 8 GB; imágenes base ya descargadas.
 Queda lejos del límite de 6 GB, así que Airflow arranca con el resto (no hace falta un perfil `completo`).
 OSRM (F1) y la web Next.js (F8) se suman cuando entren al compose.
 
+## Agente y MCP (F4)
+
+El mismo `docker compose up --build` deja dos piezas sobre las herramientas de `services/api/app/herramientas.py` (ninguna escribe en la base):
+
+- **MCP en `http://localhost:8000/mcp`** (FastMCP, *Streamable HTTP*) para MCP Inspector o Claude Desktop; instrucciones exactas en [services/mcp/README.md](services/mcp/README.md).
+- **Agente en `POST /chat`**: traduce la política de RRHH a restricciones, corre las herramientas y redacta sin inventar cifras (validador en `app/agente/validador.py`; si una cifra no tiene fuente tras un reintento, `verificada=false`). Usa OpenRouter con tu propia llave (`OPENROUTER_API_KEY`); sin llave responde 503, salvo las preguntas de ejemplo en `evaluacion/cache_ejemplos.json`, que se responden desde la caché (útil si OpenRouter falla en vivo).
+
+Evaluación del agente (30 preguntas, varios modelos, MLflow experimento `agente`):
+
+```bash
+cd services/api
+uv run python ../../scripts/generar_evaluacion_agente.py   # set + caché, desde la API (no a mano)
+MLFLOW_TRACKING_URI=http://localhost:5000 uv run --with mlflow-skinny==2.22.* python ../../scripts/evaluar_agente.py
+```
+
+> El agente ejecuta `herramientas.py` directo (Plan B de F4, D-27); el MCP queda para clientes externos.
+
 ## Arquitectura
 
 ```
@@ -138,7 +155,8 @@ Flujo de cálculo por trabajador:
 | GET | `/escenarios-predefinidos` | Escenarios con nombre (`config/escenarios_demo.yaml`) |
 | POST | `/empresas/{id}/escenarios/{nombre}` | Aplica un escenario predefinido y lo compara |
 | GET | `/pronostico?route_id=&dow=&hora=` | Retraso esperado en un corredor |
-| POST | `/chat` | Agente (F4) |
+| POST | `/chat` | Agente: política en lenguaje natural → herramientas → respuesta con cifras verificadas (F4) |
+| — | `/mcp` | Servidor MCP (FastMCP) con las mismas herramientas (F4) |
 
 ### Contrato congelado (F3)
 

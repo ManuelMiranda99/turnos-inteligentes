@@ -1,0 +1,152 @@
+[
+  {
+    "pregunta": "¿Cuánto le cuesta al mes el tráfico a la planilla?",
+    "condicion": {
+      "nombre_empresa": "Ficticia Trébol",
+      "n_trabajadores": 200
+    },
+    "respuesta": "El tráfico le cuesta Q32,236.18 al mes a la planilla (1,279.5 horas al mes). De 200 trabajadores, 142 pasan por corredores medidos (71.0 %); quienes no pasan suman 0, así que el costo es una cota inferior.",
+    "restricciones_interpretadas": "Entendí: diagnóstico de la situación actual",
+    "cifras": [
+      {
+        "valor": 32236.18,
+        "herramienta": "diagnostico",
+        "campo": "resumen.costo_mes_total_q"
+      },
+      {
+        "valor": 1279.5,
+        "herramienta": "diagnostico",
+        "campo": "resumen.horas_mes_total"
+      },
+      {
+        "valor": 200.0,
+        "herramienta": "diagnostico",
+        "campo": "resumen.n_trabajadores"
+      },
+      {
+        "valor": 142.0,
+        "herramienta": "diagnostico",
+        "campo": "resumen.n_con_cobertura"
+      },
+      {
+        "valor": 71.0,
+        "herramienta": "diagnostico",
+        "campo": "cobertura_pct"
+      },
+      {
+        "valor": 0.0,
+        "herramienta": "diagnostico",
+        "campo": "resumen.n_sin_dato"
+      }
+    ],
+    "herramientas_usadas": [
+      "diagnostico"
+    ],
+    "verificada": true
+  },
+  {
+    "pregunta": "¿Cuántas horas al mes devuelve el horario optimizado frente al actual?",
+    "condicion": {
+      "nombre_empresa": "Ficticia Trébol",
+      "n_trabajadores": 200
+    },
+    "respuesta": "El horario optimizado devuelve 127.6 horas al mes (1,279.5 → 1,151.9 horas), un ahorro de Q3,317.45 al mes, cambiando el horario de 56 personas.",
+    "restricciones_interpretadas": "Entendí: horario optimizado sin restricciones extra",
+    "cifras": [
+      {
+        "valor": 127.6,
+        "herramienta": "optimizar",
+        "campo": "ahorro_horas_mes"
+      },
+      {
+        "valor": 1279.5,
+        "herramienta": "optimizar",
+        "campo": "base_horas_mes"
+      },
+      {
+        "valor": 1151.9,
+        "herramienta": "optimizar",
+        "campo": "escenario_horas_mes"
+      },
+      {
+        "valor": 3317.45,
+        "herramienta": "optimizar",
+        "campo": "ahorro_mes_q"
+      },
+      {
+        "valor": 56.0,
+        "herramienta": "optimizar",
+        "campo": "n_cambios"
+      }
+    ],
+    "herramientas_usadas": [
+      "optimizar"
+    ],
+    "verificada": true
+  },
+  {
+    "pregunta": "¿Qué pasa si quienes viven en Mixco entran a las 9:00?",
+    "condicion": {
+      "nombre_empresa": "Ficticia Trébol",
+      "n_trabajadores": 200
+    },
+    "respuesta": "Si Mixco entra a las 09:00, el costo baja de Q32,236.18 a Q31,963.22 al mes: un ahorro de Q272.96 y 12.6 horas al mes.",
+    "restricciones_interpretadas": "Entendí: Mixco entra a las 09:00",
+    "cifras": [
+      {
+        "valor": 32236.18,
+        "herramienta": "simular_escenario",
+        "campo": "base_costo_mes_q"
+      },
+      {
+        "valor": 31963.22,
+        "herramienta": "simular_escenario",
+        "campo": "escenario_costo_mes_q"
+      },
+      {
+        "valor": 272.96,
+        "herramienta": "simular_escenario",
+        "campo": "ahorro_mes_q"
+      },
+      {
+        "valor": 12.6,
+        "herramienta": "simular_escenario",
+        "campo": "ahorro_horas_mes"
+      }
+    ],
+    "herramientas_usadas": [
+      "simular_escenario"
+    ],
+    "verificada": true
+  },
+  {
+    "pregunta": "¿Cuánto ahorramos si quienes pueden teletrabajan 2 días?",
+    "condicion": {
+      "nombre_empresa": "Ficticia Trébol",
+      "n_trabajadores": 200
+    },
+    "respuesta": "Con 2 días de teletrabajo para quienes pueden, se devuelven 189.5 horas al mes (ahorro de Q5,418.98); de esas, 189.5 vienen del teletrabajo.",
+    "restricciones_interpretadas": "Entendí: escenario predefinido teletrabajo_2_dias",
+    "cifras": [
+      {
+        "valor": 2.0,
+        "herramienta": "aplicar_escenario_predefinido",
+        "campo": "asignacion.3.dias_teletrabajo"
+      },
+      {
+        "valor": 189.5,
+        "herramienta": "aplicar_escenario_predefinido",
+        "campo": "ahorro_horas_mes"
+      },
+      {
+        "valor": 5418.98,
+        "herramienta": "aplicar_escenario_predefinido",
+        "campo": "ahorro_mes_q"
+      }
+    ],
+    "herramientas_usadas": [
+      "aplicar_escenario_predefinido"
+    ],
+    "verificada": true
+  }
+]
