@@ -4,6 +4,10 @@ Las respuestas se generaron desde las herramientas (scripts/generar_evaluacion_a
 con sus cifras y fuentes, para la empresa demo exacta (`condicion`: nombre y planilla). Si la
 pregunta coincide y la empresa es esa, `/chat` responde desde la caché — incluso sin llave—;
 para cualquier otra empresa o pregunta no aplica, porque las cifras serían de otra planilla.
+
+Desde F8 la demo es la empresa pública que crea la API al arrancar ("Ficticia Trébol (demo)"):
+la condición se cumple si la empresa es pública, su nombre empieza con `nombre_empresa` y tiene
+esa planilla. Una empresa privada con el mismo nombre no usa la caché (igual que la web, F6).
 """
 
 from __future__ import annotations
@@ -57,7 +61,9 @@ def buscar(db: Session, empresa_id: int, mensaje: str) -> dict | None:
     buscada = _normalizar(mensaje)
     for entrada in _cargar():
         condicion = entrada.get("condicion") or {}
-        if condicion.get("nombre_empresa") != empresa.nombre:
+        if not getattr(empresa, "publica", False):
+            continue
+        if not empresa.nombre.startswith(condicion.get("nombre_empresa") or "\0"):
             continue
         if condicion.get("n_trabajadores") != len(empresa.trabajadores):
             continue

@@ -27,41 +27,23 @@ sys.path.insert(0, str(RAIZ / "services" / "api"))
 os.environ.setdefault("CONFIG_DIR", str(RAIZ / "config"))
 os.environ.setdefault("DATA_DIR", str(RAIZ / "data"))
 
-import yaml  # noqa: E402
-from sqlalchemy import select  # noqa: E402
 
 from app import esquemas as E  # noqa: E402
 from app import herramientas as H  # noqa: E402
+from app import servicio  # noqa: E402
 from app.agente.validador import validar  # noqa: E402
 from app.db import SessionLocal, migrar  # noqa: E402
-from app.dominio.generador import generar_trabajadores  # noqa: E402
-from app.modelos import Empresa, Trabajador  # noqa: E402
+from app.modelos import Empresa  # noqa: E402
 
-SEDE_DEMO = "Ficticia Trébol"
-N_DEMO = 200
-SEMILLA_DEMO = 42
+SEDE_DEMO, N_DEMO, SEMILLA_DEMO = servicio.SEDE_DEMO, servicio.N_DEMO, servicio.SEMILLA_DEMO
 SALIDA_PREGUNTAS = RAIZ / "evaluacion" / "preguntas.json"
 SALIDA_CACHE = RAIZ / "evaluacion" / "cache_ejemplos.json"
 
 
 def asegurar_empresa_demo(db) -> Empresa:
-    """Empresa demo exacta de F1 (sede, n y semilla); la crea si falta o la planilla difiere."""
-    empresa = db.scalars(select(Empresa).where(Empresa.nombre == SEDE_DEMO)).first()
-    if empresa is not None and len(empresa.trabajadores) == N_DEMO:
-        return empresa
-    if empresa is None:
-        cfg = yaml.safe_load((RAIZ / "config" / "empresas_prueba.yaml").read_text(encoding="utf-8"))
-        sede = next(e for e in cfg["empresas"] if e["nombre"] == SEDE_DEMO)
-        empresa = Empresa(nombre=sede["nombre"], lat=sede["lat"], lon=sede["lon"])
-        db.add(empresa)
-    else:
-        empresa.trabajadores.clear()
-        db.flush()
-    for datos in generar_trabajadores(N_DEMO, SEMILLA_DEMO):
-        empresa.trabajadores.append(Trabajador(**datos))
-    db.commit()
-    db.refresh(empresa)
-    return empresa
+    """La empresa demo pública de F8 (la misma que crea la API al arrancar: Trébol, 200, semilla 42).
+    La caché se ata a ella; `cache_ejemplos.buscar` la reconoce por ser pública y por su nombre."""
+    return servicio.asegurar_empresa_demo(db)
 
 
 def _q(valor: float) -> str:

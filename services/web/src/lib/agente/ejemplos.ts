@@ -5,8 +5,9 @@ import type { RespuestaAgente } from "./tipos";
 
 /**
  * Plan B de F6 (agente): respuestas guardadas de las preguntas de ejemplo, generadas por F4 desde las
- * herramientas (copia de evaluacion/cache_ejemplos.json, rama f4-agente-mcp, commit a0c6eaf). Solo valen
- * para la empresa demo exacta: con otra planilla las cifras serían de otra empresa.
+ * herramientas. Es una copia de evaluacion/cache_ejemplos.json (el build de Docker de la web no ve fuera de
+ * services/web); `test_copia_cache_web_igual` en la API falla si se desfasan: al regenerar la caché, copiar
+ * el archivo aquí. Solo valen para la empresa demo exacta: con otra planilla las cifras serían de otra empresa.
  */
 type Ejemplo = (typeof ejemplos)[number];
 
