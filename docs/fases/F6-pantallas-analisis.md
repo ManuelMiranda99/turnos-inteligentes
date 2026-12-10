@@ -59,7 +59,7 @@ Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
 - [x] 1. Diagnóstico — `/empresas/[id]` (día 8)
 - [x] 2. Antes / después — `/empresas/[id]/optimizar` (día 8)
-- [ ] 3. Agente — `/empresas/[id]/agente` (día 9)
+- [x] 3. Agente — `/empresas/[id]/agente` (día 9) — plan B: respuestas guardadas de F4 mientras `/chat` no esté en main
 - [ ] 4. Pulido y retiro de Streamlit (día 9)
 
 ## Terminado cuando
