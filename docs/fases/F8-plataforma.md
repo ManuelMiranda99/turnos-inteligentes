@@ -164,7 +164,7 @@ Asistente `/empresas/nueva`:
 Lo actualiza quien trabaja la fase (o la skill `fase`) al terminar cada tarea.
 Una tarea a medias se marca `[ ]` con una nota `(en curso: …)`.
 
-- [ ] 1. Cuentas en la API (FastAPI, día 4)
+- [x] 1. Cuentas en la API (FastAPI, día 4)
 - [ ] 2. Aislamiento entre empresas (FastAPI, día 5)
 - [ ] 3. Carga de planilla pensada para RRHH (FastAPI, día 5)
 - [ ] 4. Proyecto Next.js (día 4–5)

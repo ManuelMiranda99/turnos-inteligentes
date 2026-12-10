@@ -28,6 +28,7 @@ services:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
       MLFLOW_TRACKING_URI: http://mlflow:5000
+      JWT_SECRET: ${JWT_SECRET:-}   # F8: sin él la API no arranca (ver .env.example)
     volumes:
       - ./data:/srv/data:ro
     ports:

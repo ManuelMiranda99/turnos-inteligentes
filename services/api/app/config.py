@@ -20,6 +20,7 @@ OSRM_URL = os.getenv("OSRM_URL", "")  # vacío = ruta aproximada en línea recta
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "")
 MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "")
+JWT_SECRET = os.getenv("JWT_SECRET", "")   # F8: firma de las sesiones; sin ella la API no arranca
 
 
 @lru_cache

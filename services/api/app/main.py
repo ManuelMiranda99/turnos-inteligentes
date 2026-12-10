@@ -8,11 +8,13 @@ from fastapi import FastAPI
 
 from app.db import migrar
 from app.dominio import pronostico
-from app.routers import analisis, chat, empresas
+from app.routers import analisis, auth, chat, empresas
+from app.seguridad import exigir_secreto
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    exigir_secreto()                       # F8: sin JWT_SECRET no arranca (y dice cómo generarlo)
     migrar()
     yield
 
@@ -24,6 +26,7 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+app.include_router(auth.router)
 app.include_router(empresas.router)
 app.include_router(analisis.router)
 app.include_router(chat.router)
