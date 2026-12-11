@@ -27,9 +27,9 @@ function celda(v: string | number | null): string {
  */
 export async function POST(request: Request, ctx: RouteContext<"/empresas/[id]/optimizar/propuesta.csv">) {
   const { id } = await ctx.params;
-  const datos = await request.formData();
   let json: unknown;
   try {
+    const datos = await request.formData();         // falla si no es un formulario: 400, no 500
     json = JSON.parse(String(datos.get("filas") ?? "[]"));
   } catch {
     json = null;

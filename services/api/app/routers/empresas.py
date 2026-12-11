@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
@@ -66,7 +66,10 @@ def listar_trabajadores(empresa_id: int, usuario: Usuario | None = Depends(usuar
 @router.post("/{empresa_id}/trabajadores", response_model=E.TrabajadorOut, status_code=201)
 def crear_trabajador(empresa_id: int, datos: E.TrabajadorIn, usuario: Usuario | None = Depends(usuario_opcional),
                      db: Session = Depends(get_session)):
-    servicio.empresa_visible(db, empresa_id, usuario, escribir=True)
+    e = servicio.empresa_visible(db, empresa_id, usuario, escribir=True)
+    servicio.exigir_tope(len(e.trabajadores) + 1)
+    if errores := servicio.incoherencias(datos):
+        raise HTTPException(422, "; ".join(m for _, m in errores))
     t = servicio.trabajador_desde_entrada(empresa_id, datos)
     db.add(t)
     db.commit()
@@ -74,10 +77,12 @@ def crear_trabajador(empresa_id: int, datos: E.TrabajadorIn, usuario: Usuario | 
 
 
 @router.post("/{empresa_id}/datos-prueba", response_model=E.EmpresaOut)
-def datos_prueba(empresa_id: int, n: int = 100, semilla: int = 42, reemplazar: bool = True,
+def datos_prueba(empresa_id: int, n: int = Query(100, ge=1, le=servicio.MAX_TRABAJADORES), semilla: int = 42,
+                 reemplazar: bool = True,
                  usuario: Usuario | None = Depends(usuario_opcional), db: Session = Depends(get_session)):
     """Genera `n` trabajadores sintéticos reproducibles (misma semilla = mismos datos)."""
     e = servicio.empresa_visible(db, empresa_id, usuario, escribir=True)
+    servicio.exigir_tope(n + (0 if reemplazar else len(e.trabajadores)))
     if reemplazar:
         e.trabajadores.clear()
     for d in generar_trabajadores(n, semilla):
@@ -99,6 +104,10 @@ async def cargar_csv(empresa_id: int, archivo: UploadFile, reemplazar: bool = Tr
         error = E.ErrorFila(fila=1, campo="", mensaje="El archivo debe estar en UTF-8 (en Excel: CSV UTF-8)")
         return JSONResponse(E.ResultadoCSV(importados=0, errores=[error]).model_dump(), status_code=422)
     nuevos, errores = servicio.importar_planilla(texto, empresa_id, semilla)
+    if not errores and not reemplazar and len(e.trabajadores) + len(nuevos) > servicio.MAX_TRABAJADORES:
+        errores = [E.ErrorFila(fila=1, campo="", mensaje=(
+            f"Con esta carga la planilla tendría {len(e.trabajadores) + len(nuevos):,} personas; "
+            f"el máximo es {servicio.MAX_TRABAJADORES:,}."))]
     if errores:
         return JSONResponse(E.ResultadoCSV(importados=0, errores=errores).model_dump(), status_code=422)
     if reemplazar:

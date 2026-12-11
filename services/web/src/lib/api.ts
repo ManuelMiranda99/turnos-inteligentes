@@ -23,12 +23,31 @@ export function apiPublica() {
   return createClient<paths>({ baseUrl: API_URL, cache: "no-store" });
 }
 
+type ErrorValidacion = { type?: string; loc?: (string | number)[]; msg?: string; ctx?: Record<string, unknown> };
+
+/** Los errores de validación de Pydantic vienen en inglés: al usuario le llegan en español. */
+function traducirValidacion(e: ErrorValidacion): string {
+  const campo = String(e.loc?.at(-1) ?? "");
+  if (campo === "correo") return "Escribe un correo válido (con un dominio real, p. ej. nombre@empresa.com)";
+  const ctx = e.ctx ?? {};
+  switch (e.type) {
+    case "missing": return `Falta el campo «${campo}»`;
+    case "string_too_short": return `«${campo}» necesita al menos ${ctx.min_length} caracteres`;
+    case "string_too_long": return `«${campo}» admite como máximo ${ctx.max_length} caracteres`;
+    case "greater_than": return `«${campo}» debe ser mayor que ${ctx.gt}`;
+    case "greater_than_equal": return `«${campo}» debe ser al menos ${ctx.ge}`;
+    case "less_than_equal": return `«${campo}» debe ser como máximo ${ctx.le}`;
+    case "string_pattern_mismatch": return `«${campo}» debe tener formato HH:MM (p. ej. 08:30)`;
+    default: return "Hay un dato inválido; revisa el formulario";
+  }
+}
+
 /** Mensaje legible de un error de FastAPI ({detail: string | [{msg}]}). */
 export function mensajeError(error: unknown, porDefecto = "Algo salió mal. Intenta de nuevo."): string {
   const detalle = (error as { detail?: unknown } | undefined)?.detail;
   if (typeof detalle === "string") return detalle;
   if (Array.isArray(detalle) && detalle.length > 0) {
-    return detalle.map((d) => (d as { msg?: string }).msg ?? "").filter(Boolean).join(". ") || porDefecto;
+    return [...new Set(detalle.map((d) => traducirValidacion(d as ErrorValidacion)))].filter(Boolean).join(". ") || porDefecto;
   }
   return porDefecto;
 }

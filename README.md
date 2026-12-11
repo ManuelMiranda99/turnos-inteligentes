@@ -16,9 +16,12 @@ Todos los datos de trabajadores son **de prueba** (sintéticos).
 ## Ejecutar (un solo comando)
 
 ```bash
-cp .env.example .env        # completar POSTGRES_PASSWORD (y tu propia OPENROUTER_API_KEY para el agente)
+cp .env.example .env        # completar POSTGRES_PASSWORD, JWT_SECRET (y tu propia OPENROUTER_API_KEY para el agente)
 docker compose up --build
 ```
+
+`JWT_SECRET` es obligatorio desde F8 (cuentas): sin él la API no arranca. Si tu `.env` es de antes,
+agrégalo con `uv run python -c "import secrets; print(secrets.token_hex(32))"`.
 
 | Servicio | URL |
 |---|---|
@@ -98,8 +101,10 @@ Mac con Apple Silicon, Docker con 10 CPU y 8 GB; imágenes base ya descargadas.
 | RAM en reposo (`docker stats`) | **≈ 2.05 GB**: Airflow 1.24 GB, MLflow 0.59 GB, API 0.16 GB, UI 0.04 GB, Postgres 0.02 GB |
 | Imágenes propias | airflow 2.2 GB, api 0.54 GB, ui 0.60 GB |
 
-Esta medición es de F5, con Streamlit (`ui`) todavía en el compose; F6 lo reemplazó por la web
-Next.js (`web`), que no está medida aquí. Hay que repetir `docker stats` con el compose actual.
+Esta medición es de F5, con Streamlit (`ui`) todavía en el compose. Repetida el 10-dic con el compose
+actual (web en lugar de Streamlit): **≈ 2.7 GB** en reposo (Airflow 1.56 GB, MLflow 0.86 GB, API 0.17 GB,
+Postgres 0.06 GB, OSRM 0.06 GB, web 0.04 GB); imágenes web 0.20 GB y api 0.62 GB. Quien ya tenía la imagen de
+Streamlit puede borrarla con `docker image rm turnos-inteligentes-ui`.
 
 Queda lejos del límite de 6 GB, así que Airflow arranca con el resto (no hace falta un perfil `completo`).
 OSRM (F1) y la web Next.js (F8, F6) ya están en el compose; Streamlit se retiró en F6.

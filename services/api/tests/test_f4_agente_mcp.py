@@ -334,3 +334,33 @@ def test_copia_cache_web_igual():
         pytest.skip("sin caché de ejemplos o sin la web en este checkout")
     assert json.loads(copia.read_text(encoding="utf-8")) == json.loads(original.read_text(encoding="utf-8")), \
         "ejemplos-f4.json desfasado: cp evaluacion/cache_ejemplos.json services/web/src/lib/agente/ejemplos-f4.json"
+
+
+def test_validador_no_pega_fuente_casual_a_enteros_triviales():
+    """'3 turnos' viene del nombre del escenario: no debe quedar 'verificado' contra un 3 % cualquiera."""
+    fuentes = [("escenarios_predefinidos", [{"nombre": "escalonar_3_turnos",
+                                             "descripcion": "Escalonar en 3 turnos (7:00, 7:30, 8:30)"}]),
+               ("diagnostico", {"top_trabajadores": [{"porcentaje_costo_del_total": 3.0}],
+                                "resumen": {"costo_mes_total_q": 1234.5}})]
+    r = validador.validar("Con escalonar en 3 turnos cuesta Q1,234.50.", fuentes)
+    assert r.verificada
+    assert [c.campo for c in r.soportadas] == ["resumen.costo_mes_total_q"]
+
+
+def test_chat_empresa_ajena_404_sin_llamar_al_llm(cliente, monkeypatch):
+    from app.routers import chat as chat_router
+
+    llamadas = []
+    monkeypatch.setattr(chat_router.agente, "responder", lambda *a, **k: llamadas.append(1))
+    monkeypatch.setattr("app.config.OPENROUTER_API_KEY", "sk-falsa")
+    eid = _empresa(cliente, semilla=109, n=5)
+    token = cliente.headers.pop("Authorization")
+    try:
+        assert cliente.post("/chat", json={"empresa_id": eid, "mensaje": "hola"}).status_code == 404
+        assert cliente.post("/chat", json={"empresa_id": 999999, "mensaje": "hola"},
+                            headers={"Authorization": token}).status_code == 404
+        assert cliente.post("/chat", json={"empresa_id": eid, "mensaje": "hola"},
+                            headers={"Authorization": "Bearer basura"}).status_code == 401
+    finally:
+        cliente.headers["Authorization"] = token
+    assert llamadas == []

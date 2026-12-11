@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -17,6 +18,11 @@ async function Encabezado({ params }: { params: Promise<{ id: string }> }) {
         <h1 className="font-heading text-2xl font-semibold tracking-tight">{e.nombre}</h1>
         {e.publica && <Badge variant="secondary">Demostración · solo lectura</Badge>}
         <span className="text-sm text-muted-foreground">{e.n_trabajadores} trabajadores</span>
+        {!e.publica && (
+          <Link href={`/empresas/nueva?empresa=${id}`} className="text-sm underline underline-offset-4">
+            {e.n_trabajadores === 0 ? "Cargar planilla" : "Reemplazar planilla"}
+          </Link>
+        )}
       </div>
       <PestanasEmpresa id={id} />
     </div>

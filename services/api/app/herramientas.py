@@ -63,7 +63,7 @@ def _visible(empresa: Empresa, usuario_id: int | None) -> bool:
     return usuario_id is not None and duenio == usuario_id
 
 
-def _exigir_visible(db: Session, empresa_id: int, usuario_id: int | None) -> Empresa:
+def exigir_visible(db: Session, empresa_id: int, usuario_id: int | None) -> Empresa:
     try:
         empresa = servicio.obtener_empresa(db, empresa_id)
     except HTTPException as err:
@@ -110,7 +110,7 @@ def listar_empresas(db: Session, usuario_id: int | None = None) -> list[E.Empres
 
 def diagnostico(db: Session, empresa_id: int, usuario_id: int | None = None) -> E.DiagnosticoHerramienta:
     """Diagnóstico de la empresa: resumen D-12 y los 10 trabajadores con más horas de tráfico."""
-    _exigir_visible(db, empresa_id, usuario_id)
+    exigir_visible(db, empresa_id, usuario_id)
     d = servicio.diagnostico(db, empresa_id)
     r = d.resumen
     con_horas = sorted((f for f in d.trabajadores if f.horas_mes is not None),
@@ -140,7 +140,7 @@ def optimizar(db: Session, empresa_id: int, restricciones: list[E.RestriccionCob
               max_por_franja: int | None = None, areas_fijas: list[str] | None = None,
               paso_min: int = 30, usuario_id: int | None = None) -> E.Comparacion:
     """Horario optimizado (objetivo en horas, D-20/D-23) con restricciones pedidas por RRHH."""
-    empresa = _exigir_visible(db, empresa_id, usuario_id)
+    empresa = exigir_visible(db, empresa_id, usuario_id)
     areas = _areas_validas(empresa)
     datos_restricciones = []
     for re_ in restricciones or []:
@@ -158,7 +158,7 @@ def simular_escenario(db: Session, empresa_id: int, cambios: list[E.CambioEscena
                       nombre: str = "Escenario simulado",
                       usuario_id: int | None = None) -> E.Comparacion:
     """Compara un escenario "¿qué pasa si…?" (cambios por zona/área) contra la situación actual."""
-    empresa = _exigir_visible(db, empresa_id, usuario_id)
+    empresa = exigir_visible(db, empresa_id, usuario_id)
     zonas, areas = _zonas_validas(), _areas_validas(empresa)
     datos_cambios = []
     for c in cambios or []:
@@ -178,7 +178,7 @@ def escenarios_predefinidos() -> list[E.EscenarioPredefinido]:
 def aplicar_escenario_predefinido(db: Session, empresa_id: int, nombre: str,
                                   usuario_id: int | None = None) -> E.Comparacion:
     """Aplica un escenario predefinido por su `nombre` y lo compara contra la situación actual."""
-    _exigir_visible(db, empresa_id, usuario_id)
+    exigir_visible(db, empresa_id, usuario_id)
     return servicio.escenario_predefinido(db, empresa_id, nombre)
 
 

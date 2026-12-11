@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -81,7 +82,13 @@ async function Diagnostico({ params }: { params: Promise<{ id: string }> }) {
 
   const { resumen: r, trabajadores: filas } = diag.data;
   if (r.n_trabajadores === 0) {
-    return <Aviso>Esta empresa todavía no tiene planilla. Carga un CSV o usa datos de prueba desde el asistente de alta.</Aviso>;
+    return (
+      <Aviso>
+        Esta empresa todavía no tiene planilla.{" "}
+        <Link href={`/empresas/nueva?empresa=${empresa.id}`} className="underline underline-offset-4">Cárgala aquí</Link>{" "}
+        con un CSV o con datos de prueba.
+      </Aviso>
+    );
   }
 
   const ubicacion = new Map((trabajadores.data ?? []).map((t) => [t.id, t]));

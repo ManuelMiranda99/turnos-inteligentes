@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { api, API_URL, mensajeError } from "@/lib/api";
 import type { components } from "@/lib/api-tipos";
-import { guardarSesion, leerToken } from "@/lib/sesion";
+import { borrarSesion, guardarSesion, leerToken } from "@/lib/sesion";
 
 type ErrorFila = components["schemas"]["ErrorFila"];
 
@@ -81,6 +81,15 @@ export async function borrarEmpresa(empresaId: number): Promise<{ error?: string
   if (!response.ok) return { error: mensajeError(error, "No se pudo borrar la empresa.") };
   refresh();
   return {};
+}
+
+/** Borra la cuenta y todo lo suyo (empresas y planillas, D-19) y cierra la sesión. */
+export async function borrarCuenta(): Promise<{ error?: string }> {
+  const cliente = await api();
+  const { error, response } = await cliente.DELETE("/auth/yo");
+  if (!response.ok) return { error: mensajeError(error, "No se pudo borrar la cuenta.") };
+  await borrarSesion();
+  redirect("/");
 }
 
 // --- Asistente de alta (/empresas/nueva) ---

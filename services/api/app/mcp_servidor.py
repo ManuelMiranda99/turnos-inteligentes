@@ -37,7 +37,10 @@ def _usuario_id() -> int | None:
         return None
     auth = encabezados.get("authorization") or encabezados.get("Authorization") or ""
     token = auth.split(" ", 1)[1].strip() if auth.lower().startswith("bearer ") else ""
-    return H.usuario_id_desde_token(token or None)
+    usuario_id = H.usuario_id_desde_token(token or None)
+    if token and usuario_id is None:      # como el REST: un token inválido no se trata como anónimo
+        raise ValueError("Sesión inválida o vencida: vuelve a entrar o quita el token")
+    return usuario_id
 
 
 @mcp.tool

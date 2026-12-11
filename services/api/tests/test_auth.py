@@ -206,3 +206,38 @@ def test_borrar_cuenta_borra_todo(cliente):
     with SessionLocal() as db:
         assert db.get(Empresa, emp) is None
         assert db.query(Trabajador).filter_by(empresa_id=emp).count() == 0
+
+
+def test_csv_incoherente_y_mensajes_en_espanol(cliente):
+    h = _registrar(cliente)
+    emp = _empresa(cliente, h)
+    base = {"codigo": "C1", "zona": "Mixco", "salario_mensual": "5000", "hora_entrada": "08:00",
+            "ventana_inicio": "07:00", "ventana_fin": "09:00", "puede_teletrabajar": "sí",
+            "dias_teletrabajo_max": "2", "dias_teletrabajo_actuales": "1", "area": "Ventas"}
+    casos = {
+        "hora_entrada": {"hora_entrada": "10:00"},                                   # fuera de su ventana
+        "dias_teletrabajo_actuales": {"dias_teletrabajo_max": "1", "dias_teletrabajo_actuales": "3"},
+        "puede_teletrabajar": {"puede_teletrabajar": "no"},                          # con días de casa
+        "ventana_fin": {"ventana_inicio": "09:00", "ventana_fin": "07:00"},
+    }
+    for campo, cambio in casos.items():
+        r = _subir(cliente, emp, h, _csv([{**base, **cambio}]))
+        assert r.status_code == 422 and r.json()["errores"][0]["campo"] == campo, (campo, r.text)
+    r = _subir(cliente, emp, h, _csv([{**base, "salario_mensual": "-5"}]))
+    assert r.json()["errores"][0]["mensaje"] == "Debe ser mayor que 0"
+    # Excel guarda 8:00 sin el cero
+    assert _subir(cliente, emp, h, _csv([{**base, "hora_entrada": "8:00", "ventana_inicio": "7:00"}])).status_code == 200
+
+
+def test_tope_de_planilla(cliente):
+    from app import servicio
+
+    h = _registrar(cliente)
+    emp = _empresa(cliente, h)
+    tope = servicio.MAX_TRABAJADORES
+    assert cliente.post(f"/empresas/{emp}/datos-prueba", params={"n": tope + 1}, headers=h).status_code == 422
+    filas = [{"codigo": f"X{i}", "zona": "Mixco", "salario_mensual": "5000", "hora_entrada": "08:00"}
+             for i in range(tope + 1)]
+    r = _subir(cliente, emp, h, _csv(filas))
+    assert r.status_code == 422 and "máximo" in r.json()["errores"][-1]["mensaje"]
+    assert cliente.get(f"/empresas/{emp}", headers=h).json()["n_trabajadores"] == 0      # no importó nada

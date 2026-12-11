@@ -145,16 +145,36 @@ def optimizar_empresa(db: Session, empresa_id: int, datos: E.OptimizarIn) -> E.C
     viajes = _viajes(empresa)
     trabajadores = [
         TrabajadorOpt(t.id, t.area, t.salario_mensual, t.hora_entrada, (t.ventana_inicio, t.ventana_fin),
-                      _dias_tele_optimizar(t, datos.usar_teletrabajo), viajes[t.id])
+                      _dias_tele_optimizar(t, datos.usar_teletrabajo and t.area not in (datos.areas_fijas or [])),
+                      viajes[t.id])
         for t in empresa.trabajadores
     ]
     avisos: list[str] = []
     elegido = optimizar(trabajadores, [r.model_dump() for r in datos.restricciones], datos.paso_min, p,
                         datos.ahorro_minimo_min, cambio_max_min=datos.cambio_max_min,
                         max_por_franja=datos.max_por_franja, areas_fijas=datos.areas_fijas, avisos=avisos)
-    tele = {t.id: t.dias_tele for t in trabajadores}
+    tele = _tele_que_ahorra(empresa, trabajadores, elegido, viajes, p, datos.ahorro_minimo_min)
     asignacion = {tid: (o.hora, tele[tid]) for tid, o in elegido.items()}
     return _comparar(db, empresa_id, "Horario optimizado", asignacion, avisos)
+
+
+def _tele_que_ahorra(empresa: Empresa, trabajadores: list[TrabajadorOpt], elegido: dict, viajes: dict[int, Viaje],
+                     p: ParametrosCosto, ahorro_minimo_min: float) -> dict[int, int]:
+    """Días de casa finales: los días extra solo se dan a quien con ellos ahorra al menos `ahorro_minimo_min`
+    minutos de tráfico al mes (D-23, igual que mover la hora); al resto se le dejan sus días de hoy."""
+    actuales = {t.id: t.dias_teletrabajo_actuales or 0 for t in empresa.trabajadores}
+    salario = {t.id: t.salario_mensual for t in empresa.trabajadores}
+    tele: dict[int, int] = {}
+    for t in trabajadores:
+        dias, hoy = t.dias_tele, actuales[t.id]
+        if dias > hoy:
+            hora = elegido[t.id].hora
+            con = evaluar(viajes[t.id], salario[t.id], hora, dias, p).horas_mes
+            sin = evaluar(viajes[t.id], salario[t.id], hora, hoy, p).horas_mes
+            if con is None or sin is None or (sin - con) * 60 < ahorro_minimo_min:
+                dias = hoy
+        tele[t.id] = dias
+    return tele
 
 
 def _dias_tele_optimizar(t: Trabajador, usar_teletrabajo: bool) -> int:
@@ -259,6 +279,14 @@ def _equidad(empresa: Empresa, ahorros: dict[int, float]) -> E.Equidad:
                      concentrado_en_cuartil_alto=alto is not None and alto > UMBRAL_CONCENTRACION)
 
 
+def _rango_ahorro(central: float, con_p25: float, con_p75: float, decimales: int) -> tuple[float, float]:
+    """Cota baja y alta del ahorro: el ahorro con el tráfico p25 (día bueno), con el p75 (día malo) y
+    el central. Recalcular con p25/p75 no es un percentil del ahorro: puede salir invertido o dejar
+    la estimación central fuera; el rango que se muestra siempre la contiene y va ordenado."""
+    valores = (central, con_p25, con_p75)
+    return round(min(valores), decimales), round(max(valores), decimales)
+
+
 def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, tuple[str, int]],
               avisos: list[str] | None = None) -> E.Comparacion:
     empresa = obtener_empresa(db, empresa_id)
@@ -272,19 +300,27 @@ def _comparar(db: Session, empresa_id: int, nombre: str, asignacion: dict[int, t
     ahorros = _ahorros(d_base, d_nuevo)
     equidad = _equidad(empresa, ahorros)
     advertencias = list(avisos or [])
+    empeoran = sum(1 for a in ahorros.values() if a < -0.05)
+    if empeoran:
+        advertencias.append(f"{empeoran} {'persona pierde' if empeoran == 1 else 'personas pierden'} horas con este "
+                            "horario: un escenario aplica la misma regla a todos, a diferencia del optimizador.")
     if equidad.concentrado_en_cuartil_alto:
         advertencias.append("El ahorro se concentra en el cuartil de salario más alto "
                             f"(más del {UMBRAL_CONCENTRACION:.0%} de las horas devueltas).")
+    ahorro_h = base.horas_mes_total - nuevo.horas_mes_total
+    ahorro_q = base.costo_mes_total_q - nuevo.costo_mes_total_q
+    rango_h = _rango_ahorro(ahorro_h, base.horas_mes_total_p25 - nuevo.horas_mes_total_p25,
+                            base.horas_mes_total_p75 - nuevo.horas_mes_total_p75, 1)
+    rango_q = _rango_ahorro(ahorro_q, base.costo_mes_total_q_p25 - nuevo.costo_mes_total_q_p25,
+                            base.costo_mes_total_q_p75 - nuevo.costo_mes_total_q_p75, 2)
     return E.Comparacion(
         nombre=nombre,
         base_costo_mes_q=base.costo_mes_total_q, escenario_costo_mes_q=nuevo.costo_mes_total_q,
         ahorro_mes_q=round(base.costo_mes_total_q - nuevo.costo_mes_total_q, 2),
         base_horas_mes=base.horas_mes_total, escenario_horas_mes=nuevo.horas_mes_total,
         ahorro_horas_mes=round(base.horas_mes_total - nuevo.horas_mes_total, 1),
-        ahorro_horas_mes_p25=round(base.horas_mes_total_p25 - nuevo.horas_mes_total_p25, 1),
-        ahorro_horas_mes_p75=round(base.horas_mes_total_p75 - nuevo.horas_mes_total_p75, 1),
-        ahorro_mes_q_p25=round(base.costo_mes_total_q_p25 - nuevo.costo_mes_total_q_p25, 2),
-        ahorro_mes_q_p75=round(base.costo_mes_total_q_p75 - nuevo.costo_mes_total_q_p75, 2),
+        ahorro_horas_mes_p25=rango_h[0], ahorro_horas_mes_p75=rango_h[1],
+        ahorro_mes_q_p25=rango_q[0], ahorro_mes_q_p75=rango_q[1],
         colchon_base_min=base.colchon_medio_min, colchon_escenario_min=nuevo.colchon_medio_min,
         ahorro_por_escalonar_horas=round(base.horas_mes_total - escalonado.horas_mes_total, 1),
         ahorro_por_teletrabajo_horas=round(escalonado.horas_mes_total - nuevo.horas_mes_total, 1),
@@ -303,6 +339,61 @@ def trabajador_desde_entrada(empresa_id: int, d: E.TrabajadorIn, ubicacion_aprox
     datos["ventana_fin"] = datos["ventana_fin"] or d.hora_entrada
     datos["lat"], datos["lon"] = round(d.lat, 3), round(d.lon, 3)     # F8: ~100 m, no la casa exacta
     return Trabajador(empresa_id=empresa_id, ubicacion_aproximada=ubicacion_aproximada, **datos)
+
+
+# Tope de planilla: el diagnóstico y el optimizador recorren a cada persona con el pronóstico y OSRM
+# (medido el 10-dic con el compose: 1,000 personas ≈ 27 s de diagnóstico y ≈ 80 s de optimizador; 20,000
+# dejaron la API saturada varios minutos). Es una herramienta para empresas pequeñas y medianas (D-05).
+MAX_TRABAJADORES = 1000
+
+_MENSAJES = {
+    "greater_than": "Debe ser mayor que {gt}",
+    "greater_than_equal": "Debe ser mayor o igual que {ge}",
+    "less_than": "Debe ser menor que {lt}",
+    "less_than_equal": "Debe ser menor o igual que {le}",
+    "string_pattern_mismatch": "Formato HH:MM de 24 horas (p. ej. 08:30)",
+    "float_parsing": "Debe ser un número, sin separador de miles (p. ej. 5000.50)",
+    "int_parsing": "Debe ser un número entero",
+    "bool_parsing": "Escribe «sí» o «no»",
+    "missing": "Falta el valor",
+}
+
+
+def mensaje_validacion(error: dict) -> str:
+    """Error de pydantic en español para RRHH (el texto en inglés de pydantic no llega al usuario)."""
+    plantilla = _MENSAJES.get(error.get("type", ""))
+    if plantilla is None:
+        return error.get("msg", "Valor inválido")
+    try:
+        ctx = {k: f"{v:g}" if isinstance(v, float) else v for k, v in (error.get("ctx") or {}).items()}
+        return plantilla.format(**ctx)
+    except (KeyError, IndexError):
+        return error.get("msg", "Valor inválido")
+
+
+def incoherencias(d: E.TrabajadorIn) -> list[tuple[str, str]]:
+    """Datos que pasan el esquema pero no tienen sentido juntos: (campo, mensaje)."""
+    errores: list[tuple[str, str]] = []
+    ini, fin = d.ventana_inicio or d.hora_entrada, d.ventana_fin or d.hora_entrada
+    if a_min(ini) > a_min(fin):
+        errores.append(("ventana_fin", "La ventana termina antes de empezar"))
+    elif not a_min(ini) <= a_min(d.hora_entrada) <= a_min(fin):
+        errores.append(("hora_entrada", f"La hora de entrada debe estar dentro de su ventana ({ini}–{fin})"))
+    if not d.puede_teletrabajar and (d.dias_teletrabajo_max or d.dias_teletrabajo_actuales):
+        errores.append(("puede_teletrabajar", "Tiene días de teletrabajo pero dice que no puede teletrabajar"))
+    elif d.dias_teletrabajo_actuales > d.dias_teletrabajo_max:
+        errores.append(("dias_teletrabajo_actuales", "Teletrabaja hoy más días que su máximo permitido"))
+    return errores
+
+
+def exigir_tope(n_total: int) -> None:
+    if n_total > MAX_TRABAJADORES:
+        raise HTTPException(422, f"La planilla tendría {n_total:,} personas; el máximo es {MAX_TRABAJADORES:,}.")
+
+
+def _hora_con_cero(valor: str) -> str:
+    """Excel guarda 8:00 sin el cero: se acepta como 08:00."""
+    return f"0{valor}" if len(valor) == 4 and valor[1] == ":" and valor[0].isdigit() else valor
 
 
 # --- Planilla por CSV pensada para RRHH (F8, tarea 3) ---
@@ -378,17 +469,26 @@ def importar_planilla(texto: str, empresa_id: int, semilla: int = 42) -> tuple[l
             f["dias_teletrabajo_max"] = "0"
         if f.get("area") == "":
             del f["area"]                                  # usa el valor por defecto ("General")
+        for campo in ("hora_entrada", "ventana_inicio", "ventana_fin"):
+            if f.get(campo):
+                f[campo] = _hora_con_cero(f[campo])
         try:
             entrada = E.TrabajadorIn(**f)
         except ValidationError as err:
             ya = {x.campo for x in errores_fila} | ({"lat", "lon"} if aproximada else set())
-            errores_fila += [E.ErrorFila(fila=i, campo=str(e["loc"][0]) if e["loc"] else "", mensaje=e["msg"])
+            errores_fila += [E.ErrorFila(fila=i, campo=str(e["loc"][0]) if e["loc"] else "",
+                                         mensaje=mensaje_validacion(e))
                              for e in err.errors() if (str(e["loc"][0]) if e["loc"] else "") not in ya]
             entrada = None
+        if entrada is not None:
+            errores_fila += [E.ErrorFila(fila=i, campo=c, mensaje=m) for c, m in incoherencias(entrada)]
         if errores_fila or entrada is None:
             errores.extend(errores_fila)
             continue
         nuevos.append(trabajador_desde_entrada(empresa_id, entrada, ubicacion_aproximada=aproximada))
     if not nuevos and not errores:
         errores.append(E.ErrorFila(fila=1, campo="", mensaje="El archivo no tiene trabajadores"))
+    if len(nuevos) > MAX_TRABAJADORES:
+        errores.append(E.ErrorFila(fila=1, campo="", mensaje=(
+            f"El archivo tiene {len(nuevos):,} personas; el máximo es {MAX_TRABAJADORES:,}.")))
     return ([] if errores else nuevos), errores
