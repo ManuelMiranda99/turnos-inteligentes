@@ -63,7 +63,11 @@ def consultar_pronostico(route_id: str, dow: int, hora: str):
     """Retraso esperado (segundos) en un corredor-sentido, día (0=lunes) y hora."""
     if not pronostico.disponible():
         raise HTTPException(503, "Pronóstico no disponible (ver README).")
-    r = pronostico.retraso(route_id, dow, a_min(hora))
+    try:
+        minuto = a_min(hora)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    r = pronostico.retraso(route_id, dow, minuto)
     if r is None:
         raise HTTPException(404, "Sin dato para esa combinación (solo lun-vie 05:00-20:50).")
     return {"route_id": route_id, "dow": dow, "hora": hora, "retraso_s": r[0], "p25_s": r[1], "p75_s": r[2],

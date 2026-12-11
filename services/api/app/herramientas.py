@@ -17,6 +17,7 @@ from __future__ import annotations
 import unicodedata
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -63,7 +64,7 @@ def _visible(empresa: Empresa, usuario_id: int | None) -> bool:
     return usuario_id is not None and duenio == usuario_id
 
 
-def _exigir_visible(db: Session, empresa_id: int, usuario_id: int | None) -> Empresa:
+def exigir_visible(db: Session, empresa_id: int, usuario_id: int | None) -> Empresa:
     try:
         empresa = servicio.obtener_empresa(db, empresa_id)
     except HTTPException as err:
@@ -110,7 +111,7 @@ def listar_empresas(db: Session, usuario_id: int | None = None) -> list[E.Empres
 
 def diagnostico(db: Session, empresa_id: int, usuario_id: int | None = None) -> E.DiagnosticoHerramienta:
     """Diagnóstico de la empresa: resumen D-12 y los 10 trabajadores con más horas de tráfico."""
-    _exigir_visible(db, empresa_id, usuario_id)
+    exigir_visible(db, empresa_id, usuario_id)
     d = servicio.diagnostico(db, empresa_id)
     r = d.resumen
     con_horas = sorted((f for f in d.trabajadores if f.horas_mes is not None),
@@ -140,17 +141,21 @@ def optimizar(db: Session, empresa_id: int, restricciones: list[E.RestriccionCob
               max_por_franja: int | None = None, areas_fijas: list[str] | None = None,
               paso_min: int = 30, usuario_id: int | None = None) -> E.Comparacion:
     """Horario optimizado (objetivo en horas, D-20/D-23) con restricciones pedidas por RRHH."""
-    empresa = _exigir_visible(db, empresa_id, usuario_id)
+    empresa = exigir_visible(db, empresa_id, usuario_id)
     areas = _areas_validas(empresa)
     datos_restricciones = []
     for re_ in restricciones or []:
         datos_restricciones.append(E.RestriccionCobertura(
             area=_canonico(re_.area, areas, "área") if re_.area else None,
             hora=re_.hora, minimo=re_.minimo))
-    datos = E.OptimizarIn(
-        paso_min=paso_min, usar_teletrabajo=usar_teletrabajo, restricciones=datos_restricciones,
-        cambio_max_min=cambio_max_min, max_por_franja=max_por_franja,
-        areas_fijas=[_canonico(a, areas, "área") for a in areas_fijas or []])
+    try:
+        datos = E.OptimizarIn(
+            paso_min=paso_min, usar_teletrabajo=usar_teletrabajo, restricciones=datos_restricciones,
+            cambio_max_min=cambio_max_min, max_por_franja=max_por_franja,
+            areas_fijas=[_canonico(a, areas, "área") for a in areas_fijas or []])
+    except ValidationError as e:      # sin la traza de pydantic ni su URL: un mensaje que el agente pueda leer
+        raise ValueError("; ".join(f"{'.'.join(map(str, x['loc']))}: {servicio.mensaje_validacion(x)}"
+                                   for x in e.errors())) from None
     return servicio.optimizar_empresa(db, empresa_id, datos)
 
 
@@ -158,7 +163,7 @@ def simular_escenario(db: Session, empresa_id: int, cambios: list[E.CambioEscena
                       nombre: str = "Escenario simulado",
                       usuario_id: int | None = None) -> E.Comparacion:
     """Compara un escenario "¿qué pasa si…?" (cambios por zona/área) contra la situación actual."""
-    empresa = _exigir_visible(db, empresa_id, usuario_id)
+    empresa = exigir_visible(db, empresa_id, usuario_id)
     zonas, areas = _zonas_validas(), _areas_validas(empresa)
     datos_cambios = []
     for c in cambios or []:
@@ -178,7 +183,8 @@ def escenarios_predefinidos() -> list[E.EscenarioPredefinido]:
 def aplicar_escenario_predefinido(db: Session, empresa_id: int, nombre: str,
                                   usuario_id: int | None = None) -> E.Comparacion:
     """Aplica un escenario predefinido por su `nombre` y lo compara contra la situación actual."""
-    _exigir_visible(db, empresa_id, usuario_id)
+    exigir_visible(db, empresa_id, usuario_id)
+    nombre = _canonico(nombre, [e.nombre for e in servicio.escenarios_predefinidos()], "escenario predefinido")
     return servicio.escenario_predefinido(db, empresa_id, nombre)
 
 

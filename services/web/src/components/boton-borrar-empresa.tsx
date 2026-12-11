@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { borrarEmpresa } from "@/app/acciones";
+import { borrarCuenta, borrarEmpresa } from "@/app/acciones";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -48,6 +48,43 @@ export function BotonBorrarEmpresa({ id, nombre }: { id: number; nombre: string 
             }
           >
             {pendiente ? "Borrando…" : "Borrar"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+export function BotonBorrarCuenta() {
+  const [error, setError] = useState<string>();
+  const [pendiente, iniciar] = useTransition();
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button variant="ghost" size="sm" className="px-0 text-destructive" />}>
+        Borrar mi cuenta
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>¿Borrar tu cuenta?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Se borran tu cuenta, todas tus empresas y sus planillas. No se puede deshacer.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pendiente}>Cancelar</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={pendiente}
+            onClick={() =>
+              iniciar(async () => {
+                const r = await borrarCuenta();
+                if (r?.error) setError(r.error);
+              })
+            }
+          >
+            {pendiente ? "Borrando…" : "Borrar cuenta"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

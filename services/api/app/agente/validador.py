@@ -140,6 +140,13 @@ def validar(respuesta: str, fuentes: list[tuple[str, object]],
     resultado = ResultadoValidacion(verificada=True)
     vistos: set[tuple[float, str, str]] = set()
     for cifra in extraer_cifras(respuesta):
+        # un entero chico que ya es trivial (día de la semana, número de la pregunta o de los textos de las
+        # herramientas, como el "3" de "escalonar en 3 turnos") no se busca en las salidas: si no, se le pega
+        # una fuente casual (p. ej. el 3 % de otro trabajador) y la tabla "de dónde sale" engaña
+        pequeno = cifra.decimales == 0 and not cifra.es_porcentaje and 0 < abs(cifra.valor) <= 10 \
+            and not respuesta[max(0, cifra.inicio - 1):cifra.inicio] == "Q"
+        if pequeno and _es_trivial(cifra, respuesta, permitidas):
+            continue
         encontrada = None
         for valor_fuente, herramienta, campo in numericas:
             candidatos = [valor_fuente, valor_fuente * 100] if cifra.es_porcentaje else [valor_fuente]

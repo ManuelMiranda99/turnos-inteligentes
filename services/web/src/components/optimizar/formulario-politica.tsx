@@ -22,6 +22,13 @@ function Errores({ estado, campo }: { estado: EstadoPolitica; campo: string }) {
   return e ? <p className="text-sm text-destructive">{[...new Set(e)].join(". ")}</p> : null;
 }
 
+/** Medido con el compose y OSRM (10-dic): ~40 s con 500 personas, ~80 s con 1,000. */
+function duracionEstimada(n: number): string {
+  if (n <= 200) return "unos 20 segundos";
+  if (n <= 500) return "menos de un minuto";
+  return "un par de minutos";
+}
+
 export function FormularioPolitica(props: {
   empresaId: number;
   escenarios: Escenario[];
@@ -39,8 +46,11 @@ export function FormularioPolitica(props: {
         <CardHeader>
           <CardTitle>¿Qué horario quieres probar?</CardTitle>
           <CardDescription>
-            Nadie empeora: el optimizador solo mueve a quien ahorra al menos 30 minutos de tráfico al mes, dentro de su
-            ventana de entrada.
+            {modo === "propia"
+              ? "Nadie empeora: el optimizador solo cambia la hora o los días en casa de quien ahorra al menos 30 minutos " +
+                "de tráfico al mes, dentro de su ventana de entrada."
+              : "Un escenario aplica la misma regla a todos: alguien puede perder tiempo, y el resultado lo avisa. " +
+                "Para que nadie empeore, usa una política propia."}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -151,7 +161,7 @@ export function FormularioPolitica(props: {
               <Button type="submit" disabled={pendiente}>{pendiente ? "Calculando…" : "Comparar con el horario actual"}</Button>
               {pendiente && (
                 <span className="text-sm text-muted-foreground" role="status">
-                  Probando horarios con el pronóstico de tráfico; puede tardar unos 20 segundos.
+                  Probando horarios con el pronóstico de tráfico; puede tardar {duracionEstimada(props.trabajadores.length)}.
                 </span>
               )}
             </div>

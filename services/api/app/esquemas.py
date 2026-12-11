@@ -86,8 +86,8 @@ class DiagnosticoTrabajador(BaseModel):
 class ResumenDiagnostico(BaseModel):
     empresa_id: int
     n_trabajadores: int
-    n_con_cobertura: int
-    n_parcial: int = 0
+    n_con_cobertura: int                             # cubiertos + parciales: n_con + n_sin = n_trabajadores
+    n_parcial: int = 0                               # subconjunto de n_con_cobertura (no se suma aparte)
     n_sin_dato: int = 0
     horas_mes_total: float
     costo_mes_total_q: float
@@ -181,7 +181,8 @@ class Comparacion(BaseModel):
     base_horas_mes: float
     escenario_horas_mes: float
     ahorro_horas_mes: float | None = None    # titular (D-12): horas al mes devueltas a la planilla
-    # ahorro recalculado con el p25 y con el p75 del pronóstico: el ahorro como rango (F2; F3 lo muestra)
+    # rango del ahorro (F2; F3 lo muestra): cota baja (`_p25`) y alta (`_p75`) entre el ahorro con el
+    # tráfico p25, con el p75 y el central; siempre ordenado y conteniendo el central (servicio._rango_ahorro)
     ahorro_horas_mes_p25: float | None = None
     ahorro_horas_mes_p75: float | None = None
     ahorro_mes_q_p25: float | None = None

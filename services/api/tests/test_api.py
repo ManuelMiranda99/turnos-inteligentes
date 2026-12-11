@@ -43,6 +43,11 @@ def test_salud_y_rango_del_campeon(cliente):
     assert res["costo_mes_total_q_p25"] <= res["costo_mes_total_q"] <= res["costo_mes_total_q_p75"]
     opt = cliente.post(f"/empresas/{emp['id']}/optimizar", json={"paso_min": 30}).json()
     assert opt["ahorro_horas_mes_p25"] is not None and opt["ahorro_mes_q_p75"] is not None
+    # el rango del ahorro va ordenado y contiene la estimación central (también en los escenarios)
+    for comp in [opt] + [cliente.post(f"/empresas/{emp['id']}/escenarios/{e['nombre']}").json()
+                         for e in cliente.get("/escenarios-predefinidos").json()]:
+        assert comp["ahorro_horas_mes_p25"] <= comp["ahorro_horas_mes"] <= comp["ahorro_horas_mes_p75"], comp["nombre"]
+        assert comp["ahorro_mes_q_p25"] <= comp["ahorro_mes_q"] <= comp["ahorro_mes_q_p75"], comp["nombre"]
 
 
 def test_teletrabajo_linea_base_y_ahorro_separado(cliente):
@@ -197,3 +202,31 @@ def test_recarga_el_modelo_sin_reiniciar(cliente, tmp_path, monkeypatch):
     finally:
         monkeypatch.undo()
         pronostico.recargar()
+
+
+def test_teletrabajo_solo_a_quien_ahorra_y_respeta_areas_fijas(cliente):
+    if not cliente.get("/salud").json()["pronostico_disponible"]:
+        pytest.skip("sin pronóstico")
+    emp = cliente.post("/empresas", json=cliente.get("/empresas/sedes-de-prueba").json()[1]).json()
+    cliente.post(f"/empresas/{emp['id']}/datos-prueba", params={"n": 60, "semilla": 5})
+    base = {t["id"]: t for t in cliente.get(f"/empresas/{emp['id']}/trabajadores").json()}
+    opt = cliente.post(f"/empresas/{emp['id']}/optimizar",
+                       json={"usar_teletrabajo": True, "areas_fijas": ["Ventas"]}).json()
+    for tid, a in opt["asignacion"].items():
+        t = base[int(tid)]
+        if a["dias_teletrabajo"] > t["dias_teletrabajo_actuales"] or a["hora_entrada"] != t["hora_entrada"]:
+            assert a["ahorro_horas_mes"] >= 0.5 - 1e-6, (tid, a)       # D-23: solo cambia quien ahorra ≥ 30 min
+        assert a["ahorro_horas_mes"] >= -1e-6                         # nadie empeora
+        if t["area"] == "Ventas":
+            assert (a["hora_entrada"], a["dias_teletrabajo"]) == (t["hora_entrada"], t["dias_teletrabajo_actuales"])
+
+
+def test_escenario_avisa_si_alguien_pierde(cliente):
+    if not cliente.get("/salud").json()["pronostico_disponible"]:
+        pytest.skip("sin pronóstico")
+    emp = cliente.post("/empresas", json=cliente.get("/empresas/sedes-de-prueba").json()[1]).json()
+    cliente.post(f"/empresas/{emp['id']}/datos-prueba", params={"n": 80, "semilla": 3})
+    for e in cliente.get("/escenarios-predefinidos").json():
+        c = cliente.post(f"/empresas/{emp['id']}/escenarios/{e['nombre']}").json()
+        pierden = sum(a["ahorro_horas_mes"] < -0.05 for a in c["asignacion"].values())
+        assert (pierden > 0) == any("pierde" in a for a in c["advertencias"]), e["nombre"]

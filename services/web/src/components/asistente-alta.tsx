@@ -37,11 +37,14 @@ function Aviso({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AsistenteAlta({ sedesDePrueba }: { sedesDePrueba: Sede[] }) {
-  const [paso, setPaso] = useState(1);
-  const [nombre, setNombre] = useState("");
-  const [punto, setPunto] = useState<{ lat: number; lon: number } | null>(null);
-  const [empresaId, setEmpresaId] = useState<number>();
+/** `existente`: empresa ya creada (p. ej. sin planilla, o para reemplazarla): el asistente empieza en el paso 2. */
+export function AsistenteAlta({ sedesDePrueba, existente }:
+  { sedesDePrueba: Sede[]; existente?: { id: number; nombre: string; lat: number; lon: number } }) {
+  const [paso, setPaso] = useState(existente ? 2 : 1);
+  const [nombre, setNombre] = useState(existente?.nombre ?? "");
+  const [punto, setPunto] = useState<{ lat: number; lon: number } | null>(
+    existente ? { lat: existente.lat, lon: existente.lon } : null);
+  const [empresaId, setEmpresaId] = useState<number | undefined>(existente?.id);
   const [error, setError] = useState<string>();
   const [planilla, setPlanilla] = useState<ResultadoPlanilla>();
   const [n, setN] = useState(100);

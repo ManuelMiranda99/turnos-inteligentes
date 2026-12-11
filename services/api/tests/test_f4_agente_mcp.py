@@ -334,3 +334,64 @@ def test_copia_cache_web_igual():
         pytest.skip("sin caché de ejemplos o sin la web en este checkout")
     assert json.loads(copia.read_text(encoding="utf-8")) == json.loads(original.read_text(encoding="utf-8")), \
         "ejemplos-f4.json desfasado: cp evaluacion/cache_ejemplos.json services/web/src/lib/agente/ejemplos-f4.json"
+
+
+def test_validador_no_pega_fuente_casual_a_enteros_triviales():
+    """'3 turnos' viene del nombre del escenario: no debe quedar 'verificado' contra un 3 % cualquiera."""
+    fuentes = [("escenarios_predefinidos", [{"nombre": "escalonar_3_turnos",
+                                             "descripcion": "Escalonar en 3 turnos (7:00, 7:30, 8:30)"}]),
+               ("diagnostico", {"top_trabajadores": [{"porcentaje_costo_del_total": 3.0}],
+                                "resumen": {"costo_mes_total_q": 1234.5}})]
+    r = validador.validar("Con escalonar en 3 turnos cuesta Q1,234.50.", fuentes)
+    assert r.verificada
+    assert [c.campo for c in r.soportadas] == ["resumen.costo_mes_total_q"]
+
+
+def test_chat_empresa_ajena_404_sin_llamar_al_llm(cliente, monkeypatch):
+    from app.routers import chat as chat_router
+
+    llamadas = []
+    monkeypatch.setattr(chat_router.agente, "responder", lambda *a, **k: llamadas.append(1))
+    monkeypatch.setattr("app.config.OPENROUTER_API_KEY", "sk-falsa")
+    eid = _empresa(cliente, semilla=109, n=5)
+    token = cliente.headers.pop("Authorization")
+    try:
+        assert cliente.post("/chat", json={"empresa_id": eid, "mensaje": "hola"}).status_code == 404
+        assert cliente.post("/chat", json={"empresa_id": 999999, "mensaje": "hola"},
+                            headers={"Authorization": token}).status_code == 404
+        assert cliente.post("/chat", json={"empresa_id": eid, "mensaje": "hola"},
+                            headers={"Authorization": "Bearer basura"}).status_code == 401
+    finally:
+        cliente.headers["Authorization"] = token
+    assert llamadas == []
+
+
+def test_errores_legibles_de_las_herramientas(cliente):
+    from app.dominio.tiempo import a_min
+
+    for mala in ["abc", "07:60", "24:00", "07:00:00", "7", "", "٠٧:٠٠"]:
+        with pytest.raises(ValueError, match="Hora inválida"):
+            a_min(mala)
+    assert a_min("7:05") == 425
+    assert cliente.get("/pronostico", params={"route_id": "c1_roosevelt_entrada", "dow": 1, "hora": "abc"}).status_code in (422, 503)
+    eid, uid = _empresa(cliente, semilla=111, n=5), _usuario_id(cliente)
+    with SessionLocal() as db:
+        with pytest.raises(ValueError) as e:
+            H.optimizar(db, eid, paso_min=7, usuario_id=uid)
+        assert "paso_min" in str(e.value) and "pydantic" not in str(e.value)
+        with pytest.raises(ValueError, match="escenario predefinido inválido"):
+            H.aplicar_escenario_predefinido(db, eid, "no_existe", uid)
+
+
+def test_escenario_vacio_o_que_no_aplica_avisa(cliente):
+    if not cliente.get("/salud").json()["pronostico_disponible"]:
+        pytest.skip("sin pronóstico")
+    eid = _empresa(cliente, semilla=112, n=20)
+    vacio = cliente.post(f"/empresas/{eid}/escenarios", json={"nombre": "x", "cambios": []}).json()
+    assert any("no tiene cambios" in a for a in vacio["advertencias"])
+    nadie = cliente.post(f"/empresas/{eid}/escenarios",
+                         json={"nombre": "x", "cambios": [{"zona": "Atlantida", "hora_entrada": "09:00"}]}).json()
+    assert any("no aplica a nadie" in a for a in nadie["advertencias"])
+    opt = cliente.post(f"/empresas/{eid}/optimizar", json={"areas_fijas": ["Marketing"]}).json()
+    assert any("«Marketing» no existe" in a for a in opt["advertencias"])
+    assert cliente.post(f"/empresas/{eid}/escenarios/MIXCO_9").status_code == 200

@@ -37,7 +37,10 @@ def _usuario_id() -> int | None:
         return None
     auth = encabezados.get("authorization") or encabezados.get("Authorization") or ""
     token = auth.split(" ", 1)[1].strip() if auth.lower().startswith("bearer ") else ""
-    return H.usuario_id_desde_token(token or None)
+    usuario_id = H.usuario_id_desde_token(token or None)
+    if token and usuario_id is None:      # como el REST: un token inválido no se trata como anónimo
+        raise ValueError("Sesión inválida o vencida: vuelve a entrar o quita el token")
+    return usuario_id
 
 
 @mcp.tool
@@ -59,7 +62,10 @@ def optimizar(empresa_id: int, restricciones: list[E.RestriccionCobertura] | Non
               usar_teletrabajo: bool = False, cambio_max_min: int | None = None,
               max_por_franja: int | None = None, areas_fijas: list[str] | None = None,
               paso_min: int = 30) -> E.Comparacion:
-    """Horario optimizado en horas (D-20/D-23) respetando mínimos por área, cambio máximo, capacidad y teletrabajo pedidos."""
+    """Horario optimizado en horas (D-20/D-23) respetando mínimos por área, cambio máximo, capacidad y teletrabajo pedidos.
+
+    Mínimos por área y `max_por_franja` son de mejor esfuerzo: si no se pueden cumplir sin que alguien empeore,
+    el resultado lo dice en `advertencias` (léelas antes de afirmar que se cumplieron)."""
     with SessionLocal() as db:
         return H.optimizar(db, empresa_id, restricciones, usar_teletrabajo, cambio_max_min,
                            max_por_franja, areas_fijas, paso_min, _usuario_id())

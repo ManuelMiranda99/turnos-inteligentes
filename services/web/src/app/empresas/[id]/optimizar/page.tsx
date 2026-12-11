@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -16,7 +17,13 @@ async function Optimizar({ params }: { params: Promise<{ id: string }> }) {
   if (trabajadores.response.status === 404) notFound();
   if (!trabajadores.data) return <Aviso tipo="error">{mensajeApi(trabajadores.response, trabajadores.error)}</Aviso>;
   if (trabajadores.data.length === 0) {
-    return <Aviso>Esta empresa todavía no tiene planilla: carga un CSV o usa datos de prueba para probar horarios.</Aviso>;
+    return (
+      <Aviso>
+        Esta empresa todavía no tiene planilla.{" "}
+        <Link href={`/empresas/nueva?empresa=${id}`} className="underline underline-offset-4">Cárgala aquí</Link>{" "}
+        para probar horarios.
+      </Aviso>
+    );
   }
   const areas = [...new Set(trabajadores.data.map((t) => t.area))].sort();
   return (

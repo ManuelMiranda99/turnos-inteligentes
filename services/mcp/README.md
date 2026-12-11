@@ -15,10 +15,9 @@ escribe en la base**. El agente de `/chat` usa esas mismas funciones (Plan B de 
 | `aplicar_escenario_predefinido` | `empresa_id`, `nombre` | `Comparacion` |
 | `consultar_pronostico` | corredor, sentido, día (0=lunes), hora | retraso medio, p25 y p75 en minutos |
 
-Acceso: sin token se ven las empresas públicas; con `Authorization: Bearer <token>` también
-las del usuario. F8 (cuentas) aún no está integrada: hasta que agregue `Empresa.publica` y
-`app/seguridad.py`, todas las empresas son visibles igual que en el REST (ver
-`app/herramientas.py`). Cuando F8 llegue, el filtro se activa solo.
+Acceso (D-19): sin token solo se ve la empresa demo pública; con `Authorization: Bearer <token>`
+(el `access_token` de `/auth/token` o `/auth/registro`) también las de ese usuario. Una empresa
+ajena responde "No existe", y un token inválido o vencido da error, como en el REST.
 
 ## Probar con MCP Inspector
 
@@ -48,13 +47,16 @@ Claude Desktop habla stdio; `mcp-remote` puentea a nuestro HTTP. En
 }
 ```
 
-Con token de usuario (cuando exista F8), agrega el encabezado:
+Para ver tus empresas privadas, agrega el encabezado con tu token:
 
 ```json
 "args": ["-y", "mcp-remote", "http://localhost:8000/mcp",
          "--header", "Authorization:${AUTH_HEADER}"],
 "env": { "AUTH_HEADER": "Bearer <tu-token>" }
 ```
+
+Si instalaste Node con nvm, Claude Desktop puede no encontrar `npx`: pon su ruta completa en
+`command` (la que da `which npx`, o `where npx` en Windows).
 
 Reinicia Claude Desktop y pide, p. ej.: «¿Cuánto le cuesta el tráfico a la empresa demo?
 Usa las herramientas de turnos-inteligentes.».

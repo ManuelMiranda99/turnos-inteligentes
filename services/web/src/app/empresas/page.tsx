@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { BotonBorrarEmpresa } from "@/components/boton-borrar-empresa";
+import { BotonBorrarCuenta, BotonBorrarEmpresa } from "@/components/boton-borrar-empresa";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api";
@@ -66,6 +66,9 @@ async function ListaEmpresas() {
           ({demo.n_trabajadores} trabajadores, solo lectura).
         </p>
       )}
+      <div className="border-t pt-4">
+        <BotonBorrarCuenta />
+      </div>
     </div>
   );
 }
