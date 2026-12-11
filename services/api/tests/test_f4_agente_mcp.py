@@ -364,3 +364,34 @@ def test_chat_empresa_ajena_404_sin_llamar_al_llm(cliente, monkeypatch):
     finally:
         cliente.headers["Authorization"] = token
     assert llamadas == []
+
+
+def test_errores_legibles_de_las_herramientas(cliente):
+    from app.dominio.tiempo import a_min
+
+    for mala in ["abc", "07:60", "24:00", "07:00:00", "7", "", "٠٧:٠٠"]:
+        with pytest.raises(ValueError, match="Hora inválida"):
+            a_min(mala)
+    assert a_min("7:05") == 425
+    assert cliente.get("/pronostico", params={"route_id": "c1_roosevelt_entrada", "dow": 1, "hora": "abc"}).status_code in (422, 503)
+    eid, uid = _empresa(cliente, semilla=111, n=5), _usuario_id(cliente)
+    with SessionLocal() as db:
+        with pytest.raises(ValueError) as e:
+            H.optimizar(db, eid, paso_min=7, usuario_id=uid)
+        assert "paso_min" in str(e.value) and "pydantic" not in str(e.value)
+        with pytest.raises(ValueError, match="escenario predefinido inválido"):
+            H.aplicar_escenario_predefinido(db, eid, "no_existe", uid)
+
+
+def test_escenario_vacio_o_que_no_aplica_avisa(cliente):
+    if not cliente.get("/salud").json()["pronostico_disponible"]:
+        pytest.skip("sin pronóstico")
+    eid = _empresa(cliente, semilla=112, n=20)
+    vacio = cliente.post(f"/empresas/{eid}/escenarios", json={"nombre": "x", "cambios": []}).json()
+    assert any("no tiene cambios" in a for a in vacio["advertencias"])
+    nadie = cliente.post(f"/empresas/{eid}/escenarios",
+                         json={"nombre": "x", "cambios": [{"zona": "Atlantida", "hora_entrada": "09:00"}]}).json()
+    assert any("no aplica a nadie" in a for a in nadie["advertencias"])
+    opt = cliente.post(f"/empresas/{eid}/optimizar", json={"areas_fijas": ["Marketing"]}).json()
+    assert any("«Marketing» no existe" in a for a in opt["advertencias"])
+    assert cliente.post(f"/empresas/{eid}/escenarios/MIXCO_9").status_code == 200

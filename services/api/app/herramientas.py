@@ -17,6 +17,7 @@ from __future__ import annotations
 import unicodedata
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -147,10 +148,14 @@ def optimizar(db: Session, empresa_id: int, restricciones: list[E.RestriccionCob
         datos_restricciones.append(E.RestriccionCobertura(
             area=_canonico(re_.area, areas, "área") if re_.area else None,
             hora=re_.hora, minimo=re_.minimo))
-    datos = E.OptimizarIn(
-        paso_min=paso_min, usar_teletrabajo=usar_teletrabajo, restricciones=datos_restricciones,
-        cambio_max_min=cambio_max_min, max_por_franja=max_por_franja,
-        areas_fijas=[_canonico(a, areas, "área") for a in areas_fijas or []])
+    try:
+        datos = E.OptimizarIn(
+            paso_min=paso_min, usar_teletrabajo=usar_teletrabajo, restricciones=datos_restricciones,
+            cambio_max_min=cambio_max_min, max_por_franja=max_por_franja,
+            areas_fijas=[_canonico(a, areas, "área") for a in areas_fijas or []])
+    except ValidationError as e:      # sin la traza de pydantic ni su URL: un mensaje que el agente pueda leer
+        raise ValueError("; ".join(f"{'.'.join(map(str, x['loc']))}: {servicio.mensaje_validacion(x)}"
+                                   for x in e.errors())) from None
     return servicio.optimizar_empresa(db, empresa_id, datos)
 
 
@@ -179,6 +184,7 @@ def aplicar_escenario_predefinido(db: Session, empresa_id: int, nombre: str,
                                   usuario_id: int | None = None) -> E.Comparacion:
     """Aplica un escenario predefinido por su `nombre` y lo compara contra la situación actual."""
     exigir_visible(db, empresa_id, usuario_id)
+    nombre = _canonico(nombre, [e.nombre for e in servicio.escenarios_predefinidos()], "escenario predefinido")
     return servicio.escenario_predefinido(db, empresa_id, nombre)
 
 

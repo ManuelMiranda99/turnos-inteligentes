@@ -62,7 +62,10 @@ def optimizar(empresa_id: int, restricciones: list[E.RestriccionCobertura] | Non
               usar_teletrabajo: bool = False, cambio_max_min: int | None = None,
               max_por_franja: int | None = None, areas_fijas: list[str] | None = None,
               paso_min: int = 30) -> E.Comparacion:
-    """Horario optimizado en horas (D-20/D-23) respetando mínimos por área, cambio máximo, capacidad y teletrabajo pedidos."""
+    """Horario optimizado en horas (D-20/D-23) respetando mínimos por área, cambio máximo, capacidad y teletrabajo pedidos.
+
+    Mínimos por área y `max_por_franja` son de mejor esfuerzo: si no se pueden cumplir sin que alguien empeore,
+    el resultado lo dice en `advertencias` (léelas antes de afirmar que se cumplieron)."""
     with SessionLocal() as db:
         return H.optimizar(db, empresa_id, restricciones, usar_teletrabajo, cambio_max_min,
                            max_por_franja, areas_fijas, paso_min, _usuario_id())

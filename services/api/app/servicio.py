@@ -150,6 +150,9 @@ def optimizar_empresa(db: Session, empresa_id: int, datos: E.OptimizarIn) -> E.C
         for t in empresa.trabajadores
     ]
     avisos: list[str] = []
+    areas = {t.area for t in empresa.trabajadores}
+    for a in sorted({*(datos.areas_fijas or []), *(r.area for r in datos.restricciones if r.area)} - areas):
+        avisos.append(f"El área «{a}» no existe en esta planilla: se ignora (áreas: {', '.join(sorted(areas))}).")
     elegido = optimizar(trabajadores, [r.model_dump() for r in datos.restricciones], datos.paso_min, p,
                         datos.ahorro_minimo_min, cambio_max_min=datos.cambio_max_min,
                         max_por_franja=datos.max_por_franja, areas_fijas=datos.areas_fijas, avisos=avisos)
@@ -204,7 +207,15 @@ def _aplicar_cambios(empresa: Empresa, cambios: list[E.CambioEscenario]) -> dict
 
 def escenario(db: Session, empresa_id: int, datos: E.EscenarioIn) -> E.Comparacion:
     empresa = obtener_empresa(db, empresa_id)
-    return _comparar(db, empresa_id, datos.nombre, _aplicar_cambios(empresa, datos.cambios))
+    avisos = []
+    if not datos.cambios:
+        avisos.append("El escenario no tiene cambios: es igual a la situación actual.")
+    for i, c in enumerate(datos.cambios, 1):
+        # REST no valida nombres (MCP sí, en herramientas.py): una zona o área mal escrita no debe pasar callada
+        if not any(c.zona in (None, t.zona) and c.area in (None, t.area) for t in empresa.trabajadores):
+            quien = " y ".join(x for x in (f"zona «{c.zona}»" if c.zona else "", f"área «{c.area}»" if c.area else "") if x)
+            avisos.append(f"El cambio {i} no aplica a nadie: ningún trabajador con {quien or 'esos filtros'}.")
+    return _comparar(db, empresa_id, datos.nombre, _aplicar_cambios(empresa, datos.cambios), avisos)
 
 
 def escenarios_predefinidos() -> list[E.EscenarioPredefinido]:
@@ -212,7 +223,7 @@ def escenarios_predefinidos() -> list[E.EscenarioPredefinido]:
 
 
 def escenario_predefinido(db: Session, empresa_id: int, nombre: str) -> E.Comparacion:
-    esc = next((e for e in escenarios_predefinidos() if e.nombre == nombre), None)
+    esc = next((e for e in escenarios_predefinidos() if e.nombre == nombre.strip().lower()), None)
     if esc is None:
         raise HTTPException(404, f"No existe el escenario predefinido '{nombre}' (ver GET /escenarios-predefinidos)")
     _exigir_pronostico()

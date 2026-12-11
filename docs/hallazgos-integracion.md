@@ -109,6 +109,61 @@ Desktop), el agente en vivo con OpenRouter, la web en el navegador y casos lími
 21. La imagen `turnos-inteligentes-ui` (Streamlit, 0.6 GB) queda huérfana en quienes ya tenían el compose
     de antes; se borra con `docker image rm turnos-inteligentes-ui`.
 
+## Pruebas del servidor MCP (agente QA)
+
+Un agente probó las 7 herramientas MCP contra la empresa demo y las comparó con el REST. Sin fallas altas:
+
+- Cifras idénticas entre MCP y REST.
+- Totales que cuadran (base − escenario = ahorro, y escalonar + teletrabajo = total).
+- "Nadie empeora" en 14 variantes del optimizador.
+- Resultados deterministas (mismo md5).
+- Aislamiento correcto con ids ajenos, negativos e inexistentes.
+- 4 800 consultas al pronóstico sin NaN ni negativos.
+
+Hallazgos nuevos:
+
+22. **Rango del ahorro desordenado:** el contenedor probado corría el código anterior al arreglo del hallazgo 2.
+23. **Tiempos:** 10–14 s por escenario u optimización, y 3.4 s por diagnóstico en la demo de 200. `_comparar` recalcula el diagnóstico tres veces. Un cliente MCP con un tiempo de espera de 10 s fallaría.
+24. **`consultar_pronostico` con hora mal formada:** `abc`, `7` o `07:00:00` daban error interno o 500. `07:60` y los dígitos árabes se aceptaban.
+25. **Pronóstico poco plausible en algunos corredores** (para quien conoce el modelo):
+    - `c2_ces` entrada tiene su pico a las 13:00 (36 min).
+    - `c5_ca9_norte` salida tiene su pico a las 13:10.
+    - Hay 18 saltos de más de 5 min entre franjas de 10 min. Conviene revisarlo antes de la demo.
+26. **Cobertura que no cuadra a simple vista:** `n_con_cobertura` incluye a los parciales, así que sumar los tres campos da más que el total.
+27. **Escenario sin cambios:** devolvía todo en 0 sin avisar.
+28. **Nombre de escenario predefinido:**
+    - Distinguía mayúsculas.
+    - El error mostraba "404:" y remitía a una ruta REST.
+29. **Errores de validación del optimizador por MCP:** llegaban como texto crudo de pydantic, con su URL.
+30. **Restricciones y `max_por_franja` imposibles:** son de mejor esfuerzo, se avisan en `advertencias` y la herramienta no lo decía. Con `max_por_franja=1` el resultado es el mismo que sin tope.
+31. **Escenarios propios que empeoran a algunos:** p. ej. Administración a las 09:00, −25 h en total, sin advertencia.
+32. **El REST ignora en silencio zonas o áreas inexistentes:** p. ej. "Atlantida" o "Marketing". El MCP sí las rechaza.
+
+## Arreglado en la rama `integracion-hallazgos`
+
+Altos y medios:
+
+- 1: tope de 1 000 personas.
+- 2 y 22: rango ordenado.
+- 3: teletrabajo solo a quien ahorra y nunca a áreas fijas; aviso de quien pierde horas (también cubre 31).
+- 4: `/chat` da 404 sin gastar LLM.
+- 6: el validador ignora los enteros triviales.
+- 7 a 10: la web y el CSV.
+- 12: `JWT_SECRET` en el README.
+
+En la web, además: 404 en español, texto "nadie empeora" solo en la política propia y tiempo estimado
+según el tamaño.
+
+Menores y del agente QA: 13, 14, 16, 24, 26 (documentado), 27, 28, 29, 30 (documentado) y 32 (advertencia).
+
+Quedan abiertos:
+
+- 5: el agente sin herramientas inventa cifras; la respuesta sale marcada como no verificada.
+- 15, 17, 18, 19 y 21.
+- 23: caché de rutas por empresa, después de la entrega.
+- 25: revisar el modelo.
+- 11: falta el experimento `agente` en MLflow.
+
 ## Pendiente manual
 
 - **Claude Desktop:** el puente `mcp-remote` ya funciona desde la terminal; falta confirmarlo en la app

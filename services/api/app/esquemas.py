@@ -86,8 +86,8 @@ class DiagnosticoTrabajador(BaseModel):
 class ResumenDiagnostico(BaseModel):
     empresa_id: int
     n_trabajadores: int
-    n_con_cobertura: int
-    n_parcial: int = 0
+    n_con_cobertura: int                             # cubiertos + parciales: n_con + n_sin = n_trabajadores
+    n_parcial: int = 0                               # subconjunto de n_con_cobertura (no se suma aparte)
     n_sin_dato: int = 0
     horas_mes_total: float
     costo_mes_total_q: float
